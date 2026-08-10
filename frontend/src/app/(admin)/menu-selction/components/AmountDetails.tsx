@@ -22,7 +22,7 @@ interface Props {
   otherMenuList: IOtherMenu[]
   selectedAdditional: string[]
   otherList: IOtherList[]
-  selectedOther: { id: string; startTime: string; endTime: string }[]
+  selectedOther: { id: string; startTime: string; endTime: string; qty: number }[]
   startersMenuList?: IStartersMenu[]
   selectedStarters?: string[]
   chatMenuList?: IChatMenu[]
@@ -69,7 +69,12 @@ const AmountDetails = ({
   const additionalAmount = useMemo(() => {
     const otherTotal = otherList
       .filter((o) => selectedOther.some((s) => s.id === o._id))
-      .reduce((sum, o) => sum + (PER_GUEST_ITEMS.includes(o.itemName) ? Number(o.price) * guests : Number(o.price)), 0)
+      .reduce((sum, o) => {
+        const sel = selectedOther.find((s) => s.id === o._id)
+        const qty = sel?.qty ?? 1
+        const base = Number(o.price) * qty
+        return sum + (PER_GUEST_ITEMS.includes(o.itemName) ? base * guests : base)
+      }, 0)
     return otherTotal
   }, [guests, otherList, selectedOther])
 

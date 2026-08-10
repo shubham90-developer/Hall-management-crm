@@ -11,8 +11,8 @@ export const SEATING_PRICES: Record<string, number> = {
 }
 interface Props {
   otherList: IOtherList[]
-  selectedOther: { id: string; startTime: string; endTime: string }[]
-  onOtherChange: (items: { id: string; startTime: string; endTime: string }[]) => void
+  selectedOther: { id: string; startTime: string; endTime: string; qty: number }[]
+  onOtherChange: (items: { id: string; startTime: string; endTime: string; qty: number }[]) => void
   seatingArrangement: string
   onSeatingChange: (val: string) => void
 }
@@ -25,7 +25,7 @@ const OtherMenu = ({ otherList, selectedOther, onOtherChange, seatingArrangement
     if (isSelected(id)) {
       onOtherChange(selectedOther.filter((o) => o.id !== id))
     } else {
-      onOtherChange([...selectedOther, { id, startTime: '', endTime: '' }])
+      onOtherChange([...selectedOther, { id, startTime: '', endTime: '', qty: 1 }])
     }
   }
 
@@ -33,6 +33,10 @@ const OtherMenu = ({ otherList, selectedOther, onOtherChange, seatingArrangement
     onOtherChange(selectedOther.map((o) => (o.id === id ? { ...o, [field]: val } : o)))
   }
 
+  const handleQtyChange = (id: string, qty: number) => {
+    onOtherChange(selectedOther.map((o) => (o.id === id ? { ...o, qty } : o)))
+  }
+  const getQty = (id: string) => selectedOther.find((o) => o.id === id)?.qty ?? 1
   const getTime = (id: string, field: 'startTime' | 'endTime') => selectedOther.find((o) => o.id === id)?.[field] || ''
 
   return (
@@ -48,6 +52,7 @@ const OtherMenu = ({ otherList, selectedOther, onOtherChange, seatingArrangement
                 <td>Select</td>
                 <td>Menu Name</td>
                 <td>Price</td>
+                <td>Qty</td>
                 <td>Start Time</td>
                 <td>End Time</td>
               </tr>
@@ -64,6 +69,17 @@ const OtherMenu = ({ otherList, selectedOther, onOtherChange, seatingArrangement
                     </td>
                     <td className="fw-bold text-dark">{item.itemName}</td>
                     <td>₹{item.price}/-</td>
+                    <td>
+                      <input
+                        type="number"
+                        min={1}
+                        className="form-control"
+                        style={{ width: 80 }}
+                        disabled={!isSelected(item._id)}
+                        value={getQty(item._id)}
+                        onChange={(e) => handleQtyChange(item._id, Number(e.target.value) || 1)}
+                      />
+                    </td>
                     <td>
                       <CustomFlatpickr
                         className="form-control"

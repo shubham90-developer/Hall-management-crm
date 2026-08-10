@@ -92,6 +92,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
     email: '',
     address: '',
     gstNo: '',
+    hsnNo: '',
     functionDate: '',
     functionType: '',
     hall: '',
@@ -113,7 +114,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
     additional: [] as string[],
     menu_note: '',
     externalItems: [] as string[],
-    other: [] as { id: string; startTime: string; endTime: string }[],
+    other: [] as { id: string; startTime: string; endTime: string; qty: number }[],
   })
 
   // ── Step 3 State ────────────────────────────────────────────────
@@ -197,6 +198,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
         email: existingBooking.enquiry.email,
         address: existingBooking.address,
         gstNo: existingBooking.gstNo || '',
+        hsnNo: existingBooking.hsnNo || '',
         functionType: existingBooking.functionType._id,
         hall: existingBooking.hall._id,
         startTime: minutesToTime(Number(existingBooking.startTime)),
@@ -237,6 +239,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
             id: typeof o === 'string' ? o : typeof o.id === 'object' ? o.id._id : o.id,
             startTime: o.startTime || '',
             endTime: o.endTime || '',
+            qty: o.qty ?? 1,
           })),
       })
       const notesMap: Record<string, string> = {}
@@ -274,6 +277,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
   // ── Reset on modal close ─────────────────────────────────────────
   useEffect(() => {
     if (!open) {
+      prefilledBookingIdRef.current = null
       setActiveTab(null)
       setMenuStep(1)
       setMainModalVisible(true)
@@ -293,6 +297,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
         email: '',
         address: '',
         gstNo: '',
+        hsnNo: '',
         functionDate: '',
         functionType: '',
         hall: '',
@@ -312,7 +317,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
         additional: [],
         externalItems: [],
         menu_note: '',
-        other: [] as { id: string; startTime: string; endTime: string }[],
+        other: [] as { id: string; startTime: string; endTime: string; qty: number }[],
       })
       setMenuNotes({})
       setSelectedStarters([])
@@ -391,6 +396,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
         enquiry: basicForm.enquiryId,
         address: basicForm.address,
         gstNo: basicForm.gstNo,
+        hsnNo: basicForm.hsnNo,
         bookingDate: selectedDate,
         functionDate: basicForm.functionDate,
         functionType: basicForm.functionType,
@@ -424,6 +430,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
         data: {
           address: basicForm.address,
           gstNo: basicForm.gstNo,
+          hsnNo: basicForm.hsnNo,
           functionType: basicForm.functionType,
           hall: basicForm.hall,
           startTime: basicForm.startTime,
@@ -453,10 +460,6 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
     }
     if (!menuForm.guests || menuForm.guests < 1) {
       toast.error('Please enter number of guests')
-      return
-    }
-    if (!basicForm.paymentMethod || basicForm.paymentMethod === '--') {
-      toast.error('Please select a payment method')
       return
     }
 
@@ -492,6 +495,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
               id: o.id,
               startTime: o.startTime || '',
               endTime: o.endTime || '',
+              qty: o.qty || 1,
             })),
         },
       }).unwrap()
@@ -731,6 +735,15 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                           className="form-control"
                           value={basicForm.gstNo}
                           onChange={(e) => setBasicForm((p) => ({ ...p, gstNo: e.target.value }))}
+                        />
+                      </Col>
+                      <Col md={3}>
+                        <label className="form-label">🔢 HSN No (optional)</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={basicForm.hsnNo}
+                          onChange={(e) => setBasicForm((p) => ({ ...p, hsnNo: e.target.value }))}
                         />
                       </Col>
 

@@ -33,6 +33,7 @@ export const BasicBookingValidation = z.object({
   enquiry: objectId("Enquiry"),
   address: z.string("Address is required").min(1, "Address cannot be empty"),
   gstNo: z.string().optional().nullable(),
+  hsnNo: z.string().optional().default(""),
   bookingDate: z
     .string("Booking Date is required")
     .or(z.date())
@@ -67,7 +68,6 @@ export const MenuBookingValidation = z.object({
   externalItems: z.array(objectId("External")).default([]),
   starters: z.array(objectId("Starters")).default([]),
   chatMenu: z.array(objectId("ChatMenu")).default([]),
-  menu_note: z.string().min(1, "minimum 1 character is required for menu note"),
   menuType: z.enum(["buffet", "starters", "chatmenu", "customize"]).optional(),
   selectedBuffetId: objectId("BuffetName").optional().nullable(),
   mealTime: z.string().optional().nullable(),
@@ -77,6 +77,7 @@ export const MenuBookingValidation = z.object({
         id: objectId("Other"),
         startTime: z.string().optional().default(""),
         endTime: z.string().optional().default(""),
+        qty: z.number().optional().default(1),
       }),
     )
     .default([]),

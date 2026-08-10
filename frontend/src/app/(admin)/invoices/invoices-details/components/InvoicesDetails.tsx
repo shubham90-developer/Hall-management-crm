@@ -16,6 +16,80 @@ interface Props {
   bookingId?: string
 }
 
+const minutesToTime = (minutes: number | string): string => {
+  const total = Number(minutes)
+  if (!total && total !== 0) return '--'
+  const h24 = Math.floor(total / 60)
+  const m = total % 60
+  const h = h24 % 12 || 12
+  const ampm = h24 < 12 ? 'AM' : 'PM'
+  return `${h}:${m.toString().padStart(2, '0')} ${ampm}`
+}
+
+// ── Number → Words (Indian numbering system, Rupees only) ──────────
+const ones = [
+  '',
+  'One',
+  'Two',
+  'Three',
+  'Four',
+  'Five',
+  'Six',
+  'Seven',
+  'Eight',
+  'Nine',
+  'Ten',
+  'Eleven',
+  'Twelve',
+  'Thirteen',
+  'Fourteen',
+  'Fifteen',
+  'Sixteen',
+  'Seventeen',
+  'Eighteen',
+  'Nineteen',
+]
+const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety']
+
+const twoDigitsToWords = (num: number): string => {
+  if (num < 20) return ones[num]
+  const t = Math.floor(num / 10)
+  const o = num % 10
+  return `${tens[t]}${o ? ' ' + ones[o] : ''}`
+}
+
+const threeDigitsToWords = (num: number): string => {
+  const h = Math.floor(num / 100)
+  const rest = num % 100
+  let str = ''
+  if (h) str += `${ones[h]} Hundred`
+  if (rest) str += `${str ? ' ' : ''}${twoDigitsToWords(rest)}`
+  return str
+}
+
+const numberToWords = (num: number): string => {
+  const n = Math.floor(Math.abs(num))
+  if (n === 0) return 'Zero'
+
+  const crore = Math.floor(n / 10000000)
+  const lakh = Math.floor((n % 10000000) / 100000)
+  const thousand = Math.floor((n % 100000) / 1000)
+  const rest = n % 1000
+
+  let parts: string[] = []
+  if (crore) parts.push(`${threeDigitsToWords(crore)} Crore`)
+  if (lakh) parts.push(`${threeDigitsToWords(lakh)} Lakh`)
+  if (thousand) parts.push(`${threeDigitsToWords(thousand)} Thousand`)
+  if (rest) parts.push(threeDigitsToWords(rest))
+
+  return parts.join(' ')
+}
+
+const amountInWords = (num: number): string => {
+  if (!num && num !== 0) return '--'
+  return `${numberToWords(num)} Rupees Only`
+}
+
 const InvoicesDetails = ({ bookingId }: Props) => {
   const invoiceRef = useRef<HTMLDivElement>(null)
   const { data: booking, isLoading } = useGetBookingByIdQuery(bookingId!, { skip: !bookingId })
@@ -112,7 +186,11 @@ const InvoicesDetails = ({ bookingId }: Props) => {
     functionDate: booking?.bookingDate
       ? new Date(booking.bookingDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
       : '--',
+    functionStartTime: booking?.startTime !== undefined ? minutesToTime(booking.startTime) : '--',
+    functionEndTime: booking?.endTime !== undefined ? minutesToTime(booking.endTime) : '--',
     status: booking?.status || '--',
+    gstNo: booking?.gstNo || '--',
+    hsnNo: booking?.hsnNo || '--',
     customer: {
       name: booking?.enquiry?.customerName || '--',
       mobile: booking?.enquiry?.mobileNo || '--',
@@ -175,6 +253,19 @@ const InvoicesDetails = ({ bookingId }: Props) => {
           border-radius: 18px;
           overflow: hidden;
           box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+          height: 297mm;
+          display: flex;
+          flex-direction: column;
+        }
+
+        .invoice-card .card-body {
+          display: flex;
+          flex-direction: column;
+          flex: 1;
+        }
+
+        .invoice-footer {
+          margin-top: auto;
         }
 
         .table-modern thead th {
@@ -255,7 +346,7 @@ const InvoicesDetails = ({ bookingId }: Props) => {
                       style={{
                         fontSize: '40px',
                       }}>
-                      QUOTATION
+                      Tax Invoice
                     </h1>
 
                     <Badge bg={getStatusBadge(invoice.status)} className="rounded-pill px-3 py-2 mb-2">
@@ -281,7 +372,9 @@ const InvoicesDetails = ({ bookingId }: Props) => {
 
                       <p className="small mb-1">{invoice.customer.mobile}</p>
 
-                      <p className="small mb-0">{invoice.customer.email}</p>
+                      <p className="small mb-1">{invoice.customer.email}</p>
+
+                      <p className="small mb-0">GST No : {invoice.gstNo}</p>
                     </Col>
 
                     <Col md={6} className="text-md-end">
@@ -291,7 +384,11 @@ const InvoicesDetails = ({ bookingId }: Props) => {
 
                       <p className="small mb-1">Function : {invoice.functionDate}</p>
 
-                      <p className="small mb-0">Booking : {invoice.bookingDate}</p>
+                      <p className="small mb-1">
+                        Time : {invoice.functionStartTime} - {invoice.functionEndTime}
+                      </p>
+
+                      <p className="small mb-0">HSN No : {invoice.hsnNo}</p>
                     </Col>
                   </Row>
                 </div>
@@ -329,15 +426,7 @@ const InvoicesDetails = ({ bookingId }: Props) => {
                 {/* TOTAL */}
 
                 <Row className="align-items-end">
-                  <Col md={7}>
-                    <div className="border rounded-4 p-3 h-100">
-                      <h6 className="fw-bold mb-2">Note</h6>
-
-                      <p className="small text-muted mb-0">भोजनाची पाने कमी झाल्यास अन्न बांधून दिले जाणार नाही व पैसे कमी होणार नाहीत.</p>
-                    </div>
-                  </Col>
-
-                  <Col md={5}>
+                  <Col md={12}>
                     <div className="soft-bg rounded-4 p-3">
                       <table className="table summary-table mb-0">
                         <tbody>
@@ -372,13 +461,14 @@ const InvoicesDetails = ({ bookingId }: Props) => {
                           </tr>
                         </tbody>
                       </table>
+                      <p className="small text-muted fst-italic mt-2 mb-0">Amount in Words : {amountInWords(grandTotal)}</p>
                     </div>
                   </Col>
                 </Row>
 
                 {/* FOOTER */}
 
-                <div className="d-flex justify-content-between mt-4 pt-3 border-top">
+                <div className="invoice-footer d-flex justify-content-between pt-3 border-top">
                   <div>
                     <p className="small text-muted mb-1">Thank you for your business</p>
 
@@ -390,23 +480,6 @@ const InvoicesDetails = ({ bookingId }: Props) => {
 
                     <h6 className="fw-bold mb-0">Shree Ganesh</h6>
                   </div>
-                </div>
-
-                {/* Terms & Conditions */}
-                <div className="mt-4 pt-3 border-top">
-                  <h6 className="fw-bold mb-3">📋 नियम व अटी</h6>
-
-                  <ol className="ps-3 mb-0">
-                    {termsData?.map((item: any, index: number) => (
-                      <li key={item._id || index} className="small text-muted mb-3">
-                        <div
-                          dangerouslySetInnerHTML={{
-                            __html: item.content,
-                          }}
-                        />
-                      </li>
-                    ))}
-                  </ol>
                 </div>
               </CardBody>
             </Card>

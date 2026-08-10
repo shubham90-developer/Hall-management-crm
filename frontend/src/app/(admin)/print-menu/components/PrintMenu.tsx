@@ -461,10 +461,6 @@ const MenuPrint = ({ bookingId }: Props) => {
 
                 <Col md={6}>
                   <div className="border rounded-4 p-3 h-100 text-center d-flex flex-column justify-content-between">
-                    <div>
-                      <h6 className="fw-bold mb-2">सूचना</h6>
-                      <p className="small text-muted mb-0">** भोजनाची पाने कमी झाल्यास अन्न बांधून दिले जाणार नाही व पैसे कमी होणार नाहीत **</p>
-                    </div>
                     <div className="border-top mt-4 pt-2">सही</div>
                   </div>
                 </Col>

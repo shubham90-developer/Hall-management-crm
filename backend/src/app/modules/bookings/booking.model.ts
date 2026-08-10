@@ -23,6 +23,10 @@ const BookingSchema = new Schema<IBooking>(
       type: String,
       default: null,
     },
+    hsnNo: {
+      type: String,
+      default: "",
+    },
     bookingDate: {
       type: Date,
       required: true,
@@ -139,6 +143,7 @@ const BookingSchema = new Schema<IBooking>(
         id: { type: Schema.Types.ObjectId, ref: "OtherList" },
         startTime: { type: String, default: "" },
         endTime: { type: String, default: "" },
+        qty: { type: Number, default: 1 },
       },
     ],
     totalAmount: {

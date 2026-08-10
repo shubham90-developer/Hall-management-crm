@@ -26,6 +26,7 @@ export interface IBooking {
   }
   address: string
   gstNo?: string
+  hsnNo?: string
   bookingDate: string
   functionDate: string
   functionType: {
@@ -103,6 +104,7 @@ interface ICreateBooking {
   enquiry: string
   address: string
   gstNo?: string
+  hsnNo?: string
   bookingDate: string
   functionDate: string
   functionType: string

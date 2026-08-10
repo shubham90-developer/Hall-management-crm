@@ -5,6 +5,7 @@ export interface IBooking extends Document {
   enquiry: Types.ObjectId;
   address: String;
   gstNo: String;
+  hsnNo?: string;
   bookingDate: Date;
   functionDate: Date;
   functionType: Types.ObjectId;
@@ -21,7 +22,12 @@ export interface IBooking extends Document {
   sweets: Types.ObjectId[];
   additional: Types.ObjectId[];
   externalItems: Types.ObjectId[];
-  other: { id: Types.ObjectId; startTime: string; endTime: string }[];
+  other: {
+    id: Types.ObjectId;
+    startTime: string;
+    endTime: string;
+    qty: number;
+  }[];
   starters: Types.ObjectId[];
   chatMenu: Types.ObjectId[];
   menu_note: string;
