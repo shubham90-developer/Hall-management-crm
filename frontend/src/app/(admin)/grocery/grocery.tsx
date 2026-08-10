@@ -34,6 +34,7 @@ const GroceryRequirements = () => {
   }, [bookings, fromDate, toDate])
 
   const hasFilter = Boolean(fromDate || toDate)
+  const hasFullRange = Boolean(fromDate && toDate)
 
   const clearFilters = () => {
     setFromDate('')
@@ -70,6 +71,13 @@ const GroceryRequirements = () => {
                   options={{ dateFormat: 'Y-m-d', minDate: fromDate || undefined }}
                 />
               </div>
+
+              {hasFullRange && (
+                <Link href={`/grocery/range?from=${fromDate}&to=${toDate}`} className="btn btn-sm btn-primary" title="View Combined Grocery Sheet">
+                  <IconifyIcon icon="solar:documents-broken" className="fs-16 me-1" />
+                  Combined Sheet
+                </Link>
+              )}
 
               {hasFilter && (
                 <button type="button" className="btn btn-sm btn-light" onClick={clearFilters}>

@@ -159,6 +159,12 @@ export const MENU_ITEMS: MenuItemType[] = [
     url: '/vegitables-list',
   },
   {
+    key: 'dairy-list',
+    label: 'Dairy Items List',
+    icon: 'solar:leaf-bold-duotone',
+    url: '/dairy-list',
+  },
+  {
     key: 'other-list',
     label: 'Other List',
     icon: 'solar:checklist-minimalistic-bold-duotone',

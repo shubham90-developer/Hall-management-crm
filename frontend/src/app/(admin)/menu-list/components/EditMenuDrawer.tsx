@@ -11,6 +11,7 @@ import { useGetAllCrockeryListQuery } from '@/store/crockeryApi'
 import { useGetAllGrosaryListQuery } from '@/store/grosaryApi'
 import { useGetMenuListByIdQuery, useUpdateMenuListMutation } from '@/store/menuListApi'
 import { useGetAllVegitablesListQuery } from '@/store/vegitablesApi'
+import { useGetAllDairyListQuery } from '@/store/dairy'
 
 type QtyItem = { item: string; qty: string }
 
@@ -27,6 +28,7 @@ const Option = (props: any) => {
 
 const EditMenuDrawer = ({ item }: any) => {
   const [open, setOpen] = useState(false)
+  const drawerRef = React.useRef<HTMLDivElement>(null)
 
   const [formData, setFormData] = useState({
     buffetName: [] as string[],
@@ -37,6 +39,7 @@ const EditMenuDrawer = ({ item }: any) => {
     jain: false,
     grosaryName: [] as QtyItem[],
     vegitablesName: [] as QtyItem[],
+    dairyName: [] as QtyItem[],
     description: '',
     status: 'Active',
   })
@@ -49,8 +52,16 @@ const EditMenuDrawer = ({ item }: any) => {
   const { data: crockeryName = [] } = useGetAllCrockeryListQuery()
   const { data: grosaryName = [] } = useGetAllGrosaryListQuery()
   const { data: vegitablesName = [] } = useGetAllVegitablesListQuery()
+  const { data: dairyName = [] } = useGetAllDairyListQuery()
   const [menuImageFile, setMenuImageFile] = useState<File | null>(null) // ← add
   const [imagePreview, setImagePreview] = useState<string>('')
+
+  useEffect(() => {
+    if (open && drawerRef.current) {
+      drawerRef.current.scrollTop = 0
+    }
+  }, [open])
+
   // fetch data
   useEffect(() => {
     if (enquiryData && !Array.isArray(enquiryData)) {
@@ -83,6 +94,8 @@ const EditMenuDrawer = ({ item }: any) => {
 
         vegitablesName: toQtyItems(data.vegitablesName),
 
+        dairyName: toQtyItems(data.dairyName),
+
         description: data.description || '',
         status: data.status || 'Active',
       })
@@ -101,7 +114,7 @@ const EditMenuDrawer = ({ item }: any) => {
   }
 
   // ── Generic helpers for qty-based multi-selects ──────────────────
-  const handleQtySelectChange = (field: 'crocekryName' | 'grosaryName' | 'vegitablesName', selected: any) => {
+  const handleQtySelectChange = (field: 'crocekryName' | 'grosaryName' | 'vegitablesName' | 'dairyName', selected: any) => {
     const selectedIds: string[] = selected ? selected.map((item: any) => item.value) : []
 
     setFormData((prev) => {
@@ -114,14 +127,14 @@ const EditMenuDrawer = ({ item }: any) => {
     })
   }
 
-  const handleQtyInputChange = (field: 'crocekryName' | 'grosaryName' | 'vegitablesName', id: string, qty: string) => {
+  const handleQtyInputChange = (field: 'crocekryName' | 'grosaryName' | 'vegitablesName' | 'dairyName', id: string, qty: string) => {
     setFormData((prev) => ({
       ...prev,
       [field]: prev[field].map((entry) => (entry.item === id ? { ...entry, qty } : entry)),
     }))
   }
 
-  const handleQtyCheckboxToggle = (field: 'crocekryName' | 'grosaryName' | 'vegitablesName', id: string) => {
+  const handleQtyCheckboxToggle = (field: 'crocekryName' | 'grosaryName' | 'vegitablesName' | 'dairyName', id: string) => {
     setFormData((prev) => {
       const exists = prev[field].some((e) => e.item === id)
       const updated = exists ? prev[field].filter((e) => e.item !== id) : [...prev[field], { item: id, qty: '' }]
@@ -147,6 +160,7 @@ const EditMenuDrawer = ({ item }: any) => {
       body.append('crocekryName', JSON.stringify(formData.crocekryName))
       body.append('grosaryName', JSON.stringify(formData.grosaryName))
       body.append('vegitablesName', JSON.stringify(formData.vegitablesName))
+      body.append('dairyName', JSON.stringify(formData.dairyName))
 
       if (menuImageFile) {
         body.append('menuImage', menuImageFile)
@@ -188,6 +202,12 @@ const EditMenuDrawer = ({ item }: any) => {
       label: item.grosaryName,
     })) || []
 
+  const dairyOptions =
+    dairyName?.map((item: any) => ({
+      value: item._id,
+      label: item.dairyName,
+    })) || []
+
   return (
     <>
       {/* OPEN BUTTON */}
@@ -209,9 +229,10 @@ const EditMenuDrawer = ({ item }: any) => {
 
       {/* DRAWER */}
       <div
+        ref={drawerRef}
         className="position-fixed top-0 end-0 bg-white h-100 shadow-lg"
         style={{
-          width: '820px',
+          width: '1400px',
           maxWidth: '100%',
           zIndex: 1050,
           transform: open ? 'translateX(0)' : 'translateX(100%)',
@@ -335,7 +356,7 @@ const EditMenuDrawer = ({ item }: any) => {
                   />
                 </div>
               </Col>
-              <Col md={4}>
+              <Col md={3}>
                 {/* Crockery Name */}
                 <div className="mb-3">
                   <label className="form-label">🍽️ Crockery Name</label>
@@ -345,7 +366,7 @@ const EditMenuDrawer = ({ item }: any) => {
                         <tr>
                           <th style={{ width: 20 }}></th>
                           <th>Name</th>
-                          <th style={{ width: '30%' }}>Qty</th>
+                          <th style={{ width: '40%' }}>Qty</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -384,7 +405,7 @@ const EditMenuDrawer = ({ item }: any) => {
                 </div>
               </Col>
 
-              <Col md={4}>
+              <Col md={3}>
                 {/* Grosary Name */}
                 <div className="mb-3">
                   <label className="form-label">🍚 Grosary Name</label>
@@ -394,7 +415,7 @@ const EditMenuDrawer = ({ item }: any) => {
                         <tr>
                           <th style={{ width: 20 }}></th>
                           <th>Name</th>
-                          <th style={{ width: '30%' }}>Qty</th>
+                          <th style={{ width: '40%' }}>Qty</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -433,7 +454,7 @@ const EditMenuDrawer = ({ item }: any) => {
                 </div>
               </Col>
 
-              <Col md={4}>
+              <Col md={3}>
                 {/* vegitables Name */}
                 <div className="mb-3">
                   <label className="form-label">🥦 Vegetables Name</label>
@@ -443,7 +464,7 @@ const EditMenuDrawer = ({ item }: any) => {
                         <tr>
                           <th style={{ width: 20 }}></th>
                           <th>Name</th>
-                          <th style={{ width: '30%' }}>Qty</th>
+                          <th style={{ width: '40%' }}>Qty</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -471,6 +492,55 @@ const EditMenuDrawer = ({ item }: any) => {
                                   disabled={!isChecked}
                                   value={entry?.qty || ''}
                                   onChange={(e) => handleQtyInputChange('vegitablesName', option.value, e.target.value)}
+                                />
+                              </td>
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </Col>
+
+              <Col md={3}>
+                {/* Dairy Name */}
+                <div className="mb-3">
+                  <label className="form-label">🥛 Dairy Items</label>
+                  <div className="table-responsive">
+                    <table className="table table-sm table-bordered mb-0">
+                      <thead className="bg-light-subtle">
+                        <tr>
+                          <th style={{ width: 20 }}></th>
+                          <th>Name</th>
+                          <th style={{ width: '40%' }}>Qty</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {dairyOptions.map((option: any) => {
+                          const entry = formData.dairyName.find((d) => d.item === option.value)
+                          const isChecked = !!entry
+                          return (
+                            <tr key={option.value}>
+                              <td>
+                                <div className="form-check">
+                                  <input
+                                    type="checkbox"
+                                    className="form-check-input"
+                                    checked={isChecked}
+                                    onChange={() => handleQtyCheckboxToggle('dairyName', option.value)}
+                                  />
+                                </div>
+                              </td>
+                              <td>{option.label}</td>
+                              <td>
+                                <input
+                                  type="text"
+                                  className="form-control form-control-sm"
+                                  placeholder="e.g. 500 ml"
+                                  disabled={!isChecked}
+                                  value={entry?.qty || ''}
+                                  onChange={(e) => handleQtyInputChange('dairyName', option.value, e.target.value)}
                                 />
                               </td>
                             </tr>

@@ -482,19 +482,34 @@ export const getDayRequirements = async (
   next: NextFunction,
 ) => {
   try {
-    const { functionDate } = req.query;
-    if (!functionDate) {
-      return next(new appError("functionDate is required", 400));
+    const { functionDate, fromDate, toDate } = req.query;
+
+    let start: Date;
+    let end: Date;
+    let isRangeMode = false;
+
+    if (fromDate && toDate) {
+      // Range mode
+      isRangeMode = true;
+      start = new Date(fromDate as string);
+      start.setHours(0, 0, 0, 0);
+      end = new Date(toDate as string);
+      end.setHours(23, 59, 59, 999);
+    } else if (functionDate) {
+      // Existing single-day mode — unchanged behavior
+      start = new Date(functionDate as string);
+      start.setHours(0, 0, 0, 0);
+      end = new Date(start);
+      end.setHours(23, 59, 59, 999);
+    } else {
+      return next(
+        new appError("functionDate or fromDate/toDate is required", 400),
+      );
     }
 
-    const start = new Date(functionDate as string);
-    start.setHours(0, 0, 0, 0);
-    const end = new Date(start);
-    end.setDate(end.getDate() + 1);
-
-    // 1. Get all bookings on this functionDate
+    // 1. Get all bookings within [start, end]
     const bookings = await Booking.find({
-      functionDate: { $gte: start, $lt: end },
+      functionDate: { $gte: start, $lte: end },
       status: { $ne: "Cancelled" },
     }).populate({
       path: "menu.menuId",
@@ -619,6 +634,7 @@ export const getDayRequirements = async (
       message: "Day requirements calculated successfully",
       data: {
         functionDate: start,
+        ...(isRangeMode && { fromDate: start, toDate: end }),
         bookingsCount: bookings.length,
         crockery: Object.values(crockeryMap)
           .map(formatForDisplay)

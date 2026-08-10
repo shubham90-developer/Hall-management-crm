@@ -21,6 +21,7 @@ export const createMenuList = async (
     const crocekryName = parseIfString(req.body.crocekryName);
     const grosaryName = parseIfString(req.body.grosaryName);
     const vegitablesName = parseIfString(req.body.vegitablesName);
+    const dairyName = parseIfString(req.body.dairyName);
     const { categoryName, itemName, qty, description, jain } = req.body;
 
     // image comes from multer/cloudinary, not req.body
@@ -49,6 +50,7 @@ export const createMenuList = async (
       crocekryName,
       grosaryName,
       vegitablesName,
+      dairyName,
       menuImage,
       jain,
       description,
@@ -102,6 +104,7 @@ export const getAllMenuList = async (
       .populate("crocekryName.item")
       .populate("grosaryName.item")
       .populate("vegitablesName.item")
+      .populate("dairyName.item")
       .sort({ createdAt: 1 });
 
     res.status(200).json({
@@ -158,6 +161,7 @@ export const updateMenuListById = async (
       crocekryName: parseIfString(req.body.crocekryName),
       grosaryName: parseIfString(req.body.grosaryName),
       vegitablesName: parseIfString(req.body.vegitablesName),
+      dairyName: parseIfString(req.body.dairyName),
     };
 
     // only overwrite menuImage if a new file was uploaded,

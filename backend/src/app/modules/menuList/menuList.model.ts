@@ -38,6 +38,12 @@ const MenuListScheme: Schema = new Schema(
         qty: { type: String, default: "" },
       },
     ],
+    dairyName: [
+      {
+        item: { type: Schema.Types.ObjectId, ref: "DairyList" },
+        qty: { type: String, default: "" },
+      },
+    ],
     menuImage: {
       type: String,
       default: "",

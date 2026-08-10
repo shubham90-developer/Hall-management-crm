@@ -273,10 +273,14 @@ export const bookingApi = createApi({
       transformResponse: (response: any) => (Array.isArray(response.data) ? response.data : [response.data]),
       providesTags: ['Booking'],
     }),
+    getRangeRequirements: builder.query<IDayRequirements, { from: string; to: string }>({
+      query: ({ from, to }) => `/bookings/day-requirements?fromDate=${from}&toDate=${to}`,
+    }),
   }),
 })
 
 export const {
+  useGetRangeRequirementsQuery,
   useGetAllBookingsQuery,
   useGetBookingByIdQuery,
   useCreateBookingMutation,

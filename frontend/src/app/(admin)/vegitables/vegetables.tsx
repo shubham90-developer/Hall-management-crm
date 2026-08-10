@@ -19,7 +19,7 @@ const VegetablesRequirements = () => {
       .filter((b: any) => b.status !== 'Cancelled')
       .forEach((b: any) => {
         if (!b.functionDate) return
-        const dateKey = new Date(b.functionDate).toISOString().slice(0, 10) // YYYY-MM-DD
+        const dateKey = new Date(b.functionDate).toISOString().slice(0, 10)
         map[dateKey] = (map[dateKey] || 0) + 1
       })
 
@@ -37,6 +37,7 @@ const VegetablesRequirements = () => {
   if (isError) return <div>Error loading bookings</div>
 
   const hasFilter = fromDate || toDate
+  const hasFullRange = fromDate && toDate
 
   return (
     <Row>
@@ -65,6 +66,16 @@ const VegetablesRequirements = () => {
                   options={{ dateFormat: 'Y-m-d' }}
                 />
               </div>
+
+              {hasFullRange && (
+                <Link
+                  href={`/vegitables/range?from=${fromDate}&to=${toDate}`}
+                  className="btn btn-sm btn-primary"
+                  title="View Combined Vegetables Sheet">
+                  <IconifyIcon icon="solar:documents-broken" className="fs-16 me-1" />
+                  Combined Sheet
+                </Link>
+              )}
 
               {hasFilter && (
                 <button

@@ -25,6 +25,7 @@ import { gstApi } from './gstApi'
 import { invoiceApi } from './invoice'
 import { chatMenuCategoryApi } from './chatMenuCategoryApi'
 import { authApi } from './authApi'
+import { dairyApi } from './dairy'
 
 export const store = configureStore({
   reducer: {
@@ -54,6 +55,7 @@ export const store = configureStore({
     [invoiceApi.reducerPath]: invoiceApi.reducer,
     [chatMenuCategoryApi.reducerPath]: chatMenuCategoryApi.reducer,
     [authApi.reducerPath]: authApi.reducer,
+    [dairyApi.reducerPath]: dairyApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({ serializableCheck: false }).concat(
@@ -82,6 +84,7 @@ export const store = configureStore({
       invoiceApi.middleware,
       chatMenuCategoryApi.middleware,
       authApi.middleware,
+      dairyApi.middleware,
     ),
 })
 

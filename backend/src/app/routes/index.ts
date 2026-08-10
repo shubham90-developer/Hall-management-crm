@@ -23,6 +23,7 @@ import { authRouter } from "../modules/auth/auth.routes";
 import { gstRouter } from "../modules/gst/gst.routes";
 import { invoiceRouter } from "../modules/invoice/invoice.routes";
 import { chatCategoryRouter } from "../modules/chatCategory/chat.routes";
+import { dairyListRouter } from "../modules/dairy/dairy.routes";
 const router = Router();
 const moduleRoutes = [
   {
@@ -113,6 +114,10 @@ const moduleRoutes = [
   {
     path: "/chat-menu-category",
     route: chatCategoryRouter,
+  },
+  {
+    path: "/dairy-list",
+    route: dairyListRouter,
   },
 ];
 

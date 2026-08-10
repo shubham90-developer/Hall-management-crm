@@ -8,6 +8,7 @@ export interface IMenuList extends Document {
   qty: string;
   grosaryName: Types.ObjectId[];
   vegitablesName: Types.ObjectId[];
+  dairyName: Types.ObjectId[];
   menuImage: string;
   description: string;
   jain: boolean;
