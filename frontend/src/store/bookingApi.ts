@@ -8,6 +8,15 @@ export interface ICrockeryItem {
   additionalQty: number
 }
 
+export interface IHallPayment {
+  _id?: string
+  receiptNo: string
+  amount: number
+  paymentMethod: string
+  paymentDetails?: IPaymentDetails
+  paidOn: string
+}
+
 export interface IPaymentDetails {
   chequeBankName?: string
   chequeNo?: string
@@ -74,13 +83,7 @@ export interface IBooking {
   specialMenuAmount?: number
   subtotalamount?: number
   gst?: number
-  hallPayments?: {
-    receiptNo: string
-    amount: number
-    paymentMethod: string
-    paymentDetails?: IPaymentDetails
-    paidOn: string
-  }[]
+  hallPayments?: IHallPayment[]
   hallAmountPaid?: number
   grandTotal?: number
   discount?: number
@@ -331,7 +334,7 @@ export const bookingApi = createApi({
       invalidatesTags: ['Booking'],
     }),
     addHallPayment: builder.mutation<
-      { booking: IBooking; payment: any },
+      { booking: IBooking; payment: IHallPayment },
       {
         id: string
         amount: number
@@ -343,6 +346,14 @@ export const bookingApi = createApi({
         url: `/booking/${id}/hall-payment`,
         method: 'POST',
         body,
+      }),
+      transformResponse: (response: any) => response.data,
+      invalidatesTags: ['Booking'],
+    }),
+    deleteHallPayment: builder.mutation<IBooking, { id: string; paymentId: string }>({
+      query: ({ id, paymentId }) => ({
+        url: `/booking/${id}/hall-payment/${paymentId}`,
+        method: 'DELETE',
       }),
       transformResponse: (response: any) => response.data,
       invalidatesTags: ['Booking'],
@@ -366,4 +377,5 @@ export const {
   useUploadPaymentScreenshotMutation,
   useUploadHallPaymentScreenshotMutation,
   useAddHallPaymentMutation,
+  useDeleteHallPaymentMutation,
 } = bookingApi

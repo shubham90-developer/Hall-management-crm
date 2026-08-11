@@ -1468,6 +1468,9 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                 </Row>
               </div>
               <div className="card-footer d-flex justify-content-end gap-2">
+                <button type="button" className="btn btn-outline-primary" onClick={() => router.push(`/hallPayments/${existingBooking._id}`)}>
+                  📄 View All Payments
+                </button>
                 <button
                   type="button"
                   className="btn btn-outline-secondary"

@@ -11,6 +11,7 @@ import {
   uploadPaymentScreenshot,
   uploadHallPaymentScreenshot,
   addHallPayment,
+  deleteHallPayment,
 } from "./booking.controler";
 import { upload } from "../../config/cloudinary";
 const router = Router();
@@ -19,7 +20,7 @@ router.post("/", createBooking);
 router.get("/", getAllBookings);
 router.get("/upcoming-external", getUpcomingExternalBookings);
 router.get("/day-requirements", getDayRequirements);
-
+router.delete("/:id/hall-payment/:paymentId", deleteHallPayment);
 router.patch(
   "/:id/payment-screenshot",
   upload.single("screenshot"),
