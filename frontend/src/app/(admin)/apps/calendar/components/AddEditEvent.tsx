@@ -32,7 +32,7 @@ import { useRouter } from 'next/navigation'
 import { useCreateInvoiceMutation } from '@/store/invoiceApi'
 import InvoiceAmountDetails from '@/app/(admin)/invoice/amountDetails'
 import { useGetMeQuery } from '@/store/authApi'
-type TabType = 'booking' | 'menu' | 'view' | 'pricing' | 'invoice'
+type TabType = 'booking' | 'menu' | 'view' | 'pricing' | 'invoice' | 'hallBill'
 
 interface Props {
   open: boolean
@@ -618,6 +618,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
     { id: 'pricing' as TabType, icon: '💰', title: 'Payment Information', desc: 'Review Pricing & Amount' },
     { id: 'view' as TabType, icon: '📋', title: 'View Booking', desc: 'Review Booking Summary' },
     { id: 'invoice' as TabType, icon: '🧾', title: 'Create Invoice', desc: 'Generate Invoice for this Booking' },
+    { id: 'hallBill' as TabType, icon: '🧾', title: 'Hall Bill', desc: 'View & Update Hall Pricing' },
   ]
 
   return (
@@ -1436,6 +1437,50 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
               </div>
             </div>
           )}
+
+          {activeTab === 'hallBill' && existingBooking && (
+            <div className="card border-0 shadow-sm">
+              <div className="card-header bg-warning-subtle">
+                <h5 className="mb-0">🧾 Hall Bill</h5>
+              </div>
+              <div className="card-body">
+                <Row className="g-3">
+                  <Col md={4}>
+                    <div className="text-muted small">Hall Amount</div>
+                    <div className="fw-semibold">₹{existingBooking.hallAmount || 0}</div>
+                  </Col>
+                  <Col md={4}>
+                    <div className="text-muted small">CGST + SGST</div>
+                    <div className="fw-semibold">₹{(existingBooking.cgst || 0) + (existingBooking.sgst || 0)}</div>
+                  </Col>
+                  <Col md={4}>
+                    <div className="text-muted small">Final Payable</div>
+                    <div className="fw-semibold">₹{existingBooking.hallFinalAmount || 0}</div>
+                  </Col>
+                  <Col md={4}>
+                    <div className="text-muted small">Payment Method</div>
+                    <div className="fw-semibold">{existingBooking.hallAmountMethod || '--'}</div>
+                  </Col>
+                  <Col md={4}>
+                    <div className="text-muted small">Tax Type</div>
+                    <div className="fw-semibold">{existingBooking.taxType || 'Exclusive'}</div>
+                  </Col>
+                </Row>
+              </div>
+              <div className="card-footer d-flex justify-content-end gap-2">
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary"
+                  onClick={() => router.push(`/bookings/bookings-details/bill/${existingBooking._id}`)}>
+                  👁️ View Bill
+                </button>
+                <button type="button" className="btn btn-warning" onClick={() => setShowHallPricingModal(true)}>
+                  ✏️ Update Hall Pricing
+                </button>
+              </div>
+            </div>
+          )}
+
           {activeTab === 'invoice' && existingBooking && (
             <div className="card border-0 shadow-sm">
               <div className="card-header bg-success-subtle">
@@ -1479,7 +1524,13 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
           )}
         </ModalBody>
       </Modal>
-      {createdBooking && <PricingModal show={showHallPricingModal} onHide={() => setShowHallPricingModal(false)} booking={createdBooking} />}
+      {(createdBooking || existingBooking) && (
+        <PricingModal
+          show={showHallPricingModal}
+          onHide={() => setShowHallPricingModal(false)}
+          booking={(createdBooking || existingBooking) as IBooking}
+        />
+      )}
 
       <style>{`
         .booking-tab-card {

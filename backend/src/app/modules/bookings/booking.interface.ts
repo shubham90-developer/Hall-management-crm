@@ -56,7 +56,17 @@ export interface IBooking extends Document {
   cgst: Number;
   sgst: Number;
   hallFinalAmount: Number;
+  taxType?: "Exclusive" | "Inclusive";
   hallAmountMethod: string;
+  hallPaymentDetails?: {
+    chequeBankName?: string;
+    chequeNo?: string;
+    chequeDate?: Date;
+    chequeBranch?: string;
+    upiId?: string;
+    upiDate?: Date;
+    screenshotUrl?: string;
+  };
   noOfBuffets: number;
   crockeryList: {
     name: string;

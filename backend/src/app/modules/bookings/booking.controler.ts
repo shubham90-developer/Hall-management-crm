@@ -690,3 +690,40 @@ export const uploadPaymentScreenshot = async (
     next(error);
   }
 };
+
+export const uploadHallPaymentScreenshot = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const bookingId = req.params.id as string;
+
+    if (!req.file) {
+      next(new appError("No screenshot file provided", 400));
+      return;
+    }
+
+    const screenshotUrl = (req.file as any).path;
+
+    const updated = await Booking.findByIdAndUpdate(
+      bookingId,
+      { $set: { "hallPaymentDetails.screenshotUrl": screenshotUrl } },
+      { new: true },
+    );
+
+    if (!updated) {
+      next(new appError("Booking not found", 404));
+      return;
+    }
+
+    res.json({
+      success: true,
+      statusCode: 200,
+      message: "Hall payment screenshot uploaded",
+      data: updated,
+    });
+  } catch (error) {
+    next(error);
+  }
+};

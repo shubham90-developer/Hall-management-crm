@@ -80,6 +80,8 @@ export interface IBooking {
   finalAmount?: number
   pendingAmount?: number
   hallAmount?: number
+  hallPaymentDetails?: IPaymentDetails
+  taxType?: 'Exclusive' | 'Inclusive'
   cgst?: number
   sgst?: number
   hallFinalAmount?: number
@@ -157,9 +159,11 @@ interface IUpdatePricingBooking {
   finalAmount?: number
   pendingAmount?: number
   hallAmount?: number
+  taxType?: 'Exclusive' | 'Inclusive'
   cgst?: number
   sgst?: number
   hallAmountMethod?: string
+  hallPaymentDetails?: IPaymentDetails
 }
 
 export const bookingApi = createApi({
@@ -175,7 +179,7 @@ export const bookingApi = createApi({
         headers.set('Authorization', `Bearer ${token}`)
       }
 
-      if (endpoint !== 'uploadPaymentScreenshot') {
+      if (endpoint !== 'uploadPaymentScreenshot' && endpoint !== 'uploadHallPaymentScreenshot') {
         headers.set('Content-Type', 'application/json')
       }
       return headers
@@ -306,6 +310,19 @@ export const bookingApi = createApi({
       transformResponse: (response: IBookingResponse) => response.data as IBooking,
       invalidatesTags: ['Booking'],
     }),
+    uploadHallPaymentScreenshot: builder.mutation<IBooking, { id: string; file: File }>({
+      query: ({ id, file }) => {
+        const formData = new FormData()
+        formData.append('screenshot', file)
+        return {
+          url: `/booking/${id}/hall-payment-screenshot`,
+          method: 'PATCH',
+          body: formData,
+        }
+      },
+      transformResponse: (response: IBookingResponse) => response.data as IBooking,
+      invalidatesTags: ['Booking'],
+    }),
   }),
 })
 
@@ -323,4 +340,5 @@ export const {
   useGetDayRequirementsQuery,
   useUpdateCrockeryBookingMutation,
   useUploadPaymentScreenshotMutation,
+  useUploadHallPaymentScreenshotMutation,
 } = bookingApi

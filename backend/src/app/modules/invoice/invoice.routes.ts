@@ -3,6 +3,7 @@ import {
   createInvoice,
   getAllInvoices,
   getInvoiceById,
+  getInvoiceByBooking, // ← add
   updateInvoice,
   cancelInvoice,
   deleteInvoice,
@@ -12,6 +13,7 @@ const router = Router();
 
 router.post("/", createInvoice);
 router.get("/", getAllInvoices);
+router.get("/booking/:bookingId", getInvoiceByBooking);
 router.get("/:id", getInvoiceById);
 router.patch("/:id", updateInvoice);
 router.patch("/:id/cancel", cancelInvoice);

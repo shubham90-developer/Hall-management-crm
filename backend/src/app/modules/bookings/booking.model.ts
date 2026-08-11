@@ -194,9 +194,23 @@ const BookingSchema = new Schema<IBooking>(
     },
     hallAmount: { type: Number, default: 0 },
     hallAmountMethod: { type: String, default: "Cash" },
+    hallPaymentDetails: {
+      chequeBankName: { type: String, default: "" },
+      chequeNo: { type: String, default: "" },
+      chequeDate: { type: Date, default: null },
+      chequeBranch: { type: String, default: "" },
+      upiId: { type: String, default: "" },
+      upiDate: { type: Date, default: null },
+      screenshotUrl: { type: String, default: "" },
+    },
     cgst: { type: Number, default: 0 },
     sgst: { type: Number, default: 0 },
     hallFinalAmount: { type: Number, default: 0 },
+    taxType: {
+      type: String,
+      enum: ["Exclusive", "Inclusive"],
+      default: "Exclusive",
+    },
     noOfBuffets: { type: Number, default: 0 },
     crockeryList: [
       {

@@ -6,6 +6,16 @@ const objectId = (field: string) =>
     .regex(/^[a-fA-F0-9]{24}$/, `Invalid ${field} ID`);
 
 const emptyToUndefined = (val: unknown) => (val === "" ? undefined : val);
+
+const paymentDetailsSchema = z.object({
+  chequeBankName: z.string().optional(),
+  chequeNo: z.string().optional(),
+  chequeDate: z.preprocess(emptyToUndefined, z.coerce.date().optional()),
+  chequeBranch: z.string().optional(),
+  upiId: z.string().optional(),
+  upiDate: z.preprocess(emptyToUndefined, z.coerce.date().optional()),
+  screenshotUrl: z.string().optional(),
+});
 const timeToMinutes = z.union([
   z.number(),
   z
@@ -46,17 +56,7 @@ export const BasicBookingValidation = z.object({
   startTime: timeToMinutes,
   endTime: timeToMinutes,
   advance: z.number().min(0, "Advance cannot be negative").default(0),
-  paymentDetails: z
-    .object({
-      chequeBankName: z.string().optional(),
-      chequeNo: z.string().optional(),
-      chequeDate: z.preprocess(emptyToUndefined, z.coerce.date().optional()),
-      chequeBranch: z.string().optional(),
-      upiId: z.string().optional(),
-      upiDate: z.preprocess(emptyToUndefined, z.coerce.date().optional()),
-      screenshotUrl: z.string().optional(),
-    })
-    .optional(),
+  paymentDetails: paymentDetailsSchema.optional(),
   paymentMethod: z.string("Payment Method is required").min(1),
   status: z
     .enum(["Confirmed", "Pencil", "Cancelled", "NB"])
@@ -113,7 +113,9 @@ export const PricingBookingValidation = z.object({
   cgst: z.number().min(0).default(0),
   sgst: z.number().min(0).default(0),
   hallFinalAmount: z.number().min(0).default(0),
+  taxType: z.enum(["Exclusive", "Inclusive"]).default("Exclusive"),
   hallAmountMethod: z.string().default("Cash"),
+  hallPaymentDetails: paymentDetailsSchema.optional(),
 });
 
 export const CrockeryBookingValidation = z.object({

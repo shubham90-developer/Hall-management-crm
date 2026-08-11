@@ -268,3 +268,28 @@ export const deleteInvoice = async (
     next(error);
   }
 };
+
+export const getInvoiceByBooking = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const invoice = await populateInvoice(
+      Invoice.findOne({
+        booking: req.params.bookingId,
+        status: { $ne: "Cancelled" },
+      }),
+    );
+
+    res.json({
+      success: true,
+      statusCode: 200,
+      message: invoice ? "Invoice retrieved successfully" : "No invoice found",
+      data: invoice,
+    });
+    return;
+  } catch (error) {
+    next(error);
+  }
+};
