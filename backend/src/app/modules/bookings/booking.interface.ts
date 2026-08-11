@@ -1,5 +1,21 @@
 import { Document, Types } from "mongoose";
 
+export interface IHallPayment {
+  receiptNo: string;
+  amount: Number;
+  paymentMethod: String;
+  paymentDetails?: {
+    chequeBankName?: string;
+    chequeNo?: string;
+    chequeDate?: Date;
+    chequeBranch?: string;
+    upiId?: string;
+    upiDate?: Date;
+    screenshotUrl?: string;
+  };
+  paidOn: Date;
+}
+
 export interface IBooking extends Document {
   bookingNo: string;
   enquiry: Types.ObjectId;
@@ -47,6 +63,8 @@ export interface IBooking extends Document {
   specialMenuAmount: Number;
   subtotalamount: Number;
   gst: Number;
+  hallPayments: IHallPayment[];
+  hallAmountPaid: Number;
   mealTime: string | null;
   grandTotal: Number;
   discount: Number;

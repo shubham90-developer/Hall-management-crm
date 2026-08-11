@@ -74,7 +74,14 @@ export interface IBooking {
   specialMenuAmount?: number
   subtotalamount?: number
   gst?: number
-
+  hallPayments?: {
+    receiptNo: string
+    amount: number
+    paymentMethod: string
+    paymentDetails?: IPaymentDetails
+    paidOn: string
+  }[]
+  hallAmountPaid?: number
   grandTotal?: number
   discount?: number
   finalAmount?: number
@@ -323,6 +330,23 @@ export const bookingApi = createApi({
       transformResponse: (response: IBookingResponse) => response.data as IBooking,
       invalidatesTags: ['Booking'],
     }),
+    addHallPayment: builder.mutation<
+      { booking: IBooking; payment: any },
+      {
+        id: string
+        amount: number
+        paymentMethod: string
+        paymentDetails?: IPaymentDetails
+      }
+    >({
+      query: ({ id, ...body }) => ({
+        url: `/booking/${id}/hall-payment`,
+        method: 'POST',
+        body,
+      }),
+      transformResponse: (response: any) => response.data,
+      invalidatesTags: ['Booking'],
+    }),
   }),
 })
 
@@ -341,4 +365,5 @@ export const {
   useUpdateCrockeryBookingMutation,
   useUploadPaymentScreenshotMutation,
   useUploadHallPaymentScreenshotMutation,
+  useAddHallPaymentMutation,
 } = bookingApi

@@ -10,6 +10,7 @@ import {
   getDayRequirements,
   uploadPaymentScreenshot,
   uploadHallPaymentScreenshot,
+  addHallPayment,
 } from "./booking.controler";
 import { upload } from "../../config/cloudinary";
 const router = Router();
@@ -18,6 +19,7 @@ router.post("/", createBooking);
 router.get("/", getAllBookings);
 router.get("/upcoming-external", getUpcomingExternalBookings);
 router.get("/day-requirements", getDayRequirements);
+
 router.patch(
   "/:id/payment-screenshot",
   upload.single("screenshot"),
@@ -29,6 +31,7 @@ router.patch(
   upload.single("screenshot"),
   uploadHallPaymentScreenshot,
 );
+router.post("/:id/hall-payment", addHallPayment);
 router.get("/:id", getBookingById);
 router.patch("/:id", updateBooking);
 router.patch("/:id/cancel", cancelBooking);

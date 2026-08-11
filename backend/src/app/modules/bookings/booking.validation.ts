@@ -118,6 +118,12 @@ export const PricingBookingValidation = z.object({
   hallPaymentDetails: paymentDetailsSchema.optional(),
 });
 
+export const HallPaymentValidation = z.object({
+  amount: z.number().positive("Amount must be greater than 0"),
+  paymentMethod: z.string().min(1, "Payment method is required"),
+  paymentDetails: paymentDetailsSchema.optional(),
+});
+
 export const CrockeryBookingValidation = z.object({
   noOfBuffets: z.number().min(0).optional(),
   crockeryList: z

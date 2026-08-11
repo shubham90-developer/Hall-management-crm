@@ -7,6 +7,7 @@ import {
   MenuBookingValidation,
   PricingBookingValidation,
   CrockeryBookingValidation,
+  HallPaymentValidation,
 } from "./booking.validation";
 import { HallType } from "../hallType/hallType.model";
 import { Counter } from "./booking.model";
@@ -722,6 +723,66 @@ export const uploadHallPaymentScreenshot = async (
       statusCode: 200,
       message: "Hall payment screenshot uploaded",
       data: updated,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const addHallPayment = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const bookingId = req.params.id as string;
+    const { amount, paymentMethod, paymentDetails } =
+      HallPaymentValidation.parse(req.body);
+
+    const booking = await Booking.findById(bookingId);
+    if (!booking) {
+      next(new appError("Booking not found", 404));
+      return;
+    }
+
+    const alreadyPaid = Number(booking.hallAmountPaid || 0);
+    const totalDue = Number(booking.hallFinalAmount || 0);
+    const pending = totalDue - alreadyPaid;
+
+    if (amount > pending) {
+      next(
+        new appError(`Amount exceeds pending hall amount (₹${pending})`, 400),
+      );
+      return;
+    }
+
+    const counter = await Counter.findOneAndUpdate(
+      { name: "hallReceipt" },
+      { $inc: { seq: 1 } },
+      { new: true, upsert: true },
+    );
+    const receiptNo = `HR-${String(counter!.seq).padStart(4, "0")}`;
+
+    const payment = {
+      receiptNo,
+      amount,
+      paymentMethod,
+      paymentDetails,
+      paidOn: new Date(),
+    };
+
+    booking.hallPayments.push(payment as any);
+    booking.hallAmountPaid = alreadyPaid + amount;
+    await booking.save();
+
+    res.status(201).json({
+      success: true,
+      statusCode: 201,
+      message: "Payment recorded successfully",
+      data: {
+        booking,
+        payment: booking.hallPayments[booking.hallPayments.length - 1],
+      },
     });
   } catch (error) {
     next(error);

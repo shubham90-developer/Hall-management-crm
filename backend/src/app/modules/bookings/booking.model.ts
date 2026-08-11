@@ -193,6 +193,24 @@ const BookingSchema = new Schema<IBooking>(
       default: 0,
     },
     hallAmount: { type: Number, default: 0 },
+    hallAmountPaid: { type: Number, default: 0 },
+    hallPayments: [
+      {
+        receiptNo: { type: String, required: true },
+        amount: { type: Number, required: true },
+        paymentMethod: { type: String, required: true },
+        paymentDetails: {
+          chequeBankName: { type: String, default: "" },
+          chequeNo: { type: String, default: "" },
+          chequeDate: { type: Date, default: null },
+          chequeBranch: { type: String, default: "" },
+          upiId: { type: String, default: "" },
+          upiDate: { type: Date, default: null },
+          screenshotUrl: { type: String, default: "" },
+        },
+        paidOn: { type: Date, default: Date.now },
+      },
+    ],
     hallAmountMethod: { type: String, default: "Cash" },
     hallPaymentDetails: {
       chequeBankName: { type: String, default: "" },
