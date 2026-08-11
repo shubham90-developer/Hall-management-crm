@@ -80,7 +80,7 @@ const PaymentsPage = () => {
               <td className="text-end">
                 <button
                   className="btn btn-sm btn-outline-secondary me-2"
-                  onClick={() => router.push(`/bookings/bookings-details/bill/${booking._id}?receipt=${p.receiptNo}`)}>
+                  onClick={() => router.push(`/hallPayments/${booking._id}/receipt/${p.receiptNo}`)}>
                   👁️ View
                 </button>
                 <button className="btn btn-sm btn-outline-danger" onClick={() => handleDelete(p._id)}>
