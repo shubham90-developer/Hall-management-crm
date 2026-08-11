@@ -14,6 +14,15 @@ export interface IBooking extends Document {
   endTime: Number;
   advance: Number;
   paymentMethod: String;
+  paymentDetails?: {
+    chequeBankName?: string;
+    chequeNo?: string;
+    chequeDate?: Date;
+    chequeBranch?: string;
+    upiId?: string;
+    upiDate?: Date;
+    screenshotUrl?: string;
+  };
   status: "Confirmed" | "Pencil" | "Cancelled" | "NB";
   Muhurat: String;
   guests: Number;

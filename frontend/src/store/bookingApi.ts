@@ -7,6 +7,17 @@ export interface ICrockeryItem {
   currentQty: number
   additionalQty: number
 }
+
+export interface IPaymentDetails {
+  chequeBankName?: string
+  chequeNo?: string
+  chequeDate?: string
+  chequeBranch?: string
+  upiId?: string
+  upiDate?: string
+  screenshotUrl?: string
+}
+
 export interface IBooking {
   _id: string
   bookingNo?: string
@@ -27,7 +38,7 @@ export interface IBooking {
   address: string
   gstNo?: string
   hsnNo?: string
-  bookingDate: string
+  bookingDate?: string
   functionDate: string
   functionType: {
     _id: string
@@ -41,6 +52,7 @@ export interface IBooking {
   endTime: string
   advance: number
   paymentMethod: string
+  paymentDetails?: IPaymentDetails
   status: 'Confirmed' | 'Pencil' | 'Cancelled' | 'NB'
 
   Muhurat?: string
@@ -105,13 +117,14 @@ interface ICreateBooking {
   address: string
   gstNo?: string
   hsnNo?: string
-  bookingDate: string
+  bookingDate?: string
   functionDate: string
   functionType: string
   hall: string
   startTime: string
   endTime: string
   advance: number
+  paymentDetails?: IPaymentDetails
   paymentMethod: string
   status: 'Confirmed' | 'Pencil' | 'Cancelled' | 'NB'
 }
@@ -155,14 +168,16 @@ export const bookingApi = createApi({
   baseQuery: fetchBaseQuery({
     baseUrl: process.env.NEXT_PUBLIC_API_URL,
     fetchFn: (input, init) => fetch(input, { ...init, cache: 'no-store' }),
-    prepareHeaders: (headers, { getState }) => {
+    prepareHeaders: (headers, { getState, endpoint }) => {
       const token = (getState() as IRootState)?.auth?.token
 
       if (token) {
         headers.set('Authorization', `Bearer ${token}`)
       }
 
-      headers.set('Content-Type', 'application/json')
+      if (endpoint !== 'uploadPaymentScreenshot') {
+        headers.set('Content-Type', 'application/json')
+      }
       return headers
     },
   }),
@@ -278,6 +293,19 @@ export const bookingApi = createApi({
     getRangeRequirements: builder.query<IDayRequirements, { from: string; to: string }>({
       query: ({ from, to }) => `/bookings/day-requirements?fromDate=${from}&toDate=${to}`,
     }),
+    uploadPaymentScreenshot: builder.mutation<IBooking, { id: string; file: File }>({
+      query: ({ id, file }) => {
+        const formData = new FormData()
+        formData.append('screenshot', file)
+        return {
+          url: `/booking/${id}/payment-screenshot`,
+          method: 'PATCH',
+          body: formData,
+        }
+      },
+      transformResponse: (response: IBookingResponse) => response.data as IBooking,
+      invalidatesTags: ['Booking'],
+    }),
   }),
 })
 
@@ -294,4 +322,5 @@ export const {
   useGetUpcomingExternalBookingsQuery,
   useGetDayRequirementsQuery,
   useUpdateCrockeryBookingMutation,
+  useUploadPaymentScreenshotMutation,
 } = bookingApi

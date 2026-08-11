@@ -30,12 +30,12 @@ const useCalendar = () => {
     in3Days.setDate(today.getDate() + 3)
 
     return bookings.map((booking) => {
-      const bookingDate = new Date(booking.bookingDate)
-      bookingDate.setHours(0, 0, 0, 0)
+      const functionDate = new Date(booking.functionDate)
+      functionDate.setHours(0, 0, 0, 0)
 
-      const isPast = bookingDate < today
-      const isNext3Days = bookingDate >= today && bookingDate <= in3Days
-      const isUpcoming = bookingDate > in3Days
+      const isPast = functionDate < today
+      const isNext3Days = functionDate >= today && functionDate <= in3Days
+      const isUpcoming = functionDate > in3Days
 
       let className = ''
       if (booking.status === 'Cancelled') {
@@ -51,7 +51,7 @@ const useCalendar = () => {
       return {
         id: booking._id,
         title: `${formatTime(booking.startTime)} - ${formatTime(booking.endTime)} | ${booking.hall.hallName}`,
-        date: booking.bookingDate.split('T')[0],
+        date: booking.functionDate.split('T')[0],
         allDay: true,
         className,
         extendedProps: {

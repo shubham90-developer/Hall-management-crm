@@ -5,6 +5,7 @@ const objectId = (field: string) =>
     .string(`${field} is required`)
     .regex(/^[a-fA-F0-9]{24}$/, `Invalid ${field} ID`);
 
+const emptyToUndefined = (val: unknown) => (val === "" ? undefined : val);
 const timeToMinutes = z.union([
   z.number(),
   z
@@ -35,15 +36,27 @@ export const BasicBookingValidation = z.object({
   gstNo: z.string().optional().nullable(),
   hsnNo: z.string().optional().default(""),
   bookingDate: z
-    .string("Booking Date is required")
+    .string()
     .or(z.date())
-    .transform((val) => new Date(val)),
+    .transform((val) => new Date(val))
+    .optional(),
   functionDate: z.coerce.date(),
   functionType: objectId("Function Type"),
   hall: objectId("Hall"),
   startTime: timeToMinutes,
   endTime: timeToMinutes,
   advance: z.number().min(0, "Advance cannot be negative").default(0),
+  paymentDetails: z
+    .object({
+      chequeBankName: z.string().optional(),
+      chequeNo: z.string().optional(),
+      chequeDate: z.preprocess(emptyToUndefined, z.coerce.date().optional()),
+      chequeBranch: z.string().optional(),
+      upiId: z.string().optional(),
+      upiDate: z.preprocess(emptyToUndefined, z.coerce.date().optional()),
+      screenshotUrl: z.string().optional(),
+    })
+    .optional(),
   paymentMethod: z.string("Payment Method is required").min(1),
   status: z
     .enum(["Confirmed", "Pencil", "Cancelled", "NB"])

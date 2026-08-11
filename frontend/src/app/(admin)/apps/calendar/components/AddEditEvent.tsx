@@ -18,6 +18,7 @@ import {
   useUpdatePricingBookingMutation,
   useGetBookingByIdQuery,
   useUpdateBasicBookingMutation,
+  useUploadPaymentScreenshotMutation,
 } from '@/store/bookingApi'
 import SpecialMenu from '@/app/(admin)/menu-selction/components/SpecialMenu'
 import OtherMenu from '@/app/(admin)/menu-selction/components/Othermenu'
@@ -100,6 +101,15 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
     endTime: '',
     advance: 0,
     paymentMethod: '--',
+    paymentDetails: {
+      chequeBankName: '',
+      chequeNo: '',
+      chequeDate: '',
+      chequeBranch: '',
+      upiId: '',
+      upiDate: '',
+      screenshotUrl: '',
+    },
     status: 'Confirmed' as 'Confirmed' | 'Pencil' | 'Cancelled' | 'NB',
   })
 
@@ -143,6 +153,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
   const [updateBasic] = useUpdateBasicBookingMutation()
   const [updateMenu, { isLoading: savingMenu }] = useUpdateMenuBookingMutation()
   const [updatePricing, { isLoading: savingPrice }] = useUpdatePricingBookingMutation()
+  const [uploadScreenshot, { isLoading: uploadingScreenshot }] = useUploadPaymentScreenshotMutation()
   const { data: buffetList = [] } = useGetAllBuggetNameQuery()
   const prefilledBookingIdRef = useRef<string | null>(null)
   // ← Add this below
@@ -188,7 +199,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
         date2: existingBooking.enquiry.date2 ? new Date(existingBooking.enquiry.date2).toISOString().split('T')[0] : '',
         date3: existingBooking.enquiry.date3 ? new Date(existingBooking.enquiry.date3).toISOString().split('T')[0] : '',
       })
-      setBookingDate(new Date(existingBooking.bookingDate).toLocaleDateString('en-IN'))
+      setBookingDate(existingBooking.bookingDate ? new Date(existingBooking.bookingDate).toLocaleDateString('en-IN') : '')
       setIsAdvance(existingBooking.advance > 0)
       setBasicForm({
         enquiryId: existingBooking.enquiry._id,
@@ -206,6 +217,17 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
         advance: existingBooking.advance,
         functionDate: existingBooking.functionDate ? new Date(existingBooking.functionDate).toISOString().split('T')[0] : '',
         paymentMethod: existingBooking.paymentMethod,
+        paymentDetails: {
+          chequeBankName: existingBooking.paymentDetails?.chequeBankName || '',
+          chequeNo: existingBooking.paymentDetails?.chequeNo || '',
+          chequeDate: existingBooking.paymentDetails?.chequeDate
+            ? new Date(existingBooking.paymentDetails.chequeDate).toISOString().split('T')[0]
+            : '',
+          chequeBranch: existingBooking.paymentDetails?.chequeBranch || '',
+          upiId: existingBooking.paymentDetails?.upiId || '',
+          upiDate: existingBooking.paymentDetails?.upiDate ? new Date(existingBooking.paymentDetails.upiDate).toISOString().split('T')[0] : '',
+          screenshotUrl: existingBooking.paymentDetails?.screenshotUrl || '',
+        },
         status: existingBooking.status,
       })
       if (existingBooking.menuType === 'starters') {
@@ -305,6 +327,15 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
         endTime: '',
         advance: 0,
         paymentMethod: '--',
+        paymentDetails: {
+          chequeBankName: '',
+          chequeNo: '',
+          chequeDate: '',
+          chequeBranch: '',
+          upiId: '',
+          upiDate: '',
+          screenshotUrl: '',
+        },
         status: 'Confirmed',
       })
       setMenuForm({
@@ -397,7 +428,6 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
         address: basicForm.address,
         gstNo: basicForm.gstNo,
         hsnNo: basicForm.hsnNo,
-        bookingDate: selectedDate,
         functionDate: basicForm.functionDate,
         functionType: basicForm.functionType,
         hall: basicForm.hall,
@@ -432,15 +462,16 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
           gstNo: basicForm.gstNo,
           hsnNo: basicForm.hsnNo,
           functionType: basicForm.functionType,
+          functionDate: basicForm.functionDate,
           hall: basicForm.hall,
           startTime: basicForm.startTime,
           endTime: basicForm.endTime,
           advance: basicForm.advance,
           paymentMethod: basicForm.paymentMethod,
+          paymentDetails: basicForm.paymentDetails,
           status: basicForm.status,
         },
       }).unwrap()
-
       setCreatedBooking(result)
       toast.success('Booking updated!')
       toggle()
@@ -504,6 +535,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
         data: {
           advance: basicForm.advance,
           paymentMethod: basicForm.paymentMethod,
+          paymentDetails: basicForm.paymentDetails,
         },
       }).unwrap()
       toast.success('Menu saved!')
@@ -525,6 +557,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
         data: {
           advance: basicForm.advance,
           paymentMethod: basicForm.paymentMethod,
+          paymentDetails: basicForm.paymentDetails,
         },
       }).unwrap()
 
@@ -749,7 +782,12 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
 
                       <Col md={3}>
                         <label className="form-label">📅 Booking Date</label>
-                        <input type="text" className="form-control" value={isEditable ? bookingDate : selectedDate} disabled />
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={isEditable ? bookingDate : new Date().toLocaleDateString('en-IN')}
+                          disabled
+                        />
                       </Col>
 
                       <Col md={3}>
@@ -768,22 +806,16 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                       </Col>
                       <Col md={3}>
                         <label className="form-label">📅 Function Date</label>
-                        {isEditable ? (
-                          <CustomFlatpickr
-                            key={basicForm.functionDate} // ← forces remount so the calendar always reflects current state
-                            className="form-control"
-                            placeholder="Select Function Date"
-                            value={basicForm.functionDate}
-                            onChange={(_, dateStr) => setBasicForm((p) => ({ ...p, functionDate: dateStr }))}
-                            options={{
-                              dateFormat: 'Y-m-d',
-                              altInput: true,
-                              altFormat: 'd M Y',
-                            }}
-                          />
-                        ) : (
-                          <input className="form-control" value={basicForm.functionDate} disabled />
-                        )}
+                        <CustomFlatpickr
+                          key={basicForm.functionDate}
+                          className="form-control"
+                          placeholder="Select Function Date"
+                          value={basicForm.functionDate}
+                          onChange={(_, dateStr) => setBasicForm((p) => ({ ...p, functionDate: dateStr }))}
+                          options={{
+                            dateFormat: 'Y-m-d',
+                          }}
+                        />
                       </Col>
 
                       <Col md={3}>
@@ -1122,7 +1154,21 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                             <select
                               className="form-select"
                               value={basicForm.paymentMethod}
-                              onChange={(e) => setBasicForm((p) => ({ ...p, paymentMethod: e.target.value }))}>
+                              onChange={(e) =>
+                                setBasicForm((p) => ({
+                                  ...p,
+                                  paymentMethod: e.target.value,
+                                  paymentDetails: {
+                                    chequeBankName: '',
+                                    chequeNo: '',
+                                    chequeDate: '',
+                                    chequeBranch: '',
+                                    upiId: '',
+                                    upiDate: '',
+                                    screenshotUrl: '',
+                                  },
+                                }))
+                              }>
                               <option value="--" disabled>
                                 Select Payment Method
                               </option>
@@ -1138,6 +1184,117 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                               <option value="Pending">⏳ Pending</option>
                             </select>
                           </Col>
+
+                          {/* 🏦 Bank / Cheque essential fields */}
+                          {['Cheque', 'Bank Transfer'].includes(basicForm.paymentMethod) && (
+                            <>
+                              <Col md={6}>
+                                <label className="form-label">🏦 Bank Name</label>
+                                <input
+                                  type="text"
+                                  className="form-control"
+                                  placeholder="Enter bank name"
+                                  value={basicForm.paymentDetails.chequeBankName}
+                                  onChange={(e) =>
+                                    setBasicForm((p) => ({ ...p, paymentDetails: { ...p.paymentDetails, chequeBankName: e.target.value } }))
+                                  }
+                                />
+                              </Col>
+                              <Col md={6}>
+                                <label className="form-label">🧾 {basicForm.paymentMethod === 'Cheque' ? 'Cheque No' : 'Reference / UTR No'}</label>
+                                <input
+                                  type="text"
+                                  className="form-control"
+                                  placeholder={basicForm.paymentMethod === 'Cheque' ? 'Enter cheque number' : 'Enter reference number'}
+                                  value={basicForm.paymentDetails.chequeNo}
+                                  onChange={(e) => setBasicForm((p) => ({ ...p, paymentDetails: { ...p.paymentDetails, chequeNo: e.target.value } }))}
+                                />
+                              </Col>
+                              <Col md={6}>
+                                <label className="form-label">📅 {basicForm.paymentMethod === 'Cheque' ? 'Cheque Date' : 'Transfer Date'}</label>
+                                <input
+                                  type="date"
+                                  className="form-control"
+                                  value={basicForm.paymentDetails.chequeDate}
+                                  onChange={(e) =>
+                                    setBasicForm((p) => ({ ...p, paymentDetails: { ...p.paymentDetails, chequeDate: e.target.value } }))
+                                  }
+                                />
+                              </Col>
+                              <Col md={6}>
+                                <label className="form-label">🏛️ Branch</label>
+                                <input
+                                  type="text"
+                                  className="form-control"
+                                  placeholder="Enter branch name"
+                                  value={basicForm.paymentDetails.chequeBranch}
+                                  onChange={(e) =>
+                                    setBasicForm((p) => ({ ...p, paymentDetails: { ...p.paymentDetails, chequeBranch: e.target.value } }))
+                                  }
+                                />
+                              </Col>
+                            </>
+                          )}
+
+                          {/* 📱 UPI essential fields */}
+                          {['UPI', 'PhonePe', 'Google Pay', 'Paytm'].includes(basicForm.paymentMethod) && (
+                            <>
+                              <Col md={6}>
+                                <label className="form-label">🆔 UPI Transaction ID</label>
+                                <input
+                                  type="text"
+                                  className="form-control"
+                                  placeholder="Enter UPI transaction ID"
+                                  value={basicForm.paymentDetails.upiId}
+                                  onChange={(e) => setBasicForm((p) => ({ ...p, paymentDetails: { ...p.paymentDetails, upiId: e.target.value } }))}
+                                />
+                              </Col>
+                              <Col md={6}>
+                                <label className="form-label">📅 Payment Date</label>
+                                <input
+                                  type="date"
+                                  className="form-control"
+                                  value={basicForm.paymentDetails.upiDate}
+                                  onChange={(e) => setBasicForm((p) => ({ ...p, paymentDetails: { ...p.paymentDetails, upiDate: e.target.value } }))}
+                                />
+                              </Col>
+                              <Col md={12}>
+                                <label className="form-label">📸 Payment Screenshot</label>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="form-control"
+                                  disabled={!bookingId || uploadingScreenshot}
+                                  onChange={async (e) => {
+                                    const file = e.target.files?.[0]
+                                    if (!file) return
+                                    if (!bookingId) {
+                                      toast.error('Please save the booking first before uploading a screenshot')
+                                      return
+                                    }
+                                    try {
+                                      const res = await uploadScreenshot({ id: bookingId, file }).unwrap()
+                                      setBasicForm((p) => ({
+                                        ...p,
+                                        paymentDetails: { ...p.paymentDetails, screenshotUrl: res.paymentDetails?.screenshotUrl || '' },
+                                      }))
+                                      toast.success('Screenshot uploaded')
+                                    } catch (error: any) {
+                                      toast.error(error?.data?.message || 'Screenshot upload failed')
+                                    }
+                                  }}
+                                />
+                                {uploadingScreenshot && <small className="text-muted d-block mt-1">Uploading...</small>}
+                                {basicForm.paymentDetails.screenshotUrl && (
+                                  <img
+                                    src={basicForm.paymentDetails.screenshotUrl}
+                                    alt="Payment screenshot"
+                                    style={{ maxWidth: 140, marginTop: 8, borderRadius: 8, border: '1px solid #dee2e6' }}
+                                  />
+                                )}
+                              </Col>
+                            </>
+                          )}
                         </Row>
                       </div>
                     </div>

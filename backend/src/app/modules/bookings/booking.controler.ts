@@ -88,8 +88,10 @@ export const createBooking = async (
   next: NextFunction,
 ) => {
   try {
-    const { hall, bookingDate, startTime, endTime, ...rest } =
-      BasicBookingValidation.parse(req.body);
+    const { hall, startTime, endTime, ...rest } = BasicBookingValidation.parse(
+      req.body,
+    );
+    const bookingDate = new Date();
 
     await checkHallConflict(hall, bookingDate, startTime, endTime);
 
@@ -646,6 +648,43 @@ export const getDayRequirements = async (
           .map(formatForDisplay)
           .sort((a, b) => a.name.localeCompare(b.name)),
       },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const uploadPaymentScreenshot = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const bookingId = req.params.id as string;
+
+    if (!req.file) {
+      next(new appError("No screenshot file provided", 400));
+      return;
+    }
+
+    const screenshotUrl = (req.file as any).path;
+
+    const updated = await Booking.findByIdAndUpdate(
+      bookingId,
+      { $set: { "paymentDetails.screenshotUrl": screenshotUrl } },
+      { new: true },
+    );
+
+    if (!updated) {
+      next(new appError("Booking not found", 404));
+      return;
+    }
+
+    res.json({
+      success: true,
+      statusCode: 200,
+      message: "Payment screenshot uploaded",
+      data: updated,
     });
   } catch (error) {
     next(error);

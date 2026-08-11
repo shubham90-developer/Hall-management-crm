@@ -37,7 +37,20 @@ const PricingModal = ({ show, onHide, booking }: Props) => {
   const totalGst = Number((cgst + sgst).toFixed(2))
   const finalPayable = hallAmount + cgst + sgst
 
+  const handleClose = () => {
+    if (!hallAmount || hallAmount <= 0) {
+      Swal.fire('Missing Hall Amount', 'Please enter the hall amount before closing this step.', 'warning')
+      return
+    }
+    onHide()
+  }
+
   const handleSave = async () => {
+    if (!hallAmount || hallAmount <= 0) {
+      Swal.fire('Missing Hall Amount', 'Please enter the hall amount before saving.', 'warning')
+      return
+    }
+
     try {
       await updatePricing({
         id: booking._id,
@@ -52,7 +65,7 @@ const PricingModal = ({ show, onHide, booking }: Props) => {
   }
 
   return (
-    <Modal show={show} onHide={onHide} centered>
+    <Modal show={show} onHide={handleClose} centered>
       <ModalHeader closeButton>
         <ModalTitle>💰 Add Hall Pricing</ModalTitle>
       </ModalHeader>
@@ -111,10 +124,10 @@ const PricingModal = ({ show, onHide, booking }: Props) => {
       </ModalBody>
 
       <ModalFooter>
-        <Button variant="light" onClick={onHide}>
+        <Button variant="light" onClick={handleClose}>
           Cancel
         </Button>
-        <Button variant="primary" onClick={handleSave} disabled={isLoading}>
+        <Button variant="primary" onClick={handleSave} disabled={isLoading || !hallAmount || hallAmount <= 0}>
           {isLoading ? 'Saving...' : 'Save Pricing'}
         </Button>
       </ModalFooter>
