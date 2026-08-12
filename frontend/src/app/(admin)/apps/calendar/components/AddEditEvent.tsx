@@ -294,6 +294,12 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
   }, [existingBooking, isEditable, open])
 
   useEffect(() => {
+    if (open && existingBooking && isEditable) {
+      setBasicForm((p) => ({ ...p, bookingType: (existingBooking.bookingType || 'Booking') as 'Booking' | 'Parcel' }))
+    }
+  }, [existingBooking, isEditable, open])
+
+  useEffect(() => {
     if (open) {
       setActiveTab(isEditable ? null : 'booking')
     }
