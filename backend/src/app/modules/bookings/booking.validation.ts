@@ -69,6 +69,7 @@ export const MenuBookingValidation = z.object({
   Muhurat: z.string().optional().nullable(),
   guests: z.number().min(0).default(0).optional(),
   seatingArrangement: z.string().optional().nullable(),
+  menu_note: z.string().optional().default(""),
   menu: z
     .array(
       z.object({

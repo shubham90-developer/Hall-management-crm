@@ -491,12 +491,16 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
   }
 
   const handleSaveMenu = async () => {
-    if (!menuForm.guests || menuForm.guests < 1) {
-      toast.error('Please enter number of guests')
+    if (!menuForm.Muhurat) {
+      toast.error('Muhurat is required')
       return
     }
     if (!menuForm.guests || menuForm.guests < 1) {
       toast.error('Please enter number of guests')
+      return
+    }
+    if (!menuForm.mealTime) {
+      toast.error('Meal Time is required')
       return
     }
 
@@ -1387,7 +1391,9 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                       <button
                         type="button"
                         className="btn btn-primary"
-                        disabled={menuStep === 2 && !selectedMenu}
+                        disabled={
+                          (menuStep === 1 && (!menuForm.Muhurat || !menuForm.guests || !menuForm.mealTime)) || (menuStep === 2 && !selectedMenu)
+                        }
                         onClick={() => {
                           if (menuStep === 3 && buffetCategories.length > 0) {
                             const currentIndex = buffetCategories.indexOf(activeBuffetCategory)

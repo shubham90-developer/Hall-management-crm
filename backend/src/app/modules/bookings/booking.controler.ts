@@ -117,10 +117,12 @@ export const createBooking = async (
         return;
       }
       await checkHallConflict(hall, bookingDate, startTime, endTime);
-      bookingNo = await User.generateNumber(
-        (req.user as IUserPayload).id,
-        "bookingNoSettings",
+      const counter = await Counter.findOneAndUpdate(
+        { name: "bookingNo" },
+        { $inc: { seq: 1 } },
+        { new: true, upsert: true },
       );
+      bookingNo = `B${String(counter!.seq).padStart(4, "0")}`;
     }
 
     const newBooking = new Booking({
