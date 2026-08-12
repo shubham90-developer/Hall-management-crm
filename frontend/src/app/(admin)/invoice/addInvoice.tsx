@@ -249,7 +249,8 @@ const AddInvoiceDrawer = () => {
                             <div>
                               <div className="fw-semibold">{b.bookingNo}</div>
                               <div className="text-muted small">
-                                {b.functionType?.functionName} • {new Date(b.bookingDate).toLocaleDateString('en-IN')} • {b.hall?.hallName}
+                                {b.functionType?.functionName} • {b.bookingDate ? new Date(b.bookingDate).toLocaleDateString('en-IN') : '--'} •{' '}
+                                {b.hall?.hallName}
                               </div>
                             </div>
                             <span className="badge bg-primary-subtle text-primary">{b.status}</span>
