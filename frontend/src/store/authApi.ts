@@ -2,6 +2,16 @@ import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 import { RootState as IRootState } from '@/store'
 import Cookies from 'js-cookie'
 
+export interface INumberSettings {
+  prefix: string
+  separator: string
+  includeMonth: boolean
+  includeYear: boolean
+  yearFormat: 'YY' | 'YYYY'
+  counterDigits: number
+  resetCounter: 'never' | 'monthly' | 'yearly'
+}
+
 export interface IUser {
   _id: string
   username: string
@@ -9,6 +19,8 @@ export interface IUser {
   role: string
   logo: string
   secondaryLogo: string
+  bookingNoSettings: INumberSettings
+  invoiceNoSettings: INumberSettings
   createdAt: string
   updatedAt: string
 }
@@ -31,6 +43,21 @@ interface ILoginInput {
 interface IChangePasswordInput {
   username: string
   newPassword: string
+}
+
+interface IUpdateNumberSettingsInput {
+  bookingNoSettings?: Partial<INumberSettings>
+  invoiceNoSettings?: Partial<INumberSettings>
+}
+
+interface IUpdateNumberSettingsResponse {
+  message: string
+  success: boolean
+  statusCode: number
+  data: {
+    bookingNoSettings: INumberSettings
+    invoiceNoSettings: INumberSettings
+  }
 }
 
 export const authApi = createApi({
@@ -93,7 +120,22 @@ export const authApi = createApi({
       }),
       transformResponse: (response: { data: IUser }) => response.data,
     }),
+    updateNumberSettings: builder.mutation<{ bookingNoSettings: INumberSettings; invoiceNoSettings: INumberSettings }, IUpdateNumberSettingsInput>({
+      query: (data) => ({
+        url: '/auth/number-settings',
+        method: 'PATCH',
+        body: data,
+      }),
+      transformResponse: (response: IUpdateNumberSettingsResponse) => response.data,
+    }),
   }),
 })
 
-export const { useUpdateSecondaryLogoMutation, useGetMeQuery, useLoginMutation, useChangePasswordMutation, useUpdateLogoMutation } = authApi
+export const {
+  useUpdateSecondaryLogoMutation,
+  useGetMeQuery,
+  useLoginMutation,
+  useChangePasswordMutation,
+  useUpdateLogoMutation,
+  useUpdateNumberSettingsMutation,
+} = authApi

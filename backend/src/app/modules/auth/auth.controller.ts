@@ -7,6 +7,7 @@ import {
   RegisterValidation,
   LoginValidation,
   ChangePasswordValidation,
+  UpdateNumberSettingsValidation, // ← added
 } from "./auth.validation";
 import { IUserPayload } from "./auth.interface";
 
@@ -216,6 +217,54 @@ export const updateSecondaryLogo = async (
       message: "Secondary logo updated successfully",
       data: user,
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ← added: update booking/invoice number format settings
+export const updateNumberSettings = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { bookingNoSettings, invoiceNoSettings } =
+      UpdateNumberSettingsValidation.parse(req.body);
+
+    const update: Record<string, unknown> = {};
+    if (bookingNoSettings) {
+      Object.entries(bookingNoSettings).forEach(([key, value]) => {
+        update[`bookingNoSettings.${key}`] = value;
+      });
+    }
+    if (invoiceNoSettings) {
+      Object.entries(invoiceNoSettings).forEach(([key, value]) => {
+        update[`invoiceNoSettings.${key}`] = value;
+      });
+    }
+
+    const user = await User.findByIdAndUpdate(
+      (req.user as IUserPayload).id,
+      { $set: update },
+      { new: true, runValidators: true },
+    );
+
+    if (!user) {
+      next(new appError("User not found", 404));
+      return;
+    }
+
+    res.json({
+      success: true,
+      statusCode: 200,
+      message: "Number format settings updated successfully",
+      data: {
+        bookingNoSettings: user.bookingNoSettings,
+        invoiceNoSettings: user.invoiceNoSettings,
+      },
+    });
+    return;
   } catch (error) {
     next(error);
   }

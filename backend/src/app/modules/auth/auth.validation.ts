@@ -16,3 +16,18 @@ export const ChangePasswordValidation = z.object({
   username: z.string("Username is required").trim(),
   newPassword: z.string("New password is required").min(6),
 });
+
+const NumberSettingsValidation = z.object({
+  prefix: z.string().trim().max(10).optional(),
+  separator: z.string().trim().max(5).optional(),
+  includeMonth: z.boolean().optional(),
+  includeYear: z.boolean().optional(),
+  yearFormat: z.enum(["YY", "YYYY"]).optional(),
+  counterDigits: z.number().int().min(1).max(10).optional(),
+  resetCounter: z.enum(["never", "monthly", "yearly"]).optional(),
+});
+
+export const UpdateNumberSettingsValidation = z.object({
+  bookingNoSettings: NumberSettingsValidation.optional(),
+  invoiceNoSettings: NumberSettingsValidation.optional(),
+});

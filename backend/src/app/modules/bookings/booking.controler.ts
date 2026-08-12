@@ -12,6 +12,8 @@ import {
 import { HallType } from "../hallType/hallType.model";
 import { Counter } from "./booking.model";
 import { Enquiry } from "../allEnquiry/enquiry.model";
+import User from "../auth/auth.model";
+import { IUserPayload } from "../auth/auth.interface";
 const NOTIFY_ITEMS = ["ढोकळा", "सुरळीवाडी", "मोदक", "मसाला पान"];
 
 const checkHallConflict = async (
@@ -96,12 +98,10 @@ export const createBooking = async (
 
     await checkHallConflict(hall, bookingDate, startTime, endTime);
 
-    const counter = await Counter.findOneAndUpdate(
-      { name: "booking" },
-      { $inc: { seq: 1 } },
-      { new: true, upsert: true },
+    const bookingNo = await User.generateNumber(
+      (req.user as IUserPayload).id,
+      "bookingNoSettings",
     );
-    const bookingNo = `B${String(counter!.seq).padStart(4, "0")}`;
 
     const newBooking = new Booking({
       hall,
@@ -589,15 +589,16 @@ export const getDayRequirements = async (
       const guests = Number(booking.guests) || 0;
 
       for (const menuItem of booking.menu || []) {
-        const baseQty = Number(menuItem.qty) || 0;
+        const item = (menuItem as any).menuId;
+        const baseQty = Number(item?.qty) || 0;
 
-        (menuItem.crocekryName || []).forEach((c: any) =>
+        (item?.crocekryName || []).forEach((c: any) =>
           addToMap(crockeryMap, c.item?.crocekryName, c.qty, baseQty, guests),
         );
-        (menuItem.grosaryName || []).forEach((g: any) =>
+        (item?.grosaryName || []).forEach((g: any) =>
           addToMap(grosaryMap, g.item?.grosaryName, g.qty, baseQty, guests),
         );
-        (menuItem.vegitablesName || []).forEach((v: any) =>
+        (item?.vegitablesName || []).forEach((v: any) =>
           addToMap(vegMap, v.item?.vegitablesName, v.qty, baseQty, guests),
         );
       }

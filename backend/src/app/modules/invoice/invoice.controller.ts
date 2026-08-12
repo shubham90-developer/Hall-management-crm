@@ -6,6 +6,8 @@ import {
   CreateInvoiceValidation,
   UpdateInvoiceValidation,
 } from "./invoice.validation";
+import User from "../auth/auth.model";
+import { IUserPayload } from "../auth/auth.interface";
 
 export const calculatePricing = (
   totalAmount: number,
@@ -71,12 +73,10 @@ export const createInvoice = async (
         finalAdvance,
       );
 
-    const counter = await InvoiceCounter.findOneAndUpdate(
-      { name: "invoice" },
-      { $inc: { seq: 1 } },
-      { new: true, upsert: true },
+    const invoiceNo = await User.generateNumber(
+      (req.user as IUserPayload).id,
+      "invoiceNoSettings",
     );
-    const invoiceNo = `INV-${String(counter!.seq).padStart(4, "0")}`;
 
     const newInvoice = new Invoice({
       invoiceNo,

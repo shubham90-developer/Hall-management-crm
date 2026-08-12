@@ -87,7 +87,7 @@ const MenuSelectionDetails = ({ bookingId }: Props) => {
   // group menu items by categoryName
   const groupedMenu =
     (booking.menu as any[])?.reduce((acc: Record<string, any[]>, item: any) => {
-      const cat = item.categoryName?.categoryName || 'Other'
+      const cat = item.menuId?.categoryName?.categoryName || 'Other'
       if (!acc[cat]) acc[cat] = []
       acc[cat].push(item)
       return acc
@@ -157,7 +157,7 @@ const MenuSelectionDetails = ({ bookingId }: Props) => {
                             <div className="d-flex flex-wrap gap-2">
                               {items.map((item: any, idx: number) => (
                                 <span key={idx} className="badge bg-info-subtle text-dark border px-2 py-1 fw-medium">
-                                  {item.itemName}
+                                  {item.menuId?.itemName}
                                 </span>
                               ))}
                             </div>
