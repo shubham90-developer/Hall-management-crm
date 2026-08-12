@@ -18,6 +18,7 @@ export const useStateData = () => {
   const pencilBookings = allBookings.filter((item) => item.status === 'Pencil').length
 
   const todaysFunctions = allBookings.filter((item) => {
+    if (!item.bookingDate) return false
     const bookingDate = new Date(item.bookingDate)
     const today = new Date()
     return (
