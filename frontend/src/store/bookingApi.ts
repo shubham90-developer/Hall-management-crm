@@ -30,6 +30,7 @@ export interface IPaymentDetails {
 export interface IBooking {
   _id: string
   bookingNo?: string
+  bookingType?: 'Booking' | 'Parcel'
   enquiry: {
     _id: string
     customerName: string
@@ -53,12 +54,12 @@ export interface IBooking {
     _id: string
     functionName: string
   }
-  hall: {
+  hall?: {
     _id: string
     hallName: string
   }
-  startTime: string
-  endTime: string
+  startTime?: string
+  endTime?: string
   advance: number
   paymentMethod: string
   paymentDetails?: IPaymentDetails
@@ -132,9 +133,10 @@ interface ICreateBooking {
   bookingDate?: string
   functionDate: string
   functionType: string
-  hall: string
-  startTime: string
-  endTime: string
+  bookingType?: 'Booking' | 'Parcel'
+  hall?: string
+  startTime?: string
+  endTime?: string
   advance: number
   paymentDetails?: IPaymentDetails
   paymentMethod: string

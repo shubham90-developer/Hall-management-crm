@@ -15,7 +15,12 @@ const Schedule = () => {
       <Row>
         <Col xs={12}>
           <div className="d-flex justify-content-end mb-2">
-            <Link href="/bookings" className="btn btn-success btn-xs">
+            <Link href="/parcels" className="btn btn-success btn-xs mx-2">
+              <IconifyIcon icon="solar:box-broken" className="fs-18 me-2" />
+              View All Parcels
+            </Link>
+
+            <Link href="/bookings" className="btn btn-success btn-xs mx-2">
               <IconifyIcon icon="bx:list-ul" className="fs-18 me-2" />
               View All Bookings
             </Link>

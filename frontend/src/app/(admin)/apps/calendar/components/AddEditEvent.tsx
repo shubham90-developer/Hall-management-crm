@@ -96,6 +96,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
     hsnNo: '',
     functionDate: '',
     functionType: '',
+    bookingType: 'Booking' as 'Booking' | 'Parcel',
     hall: '',
     startTime: '',
     endTime: '',
@@ -211,9 +212,10 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
         gstNo: existingBooking.gstNo || '',
         hsnNo: existingBooking.hsnNo || '',
         functionType: existingBooking.functionType._id,
-        hall: existingBooking.hall._id,
-        startTime: minutesToTime(Number(existingBooking.startTime)),
-        endTime: minutesToTime(Number(existingBooking.endTime)),
+        bookingType: (existingBooking.bookingType || 'Booking') as 'Booking' | 'Parcel',
+        hall: existingBooking.hall?._id || '',
+        startTime: existingBooking.startTime ? minutesToTime(Number(existingBooking.startTime)) : '',
+        endTime: existingBooking.endTime ? minutesToTime(Number(existingBooking.endTime)) : '',
         advance: existingBooking.advance,
         functionDate: existingBooking.functionDate ? new Date(existingBooking.functionDate).toISOString().split('T')[0] : '',
         paymentMethod: existingBooking.paymentMethod,
@@ -322,6 +324,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
         hsnNo: '',
         functionDate: '',
         functionType: '',
+        bookingType: 'Booking',
         hall: '',
         startTime: '',
         endTime: '',
@@ -410,17 +413,19 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
         toast.error('Function Type is required')
         return
       }
-      if (!basicForm.hall) {
-        toast.error('Hall is required')
-        return
-      }
-      if (!basicForm.startTime) {
-        toast.error('Start Time is required')
-        return
-      }
-      if (!basicForm.endTime) {
-        toast.error('End Time is required')
-        return
+      if (basicForm.bookingType === 'Booking') {
+        if (!basicForm.hall) {
+          toast.error('Hall is required')
+          return
+        }
+        if (!basicForm.startTime) {
+          toast.error('Start Time is required')
+          return
+        }
+        if (!basicForm.endTime) {
+          toast.error('End Time is required')
+          return
+        }
       }
 
       const result = await createBooking({
@@ -430,9 +435,10 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
         hsnNo: basicForm.hsnNo,
         functionDate: basicForm.functionDate,
         functionType: basicForm.functionType,
-        hall: basicForm.hall,
-        startTime: basicForm.startTime,
-        endTime: basicForm.endTime,
+        bookingType: basicForm.bookingType,
+        hall: basicForm.bookingType === 'Booking' ? basicForm.hall : undefined,
+        startTime: basicForm.bookingType === 'Booking' ? basicForm.startTime : undefined,
+        endTime: basicForm.bookingType === 'Booking' ? basicForm.endTime : undefined,
         advance: basicForm.advance,
         paymentMethod: basicForm.paymentMethod,
         status: basicForm.status,
@@ -443,7 +449,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
       toast.success('Booking saved!')
       setMainModalVisible(false)
 
-      if (result.status !== 'Pencil') {
+      if (basicForm.bookingType === 'Booking' && result.status !== 'Pencil') {
         setShowHallPricingModal(true)
       }
     } catch (error: any) {
@@ -463,9 +469,9 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
           hsnNo: basicForm.hsnNo,
           functionType: basicForm.functionType,
           functionDate: basicForm.functionDate,
-          hall: basicForm.hall,
-          startTime: basicForm.startTime,
-          endTime: basicForm.endTime,
+          hall: basicForm.bookingType === 'Booking' ? basicForm.hall : undefined,
+          startTime: basicForm.bookingType === 'Booking' ? basicForm.startTime : undefined,
+          endTime: basicForm.bookingType === 'Booking' ? basicForm.endTime : undefined,
           advance: basicForm.advance,
           paymentMethod: basicForm.paymentMethod,
           paymentDetails: basicForm.paymentDetails,
@@ -476,7 +482,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
       toast.success('Booking updated!')
       toggle()
 
-      if (result.status !== 'Pencil') {
+      if (basicForm.bookingType === 'Booking' && result.status !== 'Pencil') {
         setShowHallPricingModal(true)
       }
     } catch (error: any) {
@@ -612,12 +618,14 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
     }
   }
 
+  const entityLabel = basicForm.bookingType === 'Parcel' ? 'Parcel' : 'Booking'
+
   const tabs = [
-    { id: 'booking' as TabType, icon: '📅', title: isEditable ? 'Update Booking' : 'Add Booking', desc: 'Customer & Event Details' },
+    { id: 'booking' as TabType, icon: '📅', title: isEditable ? `Update ${entityLabel}` : `Add ${entityLabel}`, desc: 'Customer & Event Details' },
     { id: 'menu' as TabType, icon: '🍽️', title: 'Select Menu', desc: 'Choose Buffet & Items' },
     { id: 'pricing' as TabType, icon: '💰', title: 'Payment Information', desc: 'Review Pricing & Amount' },
-    { id: 'view' as TabType, icon: '📋', title: 'View Booking', desc: 'Review Booking Summary' },
-    { id: 'invoice' as TabType, icon: '🧾', title: 'Create Invoice', desc: 'Generate Invoice for this Booking' },
+    { id: 'view' as TabType, icon: '📋', title: `View ${entityLabel}`, desc: `Review ${entityLabel} Summary` },
+    { id: 'invoice' as TabType, icon: '🧾', title: 'Create Invoice', desc: `Generate Invoice for this ${entityLabel}` },
     { id: 'hallBill' as TabType, icon: '🧾', title: 'Hall Bill', desc: 'View & Update Hall Pricing' },
   ]
 
@@ -625,7 +633,11 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
     <>
       <Modal show={open && mainModalVisible} onHide={toggle} size="xl" centered>
         <ModalHeader closeButton>
-          <ModalTitle>{isEditable ? '✏️ Edit Booking' : '📅 Add Booking'}</ModalTitle>
+          <ModalTitle>
+            {isEditable
+              ? `✏️ Edit ${basicForm.bookingType === 'Parcel' ? 'Parcel' : 'Booking'}`
+              : `📅 Add ${basicForm.bookingType === 'Parcel' ? 'Parcel' : 'Booking'}`}
+          </ModalTitle>
         </ModalHeader>
 
         <ModalBody>
@@ -633,6 +645,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
             <Row className="g-3 mb-4">
               {tabs
                 .filter((tab) => isEditable || tab.id !== 'pricing')
+                .filter((tab) => basicForm.bookingType === 'Booking' || tab.id !== 'hallBill')
                 .map((tab) => (
                   <Col md={4} key={tab.id}>
                     <div role="button" onClick={() => setActiveTab(tab.id)} className={`booking-tab-card ${activeTab === tab.id ? 'active' : ''}`}>
@@ -661,7 +674,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
             <div>
               <div className="card border-0 shadow-sm">
                 <div className="card-header bg-primary-subtle">
-                  <h5 className="mb-0">📅 Booking Information</h5>
+                  <h5 className="mb-0">📅 {basicForm.bookingType === 'Parcel' ? 'Parcel' : 'Booking'} Information</h5>
                 </div>
                 <div className="card-body">
                   <form>
@@ -820,41 +833,57 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                       </Col>
 
                       <Col md={3}>
-                        <label className="form-label">🏛️ Hall</label>
+                        <label className="form-label">📦 Type</label>
                         <select
                           className="form-select"
-                          value={basicForm.hall}
-                          onChange={(e) => setBasicForm((p) => ({ ...p, hall: e.target.value }))}>
-                          <option value="">Select Hall</option>
-                          {hallTypes.map((h) => (
-                            <option key={h._id} value={h._id}>
-                              {h.hallName}
-                            </option>
-                          ))}
+                          value={basicForm.bookingType}
+                          disabled={isEditable}
+                          onChange={(e) => setBasicForm((p) => ({ ...p, bookingType: e.target.value as 'Booking' | 'Parcel' }))}>
+                          <option value="Booking">📅 Booking</option>
+                          <option value="Parcel">📦 Parcel</option>
                         </select>
                       </Col>
 
-                      <Col md={3}>
-                        <label className="form-label">⏰ Function Start Time</label>
-                        <CustomFlatpickr
-                          className="form-control"
-                          placeholder=""
-                          value={basicForm.startTime}
-                          onChange={(_, dateStr) => setBasicForm((p) => ({ ...p, startTime: dateStr }))}
-                          options={{ enableTime: true, noCalendar: true, dateFormat: 'h:i K', time_24hr: false, minTime: '09:00' }}
-                        />
-                      </Col>
+                      {basicForm.bookingType === 'Booking' && (
+                        <>
+                          <Col md={3}>
+                            <label className="form-label">🏛️ Hall</label>
+                            <select
+                              className="form-select"
+                              value={basicForm.hall}
+                              onChange={(e) => setBasicForm((p) => ({ ...p, hall: e.target.value }))}>
+                              <option value="">Select Hall</option>
+                              {hallTypes.map((h) => (
+                                <option key={h._id} value={h._id}>
+                                  {h.hallName}
+                                </option>
+                              ))}
+                            </select>
+                          </Col>
 
-                      <Col md={3}>
-                        <label className="form-label">⏰ Function End Time</label>
-                        <CustomFlatpickr
-                          className="form-control"
-                          placeholder=""
-                          value={basicForm.endTime}
-                          onChange={(_, dateStr) => setBasicForm((p) => ({ ...p, endTime: dateStr }))}
-                          options={{ enableTime: true, noCalendar: true, dateFormat: 'h:i K', time_24hr: false, minTime: '09:00' }}
-                        />
-                      </Col>
+                          <Col md={3}>
+                            <label className="form-label">⏰ Function Start Time</label>
+                            <CustomFlatpickr
+                              className="form-control"
+                              placeholder=""
+                              value={basicForm.startTime}
+                              onChange={(_, dateStr) => setBasicForm((p) => ({ ...p, startTime: dateStr }))}
+                              options={{ enableTime: true, noCalendar: true, dateFormat: 'h:i K', time_24hr: false, minTime: '09:00' }}
+                            />
+                          </Col>
+
+                          <Col md={3}>
+                            <label className="form-label">⏰ Function End Time</label>
+                            <CustomFlatpickr
+                              className="form-control"
+                              placeholder=""
+                              value={basicForm.endTime}
+                              onChange={(_, dateStr) => setBasicForm((p) => ({ ...p, endTime: dateStr }))}
+                              options={{ enableTime: true, noCalendar: true, dateFormat: 'h:i K', time_24hr: false, minTime: '09:00' }}
+                            />
+                          </Col>
+                        </>
+                      )}
 
                       {/* <Col md={3}>
                         <label className="form-label">💵 Advance Payment</label>
@@ -926,7 +955,11 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                           variant="primary"
                           onClick={isEditable ? handleUpdateBooking : handleSaveBooking}
                           disabled={creating || (isEditable && isManager)}>
-                          {isEditable ? '✏️ Update Booking' : creating ? 'Saving...' : '💾 Save Booking'}
+                          {isEditable
+                            ? `✏️ Update ${basicForm.bookingType === 'Parcel' ? 'Parcel' : 'Booking'}`
+                            : creating
+                              ? 'Saving...'
+                              : `💾 Save ${basicForm.bookingType === 'Parcel' ? 'Parcel' : 'Booking'}`}
                         </Button>
                       </div>
                     </div>
@@ -1396,7 +1429,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
           {activeTab === 'view' && (
             <div className="card border-0 shadow-sm">
               <div className="card-header bg-info-subtle">
-                <h5 className="mb-0">📋 Booking Summary</h5>
+                <h5 className="mb-0">📋 {entityLabel} Summary</h5>
               </div>
               <div className="card-body">
                 <MenuSelectionDetails bookingId={bookingId || selectedBookingId || ''} />

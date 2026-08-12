@@ -18,6 +18,7 @@ export interface IHallPayment {
 
 export interface IBooking extends Document {
   bookingNo: string;
+  bookingType: "Booking" | "Parcel";
   enquiry: Types.ObjectId;
   address: String;
   gstNo: String;
@@ -25,9 +26,9 @@ export interface IBooking extends Document {
   bookingDate: Date;
   functionDate: Date;
   functionType: Types.ObjectId;
-  hall: Types.ObjectId;
-  startTime: Number;
-  endTime: Number;
+  hall?: Types.ObjectId;
+  startTime?: Number;
+  endTime?: Number;
   advance: Number;
   paymentMethod: String;
   paymentDetails?: {

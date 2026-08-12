@@ -11,6 +11,7 @@ import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import Swal from 'sweetalert2'
 import { useGetMeQuery } from '@/store/authApi'
+
 const minutesToTime = (minutes: number): string => {
   const h = Math.floor(minutes / 60)
   const m = minutes % 60
@@ -19,7 +20,12 @@ const minutesToTime = (minutes: number): string => {
   return `${hour}:${m.toString().padStart(2, '0')} ${period}`
 }
 
-const AllBookings = () => {
+interface Props {
+  bookingType?: 'Booking' | 'Parcel'
+}
+
+const AllBookings = ({ bookingType = 'Booking' }: Props) => {
+  const isParcel = bookingType === 'Parcel'
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [currentPage, setCurrentPage] = useState(1)
@@ -32,7 +38,7 @@ const AllBookings = () => {
   const handleDelete = async (id: string) => {
     const result = await Swal.fire({
       title: 'Are you sure?',
-      text: 'You want to delete this booking?',
+      text: `You want to delete this ${isParcel ? 'parcel' : 'booking'}?`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Yes, delete it!',
@@ -47,9 +53,10 @@ const AllBookings = () => {
   }
 
   const filtered = bookings.filter((b) => {
+    const matchesType = (b.bookingType || 'Booking') === bookingType
     const matchesStatus = statusFilter === 'all' || b.status.toLowerCase() === statusFilter
     const matchesSearch = !search || b.enquiry?.customerName?.toLowerCase().includes(search.toLowerCase()) || b.enquiry?.mobileNo?.includes(search)
-    return matchesStatus && matchesSearch
+    return matchesType && matchesStatus && matchesSearch
   })
 
   const totalPages = Math.ceil(filtered.length / itemsPerPage)
@@ -64,7 +71,7 @@ const AllBookings = () => {
 
   const handleExportExcel = () => {
     const exportData = filtered.map((item, index) => ({
-      'Booking No': `#${String(index + 1).padStart(3, '0')}`,
+      [isParcel ? 'Parcel No' : 'Booking No']: `#${String(index + 1).padStart(3, '0')}`,
       'Customer Name': item.enquiry?.customerName || '--',
       Mobile: item.enquiry?.mobileNo || '--',
       'Alternate Mobile': item.enquiry?.alternateMobileNo || '--',
@@ -73,50 +80,67 @@ const AllBookings = () => {
       'GST No': item.gstNo || '--',
       'Booking Date': item.bookingDate ? new Date(item.bookingDate).toLocaleDateString('en-IN') : '--',
       Function: item.functionType?.functionName || '--',
-      Hall: item.hall?.hallName || '--',
-      'Start Time': item.startTime ? minutesToTime(Number(item.startTime)) : '--',
-      'End Time': item.endTime ? minutesToTime(Number(item.endTime)) : '--',
+      ...(isParcel
+        ? {}
+        : {
+            Hall: item.hall?.hallName || '--',
+            'Start Time': item.startTime ? minutesToTime(Number(item.startTime)) : '--',
+            'End Time': item.endTime ? minutesToTime(Number(item.endTime)) : '--',
+          }),
       Status: item.status || '--',
     }))
 
     const worksheet = XLSX.utils.json_to_sheet(exportData)
     const workbook = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Bookings')
+    XLSX.utils.book_append_sheet(workbook, worksheet, isParcel ? 'Parcels' : 'Bookings')
     const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' })
     const data = new Blob([excelBuffer], { type: 'application/octet-stream' })
-    saveAs(data, `bookings-${new Date().toLocaleDateString('en-IN')}.xlsx`)
+    saveAs(data, `${isParcel ? 'parcels' : 'bookings'}-${new Date().toLocaleDateString('en-IN')}.xlsx`)
   }
 
   const handleExportPDF = () => {
     const doc = new jsPDF({ orientation: 'landscape' })
 
     doc.setFontSize(16)
-    doc.text('All Bookings', 14, 15)
+    doc.text(isParcel ? 'All Parcels' : 'All Bookings', 14, 15)
     doc.setFontSize(10)
     doc.text(`Generated: ${new Date().toLocaleDateString('en-IN')}`, 14, 22)
 
+    const head = isParcel
+      ? [['#', 'Customer', 'Mobile', 'Email', 'Address', 'Booking Date', 'Function', 'Status']]
+      : [['#', 'Customer', 'Mobile', 'Email', 'Address', 'Booking Date', 'Function', 'Hall', 'Start', 'End', 'Status']]
+
     autoTable(doc, {
       startY: 28,
-      head: [['#', 'Customer', 'Mobile', 'Email', 'Address', 'Booking Date', 'Function', 'Hall', 'Start', 'End', 'Status']],
-      body: filtered.map((item, index) => [
-        `#${String(index + 1).padStart(3, '0')}`,
-        item.enquiry?.customerName || '--',
-        item.enquiry?.mobileNo || '--',
-        item.enquiry?.email || '--',
-        item.address || '--',
-        item.bookingDate ? new Date(item.bookingDate).toLocaleDateString('en-IN') : '--',
-        item.functionType?.functionName || '--',
-        item.hall?.hallName || '--',
-        item.startTime ? minutesToTime(Number(item.startTime)) : '--',
-        item.endTime ? minutesToTime(Number(item.endTime)) : '--',
-        item.status || '--',
-      ]),
+      head,
+      body: filtered.map((item, index) => {
+        const base = [
+          `#${String(index + 1).padStart(3, '0')}`,
+          item.enquiry?.customerName || '--',
+          item.enquiry?.mobileNo || '--',
+          item.enquiry?.email || '--',
+          item.address || '--',
+          item.bookingDate ? new Date(item.bookingDate).toLocaleDateString('en-IN') : '--',
+          item.functionType?.functionName || '--',
+        ]
+        if (isParcel) {
+          return [...base, item.status || '--']
+        }
+        return [
+          ...base,
+          item.hall?.hallName || '--',
+          item.startTime ? minutesToTime(Number(item.startTime)) : '--',
+          item.endTime ? minutesToTime(Number(item.endTime)) : '--',
+          item.status || '--',
+        ]
+      }),
       styles: { fontSize: 8 },
       headStyles: { fillColor: [41, 128, 185] },
     })
 
-    doc.save(`bookings-${new Date().toLocaleDateString('en-IN')}.pdf`)
+    doc.save(`${isParcel ? 'parcels' : 'bookings'}-${new Date().toLocaleDateString('en-IN')}.pdf`)
   }
+
   return (
     <>
       <Row>
@@ -124,7 +148,7 @@ const AllBookings = () => {
           <Card>
             <div className="d-flex card-header justify-content-between align-items-center">
               <div>
-                <CardTitle as={'h4'}>All Bookings List</CardTitle>
+                <CardTitle as={'h4'}>{isParcel ? 'All Parcels List' : 'All Bookings List'}</CardTitle>
               </div>
 
               <div className="d-flex align-items-center gap-2 flex-wrap">
@@ -201,7 +225,7 @@ const AllBookings = () => {
                           <label className="form-check-label" htmlFor="customCheck1" />
                         </div>
                       </th>
-                      <th className="text-nowrap">Booking.No.</th>
+                      <th className="text-nowrap">{isParcel ? 'Parcel.No.' : 'Booking.No.'}</th>
                       <th className="text-nowrap">Customer Name</th>
                       <th className="text-nowrap">Mobile Number</th>
                       <th className="text-nowrap">Alternate Number</th>
@@ -210,10 +234,14 @@ const AllBookings = () => {
                       <th className="text-nowrap">GST Number</th>
                       <th className="text-nowrap">Booking Date</th>
                       <th className="text-nowrap">Function Name</th>
-                      <th className="text-nowrap">Selected Hall</th>
+                      {!isParcel && <th className="text-nowrap">Selected Hall</th>}
                       <th className="text-nowrap">Function Day & Date</th>
-                      <th className="text-nowrap">Function Time From</th>
-                      <th className="text-nowrap">Function Time To</th>
+                      {!isParcel && (
+                        <>
+                          <th className="text-nowrap">Function Time From</th>
+                          <th className="text-nowrap">Function Time To</th>
+                        </>
+                      )}
                       <th className="text-nowrap">Booking Type</th>
                       <th className="text-nowrap">Action</th>
                     </tr>
@@ -228,7 +256,7 @@ const AllBookings = () => {
                     ) : paginated.length === 0 ? (
                       <tr>
                         <td colSpan={16} className="text-center py-4">
-                          No bookings found
+                          {isParcel ? 'No parcels found' : 'No bookings found'}
                         </td>
                       </tr>
                     ) : (
@@ -267,7 +295,7 @@ const AllBookings = () => {
 
                           <td className="text-nowrap bg-info-subtle text-dark fw-bold">🎉 {item.functionType?.functionName || '--'}</td>
 
-                          <td className="text-nowrap bg-warning-subtle text-dark fw-bold">🏢 {item.hall?.hallName || '--'}</td>
+                          {!isParcel && <td className="text-nowrap bg-warning-subtle text-dark fw-bold">🏢 {item.hall?.hallName || '--'}</td>}
 
                           <td className="text-nowrap bg-success-subtle text-dark fw-bold">
                             📆{' '}
@@ -281,8 +309,12 @@ const AllBookings = () => {
                               : '--'}
                           </td>
 
-                          <td className="text-nowrap">🕖 {item.startTime ? minutesToTime(Number(item.startTime)) : '--'}</td>
-                          <td className="text-nowrap">🕖 {item.endTime ? minutesToTime(Number(item.endTime)) : '--'}</td>
+                          {!isParcel && (
+                            <>
+                              <td className="text-nowrap">🕖 {item.startTime ? minutesToTime(Number(item.startTime)) : '--'}</td>
+                              <td className="text-nowrap">🕖 {item.endTime ? minutesToTime(Number(item.endTime)) : '--'}</td>
+                            </>
+                          )}
 
                           <td className="text-nowrap">{statusBadge(item.status)}</td>
 

@@ -30,10 +30,12 @@ const BookingsDetails = () => {
     setShowPricingModal(true)
   }
 
+  const isParcel = booking?.bookingType === 'Parcel'
+
   const handleDelete = async () => {
     const result = await Swal.fire({
       title: 'Are you sure?',
-      text: 'You want to delete this booking?',
+      text: `You want to delete this ${isParcel ? 'parcel' : 'booking'}?`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Yes, delete it!',
@@ -42,7 +44,7 @@ const BookingsDetails = () => {
     if (!result.isConfirmed) return
     try {
       await deleteBooking(id as string).unwrap()
-      router.push('/bookings')
+      router.push(isParcel ? '/parcels' : '/bookings')
     } catch (error) {
       console.error('Delete failed:', error)
     }
@@ -70,7 +72,7 @@ const BookingsDetails = () => {
   }
 
   const details = [
-    { icon: '🆔', label: 'Booking Number', value: `#${booking.bookingNo || `#B????`.toUpperCase()}` },
+    { icon: '🆔', label: isParcel ? 'Parcel Number' : 'Booking Number', value: `#${booking.bookingNo || `#B????`.toUpperCase()}` },
     { icon: '👤', label: 'Customer Name', value: booking.enquiry?.customerName },
     { icon: '📞', label: 'Mobile Number', value: booking.enquiry?.mobileNo },
     { icon: '📱', label: 'Alternate Mobile', value: booking.enquiry?.alternateMobileNo },
@@ -79,13 +81,13 @@ const BookingsDetails = () => {
     { icon: '🧾', label: 'GST Number', value: booking.gstNo || '--' },
     {
       icon: '📅',
-      label: 'Booking Date',
+      label: isParcel ? 'Parcel Date' : 'Booking Date',
       value: booking.bookingDate
         ? new Date(booking.bookingDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
         : '--',
     },
     { icon: '🎉', label: 'Function Name', value: booking.functionType?.functionName },
-    { icon: '🏢', label: 'Selected Hall', value: booking.hall?.hallName },
+    ...(isParcel ? [] : [{ icon: '🏢', label: 'Selected Hall', value: booking.hall?.hallName }]),
     {
       icon: '📆',
       label: 'Function Date',
@@ -93,11 +95,16 @@ const BookingsDetails = () => {
         ? new Date(booking.bookingDate).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
         : '--',
     },
-    {
-      icon: '🕖',
-      label: 'Function Time',
-      value: booking.startTime && booking.endTime ? `${minutesToTime(Number(booking.startTime))} - ${minutesToTime(Number(booking.endTime))}` : '--',
-    },
+    ...(isParcel
+      ? []
+      : [
+          {
+            icon: '🕖',
+            label: 'Function Time',
+            value:
+              booking.startTime && booking.endTime ? `${minutesToTime(Number(booking.startTime))} - ${minutesToTime(Number(booking.endTime))}` : '--',
+          },
+        ]),
   ]
 
   const statusColor = booking.status === 'Confirmed' ? 'success' : booking.status === 'Pencil' ? 'warning' : 'danger'
@@ -109,11 +116,11 @@ const BookingsDetails = () => {
       {/* Header */}
       <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
         <div>
-          <h3 className="fw-bold mb-1">🎉 Booking Details</h3>
-          <p className="text-muted mb-0">Complete booking information</p>
+          <h3 className="fw-bold mb-1">{isParcel ? '📦 Parcel Details' : '🎉 Booking Details'}</h3>
+          <p className="text-muted mb-0">{isParcel ? 'Complete parcel information' : 'Complete booking information'}</p>
         </div>
 
-        <Link href="/bookings" className="btn btn-light border">
+        <Link href={isParcel ? '/parcels' : '/bookings'} className="btn btn-light border">
           ← Back
         </Link>
       </div>
@@ -161,7 +168,7 @@ const BookingsDetails = () => {
                   📄 Download Quotation
                 </Link>
 
-                {booking.status !== 'Pencil' && (
+                {!isParcel && booking.status !== 'Pencil' && (
                   <button className="btn btn-success" onClick={handlePricingClick}>
                     💰 Add Pricing
                   </button>
@@ -170,13 +177,13 @@ const BookingsDetails = () => {
                 {/* <button className="btn btn-success">💬 Send WhatsApp</button> */}
 
                 <button className="btn btn-danger" onClick={handleDelete}>
-                  🗑️ Delete Booking
+                  🗑️ Delete {isParcel ? 'Parcel' : 'Booking'}
                 </button>
               </div>
 
               {/* Booking Summary */}
               <div className="mt-4 border-top pt-3">
-                <h6 className="fw-bold mb-3">📋 Booking Summary</h6>
+                <h6 className="fw-bold mb-3">📋 {isParcel ? 'Parcel' : 'Booking'} Summary</h6>
 
                 <div className="d-flex justify-content-between mb-2">
                   <span className="text-muted">Status</span>
@@ -188,10 +195,12 @@ const BookingsDetails = () => {
                   <span className="fw-semibold text-primary">{booking.paymentMethod || '--'}</span>
                 </div>
 
-                <div className="d-flex justify-content-between mb-2">
-                  <span className="text-muted">Hall</span>
-                  <span className="fw-semibold">{booking.hall?.hallName || '--'}</span>
-                </div>
+                {!isParcel && (
+                  <div className="d-flex justify-content-between mb-2">
+                    <span className="text-muted">Hall</span>
+                    <span className="fw-semibold">{booking.hall?.hallName || '--'}</span>
+                  </div>
+                )}
 
                 <div className="d-flex justify-content-between mb-2">
                   <span className="text-muted">Advance</span>
@@ -213,7 +222,7 @@ const BookingsDetails = () => {
         </Col>
       </Row>
 
-      <PricingModal show={showPricingModal} onHide={() => setShowPricingModal(false)} booking={booking} />
+      {!isParcel && <PricingModal show={showPricingModal} onHide={() => setShowPricingModal(false)} booking={booking} />}
     </div>
   )
 }

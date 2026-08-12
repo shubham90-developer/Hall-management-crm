@@ -91,23 +91,44 @@ export const createBooking = async (
   next: NextFunction,
 ) => {
   try {
-    const { hall, startTime, endTime, ...rest } = BasicBookingValidation.parse(
-      req.body,
-    );
+    const { hall, startTime, endTime, bookingType, ...rest } =
+      BasicBookingValidation.parse(req.body);
     const bookingDate = new Date();
 
-    await checkHallConflict(hall, bookingDate, startTime, endTime);
+    let bookingNo: string;
 
-    const bookingNo = await User.generateNumber(
-      (req.user as IUserPayload).id,
-      "bookingNoSettings",
-    );
+    if (bookingType === "Parcel") {
+      // Parcel: no hall/time required, skip conflict check, own number sequence
+      const counter = await Counter.findOneAndUpdate(
+        { name: "parcelNo" },
+        { $inc: { seq: 1 } },
+        { new: true, upsert: true },
+      );
+      bookingNo = `P${String(counter!.seq).padStart(4, "0")}`;
+    } else {
+      // Booking: unchanged existing behaviour
+      if (!hall || startTime === undefined || endTime === undefined) {
+        next(
+          new appError(
+            "Hall, start time and end time are required for a Booking",
+            400,
+          ),
+        );
+        return;
+      }
+      await checkHallConflict(hall, bookingDate, startTime, endTime);
+      bookingNo = await User.generateNumber(
+        (req.user as IUserPayload).id,
+        "bookingNoSettings",
+      );
+    }
 
     const newBooking = new Booking({
-      hall,
+      hall: bookingType === "Parcel" ? undefined : hall,
       bookingDate,
-      startTime,
-      endTime,
+      startTime: bookingType === "Parcel" ? undefined : startTime,
+      endTime: bookingType === "Parcel" ? undefined : endTime,
+      bookingType,
       bookingNo,
       ...rest,
     });
@@ -138,7 +159,10 @@ export const getAllBookings = async (
   next: NextFunction,
 ) => {
   try {
-    const allBookings = await Booking.find({})
+    const { bookingType } = req.query;
+    const filter = bookingType ? { bookingType } : {};
+
+    const allBookings = await Booking.find(filter)
       .populate({
         path: "enquiry",
         populate: { path: "functionName", model: "FunctionType" },
@@ -252,15 +276,25 @@ export const updateBooking = async (
     if (step === "basic") {
       validateData = BasicBookingUpdateValidation.parse(req.body);
 
-      const hall = validateData.hall ?? existingBooking.hall.toString();
-      const bookingDate =
-        validateData.bookingDate ?? existingBooking.bookingDate;
-      const startTime = validateData.startTime ?? existingBooking.startTime;
-      const endTime = validateData.endTime ?? existingBooking.endTime;
+      const effectiveType =
+        validateData.bookingType ?? existingBooking.bookingType ?? "Booking";
 
-      await checkHallConflict(hall, bookingDate, startTime, endTime, bookingId);
+      if (effectiveType === "Booking") {
+        const hall = validateData.hall ?? existingBooking.hall?.toString();
+        const bookingDate =
+          validateData.bookingDate ?? existingBooking.bookingDate;
+        const startTime = validateData.startTime ?? existingBooking.startTime;
+        const endTime = validateData.endTime ?? existingBooking.endTime;
 
-      // 🔄 Sync address to linked Enquiry, if address was changed
+        await checkHallConflict(
+          hall as string,
+          bookingDate,
+          startTime as number,
+          endTime as number,
+          bookingId,
+        );
+      }
+
       if (
         validateData.address &&
         validateData.address !== existingBooking.address &&
@@ -356,12 +390,19 @@ export const updateBooking = async (
         path: "additional",
         populate: { path: "buffetName", model: "BuffetName" },
       })
+      .populate("starters")
+      .populate("chatMenu")
       .populate({ path: "other.id", model: "OtherList" });
+
+    if (!updatedBooking) {
+      next(new appError("Booking not found", 404));
+      return;
+    }
 
     res.json({
       success: true,
       statusCode: 200,
-      message: `Booking ${step} info updated successfully`,
+      message: "Booking updated successfully",
       data: updatedBooking,
     });
     return;

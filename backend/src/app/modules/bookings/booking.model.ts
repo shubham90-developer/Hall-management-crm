@@ -10,6 +10,11 @@ export const Counter = mongoose.model("BookingCounter", CounterSchema);
 const BookingSchema = new Schema<IBooking>(
   {
     bookingNo: { type: String, unique: true },
+    bookingType: {
+      type: String,
+      enum: ["Booking", "Parcel"],
+      default: "Booking",
+    },
     enquiry: {
       type: Schema.Types.ObjectId,
       ref: "Enquiry",
@@ -43,15 +48,12 @@ const BookingSchema = new Schema<IBooking>(
     hall: {
       type: Schema.Types.ObjectId,
       ref: "HallType",
-      required: true,
     },
     startTime: {
       type: Number,
-      required: true,
     },
     endTime: {
       type: Number,
-      required: true,
     },
     advance: {
       type: Number,

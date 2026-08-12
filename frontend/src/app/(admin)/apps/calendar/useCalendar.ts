@@ -36,9 +36,12 @@ const useCalendar = () => {
       const isPast = functionDate < today
       const isNext3Days = functionDate >= today && functionDate <= in3Days
       const isUpcoming = functionDate > in3Days
+      const isParcel = booking.bookingType === 'Parcel'
 
       let className = ''
-      if (booking.status === 'Cancelled') {
+      if (isParcel) {
+        className = 'bg-info text-white' // blue — parcel, overrides status/date coloring
+      } else if (booking.status === 'Cancelled') {
         className = 'bg-danger text-white' // red — cancelled
       } else if (isPast) {
         className = 'bg-secondary text-white' // grey — past
@@ -48,15 +51,20 @@ const useCalendar = () => {
         className = 'bg-success text-white' // green — upcoming
       }
 
+      const title = isParcel
+        ? `📦 Parcel | ${booking.enquiry?.customerName ?? 'N/A'}`
+        : `${formatTime(booking.startTime ?? 0)} - ${formatTime(booking.endTime ?? 0)} | ${booking.hall?.hallName ?? ''}`
+
       return {
         id: booking._id,
-        title: `${formatTime(booking.startTime)} - ${formatTime(booking.endTime)} | ${booking.hall.hallName}`,
+        title,
         date: booking.functionDate.split('T')[0],
         allDay: true,
         className,
         extendedProps: {
           status: booking.status,
-          hall: booking.hall.hallName,
+          bookingType: booking.bookingType,
+          hall: booking.hall?.hallName,
           startTime: booking.startTime,
           endTime: booking.endTime,
           customerName: booking.enquiry?.customerName ?? 'N/A',
