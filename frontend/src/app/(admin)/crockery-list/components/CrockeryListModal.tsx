@@ -39,8 +39,9 @@ const CrockeryListModal = ({ booking, onCancel }: Props) => {
     const crockeryMap: Record<string, ICrockeryItem> = {}
 
     ;(booking.menu as any[])?.forEach((menuItem: any) => {
-      const baseQty = Number(menuItem.qty) || 0
-      const crockeryList = Array.isArray(menuItem.crocekryName) ? menuItem.crocekryName : []
+      const item = menuItem.menuId
+      const baseQty = Number(item?.qty) || 0
+      const crockeryList = Array.isArray(item?.crocekryName) ? item.crocekryName : []
 
       crockeryList.forEach((entry: any) => {
         const crocName = entry.item?.crocekryName || '--'

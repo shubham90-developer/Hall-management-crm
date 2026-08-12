@@ -145,7 +145,10 @@ export const BookingValidation = BasicBookingValidation.merge(
 ).merge(PricingBookingValidation);
 
 // ── Partial Updates ───────────────────────────────────────────────────────────
-export const BasicBookingUpdateValidation = BasicBookingValidation.partial();
+export const BasicBookingUpdateValidation =
+  BasicBookingValidation.partial().extend({
+    bookingType: z.enum(["Booking", "Parcel"]).optional(),
+  });
 export const MenuBookingUpdateValidation = MenuBookingValidation.partial();
 export const PricingBookingUpdateValidation =
   PricingBookingValidation.partial();
