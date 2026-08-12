@@ -99,11 +99,13 @@ const Notifications = () => {
                     <div className="flex-grow-1">
                       <p className="mb-0 fw-semibold">
                         बुकिंगची तारीख:{' '}
-                        {new Date(booking.bookingDate).toLocaleDateString('mr-IN', {
-                          day: 'numeric',
-                          month: 'long',
-                          year: 'numeric',
-                        })}
+                        {booking.bookingDate
+                          ? new Date(booking.bookingDate).toLocaleDateString('mr-IN', {
+                              day: 'numeric',
+                              month: 'long',
+                              year: 'numeric',
+                            })
+                          : '--'}
                       </p>
                       <p className="mb-0 text-muted text-wrap">{(booking.matchedItems || []).join(', ')} ची ऑर्डर झाली आहे का?</p>
                     </div>
