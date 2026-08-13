@@ -154,7 +154,7 @@ const EditEnquiryDrawer = ({ item }: any) => {
             </div>
 
             {/* Alternate mobile */}
-            <div className="col-md-6">
+            <div className="col-md-4">
               <label className="form-label">Alternate Mobile no</label>
               <input
                 type="text"
@@ -165,9 +165,18 @@ const EditEnquiryDrawer = ({ item }: any) => {
                 onChange={handleChange}
               />
             </div>
+            <div className="col-md-4">
+              <label className="form-label">Status</label>
+              <select className="form-select" name="status" value={formData.status} onChange={handleChange}>
+                <option value="">Select Status</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Pending">Pending</option>
+                <option value="Hold">Hold</option>
+              </select>
+            </div>
 
             {/* email */}
-            <div className="col-md-6">
+            <div className="col-md-4">
               <label className="form-label">Email</label>
               <input type="email" className="form-control" placeholder="" name="email" value={formData.email} onChange={handleChange} />
             </div>
