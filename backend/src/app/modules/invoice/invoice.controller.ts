@@ -73,8 +73,14 @@ export const createInvoice = async (
         finalAdvance,
       );
 
+    const adminUser = await User.findOne();
+    if (!adminUser) {
+      next(new appError("Admin user not found", 404));
+      return;
+    }
+
     const invoiceNo = await User.generateNumber(
-      (req.user as IUserPayload).id,
+      adminUser._id.toString(),
       "invoiceNoSettings",
     );
 

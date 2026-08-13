@@ -63,7 +63,7 @@ const HallPaymentModal = ({ show, onHide, booking, onReceiptCreated }: Props) =>
   }
 
   return (
-    <Modal show={show} onHide={onHide} centered>
+    <Modal show={show} onHide={onHide} centered size="lg">
       <ModalHeader closeButton>
         <ModalTitle>🧾 Create Payment Receipt</ModalTitle>
       </ModalHeader>

@@ -59,7 +59,7 @@ const AmountDetails = ({
   onCalculatedChange,
 }: Props) => {
   const { data: gstData } = useGetGstQuery()
-  const PER_GUEST_ITEMS = ['स्टार्टर्स', 'नाश्ता', 'कॉफी', 'चहा', 'Parcel']
+
   const totalAmount = useMemo(() => {
     const sweetTotal = sweetMenuList.filter((s) => selectedSweets.includes(s._id)).reduce((sum, s) => sum + Number(s.price), 0)
     const additionalTotal = otherMenuList.filter((a) => selectedAdditional.includes(a._id)).reduce((sum, a) => sum + Number(a.price), 0)
@@ -72,11 +72,10 @@ const AmountDetails = ({
       .reduce((sum, o) => {
         const sel = selectedOther.find((s) => s.id === o._id)
         const qty = sel?.qty ?? 1
-        const base = Number(o.price) * qty
-        return sum + (PER_GUEST_ITEMS.includes(o.itemName) ? base * guests : base)
+        return sum + Number(o.price) * qty
       }, 0)
     return otherTotal
-  }, [guests, otherList, selectedOther])
+  }, [otherList, selectedOther])
 
   const specialMenuAmount = useMemo(() => {
     const startersTotal = startersMenuList.filter((s) => selectedStarters.includes(s._id)).reduce((sum, s) => sum + Number(s.price), 0)

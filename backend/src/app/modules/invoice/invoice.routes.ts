@@ -8,7 +8,7 @@ import {
   cancelInvoice,
   deleteInvoice,
 } from "./invoice.controller";
-
+import { protect } from "../../middlewares/authMiddleware";
 const router = Router();
 
 router.post("/", createInvoice);

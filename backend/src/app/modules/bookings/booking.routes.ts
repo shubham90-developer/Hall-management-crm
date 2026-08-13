@@ -14,9 +14,10 @@ import {
   deleteHallPayment,
 } from "./booking.controler";
 import { upload } from "../../config/cloudinary";
+import { protect } from "../../middlewares/authMiddleware";
 const router = Router();
 
-router.post("/", createBooking);
+router.post("/", protect, createBooking);
 router.get("/", getAllBookings);
 router.get("/upcoming-external", getUpcomingExternalBookings);
 router.get("/day-requirements", getDayRequirements);

@@ -1061,9 +1061,9 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                     <div className="row g-3 mt-1 mx-0 mb-4">
                       {[
                         ...buffetList.map((b) => ({ id: b._id, label: b.buffetName, value: b._id })),
-                        { id: 'starters', label: '🥗 Starters', value: 'starters' },
-                        { id: 'chatmenu', label: '🍜 Chat Menu', value: 'chatmenu' },
-                        { id: 'customize', label: '🛠️ Customize Menu', value: 'customize' },
+                        { id: 'starters', label: '🥗 स्टार्टर्स', value: 'starters' },
+                        { id: 'chatmenu', label: '🍜 चाट मेनू', value: 'chatmenu' },
+                        { id: 'customize', label: '🛠️ कस्टमाइझ मेनू', value: 'customize' },
                       ].map((menu) => (
                         <div className="col-md-3 col-sm-6" key={menu.id}>
                           <div

@@ -171,8 +171,10 @@ const CrockeryPrint = () => {
                   <td style={cellValue}>{bookingDetails.hall}</td>
                 </tr>
                 <tr>
-                  <td style={cellLabel}>👥 Guests</td>
-                  <td style={cellValue}>{bookingDetails.guests}</td>
+                  {/* <td style={cellLabel}>👥 Guests</td>
+                  <td style={cellValue}>{bookingDetails.guests}</td> */}
+                  <td style={cellLabel}>🍽️ No. of Buffets</td>
+                  <td style={cellValue}>{bookingDetails.buffets}</td>
                   <td style={cellLabel}>🍽 Meal</td>
                   <td style={cellValue}>{bookingDetails.mealArrangement}</td>
                 </tr>
@@ -182,12 +184,10 @@ const CrockeryPrint = () => {
                   <td style={cellLabel}>📋 Status</td>
                   <td style={cellValue}>{booking?.status || '--'}</td>
                 </tr>
-                <tr>
-                  <td style={cellLabel}>🍽️ No. of Buffets</td>
-                  <td style={cellValue}>{bookingDetails.buffets}</td>
+                {/* <tr>
                   <td style={cellLabel}></td>
                   <td style={cellValue}></td>
-                </tr>
+                </tr> */}
               </tbody>
             </table>
           </div>

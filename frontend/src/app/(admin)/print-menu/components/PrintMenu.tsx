@@ -188,13 +188,17 @@ const MenuPrint = ({ bookingId }: Props) => {
           margin: auto;
           color: #1f2937;
           font-family: Inter, sans-serif;
+          display: flex;
+          flex-direction: column;
         }
-
         .menu-card {
           border: 0;
           border-radius: 18px;
           overflow: hidden;
           box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+          flex: 1;
+          display: flex;
+          flex-direction: column;
         }
 
         .menu-section {
@@ -367,6 +371,7 @@ const MenuPrint = ({ bookingId }: Props) => {
                       <th style={{ width: '8%' }}>#</th>
 
                       <th>पदार्थ</th>
+                      <th style={{ width: '12%' }}>प्रमाण</th>
                       <th>टीप</th>
                     </tr>
                   </thead>
@@ -382,6 +387,7 @@ const MenuPrint = ({ bookingId }: Props) => {
                         <tr key={m._id || i}>
                           <td>{i + 1}</td>
                           <td className="fw-semibold">{m.menuId?.itemName || '--'}</td>
+                          <td>{m.qty || 1}</td>
                           <td>{m.note || ''}</td>
                         </tr>
                       ))
@@ -429,7 +435,7 @@ const MenuPrint = ({ bookingId }: Props) => {
               )}
 
               {/* Payment summary + notice */}
-              <Row className="g-3 mt-1">
+              <Row className="g-3 mt-auto">
                 <Col md={6}>
                   <div className="soft-bg rounded-4 p-3 h-100">
                     <h6 className="fw-bold mb-2">💰 Payment Summary</h6>

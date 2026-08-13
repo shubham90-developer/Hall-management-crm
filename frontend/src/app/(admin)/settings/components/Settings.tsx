@@ -177,23 +177,18 @@ const Settings = () => {
     }
   }
 
-  const handleSaveBookingSettings = async () => {
+  // UPDATED: single combined handler saves both booking + invoice number
+  // settings in one API call, so one button updates both correctly.
+  const handleSaveNumberSettings = async () => {
     try {
-      await updateNumberSettings({ bookingNoSettings: bookingSettings }).unwrap()
-      showNotification({ message: 'Booking number format updated successfully', variant: 'success' })
+      await updateNumberSettings({
+        bookingNoSettings: bookingSettings,
+        invoiceNoSettings: invoiceSettings,
+      }).unwrap()
+      showNotification({ message: 'Number formats updated successfully', variant: 'success' })
       refetchMe()
     } catch (error: any) {
-      showNotification({ message: error?.data?.message || 'Failed to update booking number format', variant: 'danger' })
-    }
-  }
-
-  const handleSaveInvoiceSettings = async () => {
-    try {
-      await updateNumberSettings({ invoiceNoSettings: invoiceSettings }).unwrap()
-      showNotification({ message: 'Invoice number format updated successfully', variant: 'success' })
-      refetchMe()
-    } catch (error: any) {
-      showNotification({ message: error?.data?.message || 'Failed to update invoice number format', variant: 'danger' })
+      showNotification({ message: error?.data?.message || 'Failed to update number formats', variant: 'danger' })
     }
   }
 
@@ -420,9 +415,6 @@ const Settings = () => {
           <div className="text-muted mb-3">
             Preview: <strong>{buildPreview(bookingSettings)}</strong>
           </div>
-          <button type="button" className="btn btn-primary w-100 mt-1" disabled={isSavingNumberSettings} onClick={handleSaveBookingSettings}>
-            {isSavingNumberSettings ? 'Saving...' : 'Save Booking Number Format'}
-          </button>
         </CardBody>
       </Card>
 
@@ -513,8 +505,14 @@ const Settings = () => {
           <div className="text-muted mb-3">
             Preview: <strong>{buildPreview(invoiceSettings)}</strong>
           </div>
-          <button type="button" className="btn btn-primary w-100 mt-1" disabled={isSavingNumberSettings} onClick={handleSaveInvoiceSettings}>
-            {isSavingNumberSettings ? 'Saving...' : 'Save Invoice Number Format'}
+        </CardBody>
+      </Card>
+
+      {/* UPDATED: single button saves both Booking + Invoice number formats together */}
+      <Card className="mt-4">
+        <CardBody>
+          <button type="button" className="btn btn-primary w-100" disabled={isSavingNumberSettings} onClick={handleSaveNumberSettings}>
+            {isSavingNumberSettings ? 'Saving...' : 'Save Number Formats'}
           </button>
         </CardBody>
       </Card>

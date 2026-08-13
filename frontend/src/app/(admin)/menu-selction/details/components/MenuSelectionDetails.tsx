@@ -362,6 +362,7 @@ const MenuSelectionDetails = ({ bookingId }: Props) => {
                     <thead className="table-light">
                       <tr>
                         <th>Menu Name</th>
+                        <th>Qty</th>
                         <th>Price</th>
                         <th>Start Time</th>
                         <th>End Time</th>
@@ -371,7 +372,7 @@ const MenuSelectionDetails = ({ bookingId }: Props) => {
                     <tbody>
                       {(booking.other as any[])?.length === 0 ? (
                         <tr>
-                          <td colSpan={4} className="text-center text-muted">
+                          <td colSpan={5} className="text-center text-muted">
                             No menu schedule added
                           </td>
                         </tr>
@@ -389,6 +390,9 @@ const MenuSelectionDetails = ({ bookingId }: Props) => {
                                   <h6 className="mb-0 fw-semibold">{item.id?.itemName || '--'}</h6>
                                 </div>
                               </div>
+                            </td>
+                            <td>
+                              <span className="badge bg-info-subtle text-info px-3 py-2">{item.qty || 1}</span>
                             </td>
                             <td>
                               <span className="badge bg-success-subtle text-success px-3 py-2">₹{item.id?.price || '--'}</span>

@@ -265,7 +265,7 @@ const SpecialMenu = ({
                           )}
 
                           <div className="p-2">
-                            <h6 className="mb-1 fw-semibold text-truncate" title={item.itemName}>
+                            <h6 className="mb-1 fw-semibold" title={item.itemName}>
                               {item.itemName}
                             </h6>
 

@@ -9,6 +9,7 @@ import {
   CrockeryBookingValidation,
   HallPaymentValidation,
 } from "./booking.validation";
+
 import { HallType } from "../hallType/hallType.model";
 import { Counter } from "./booking.model";
 import { Enquiry } from "../allEnquiry/enquiry.model";
@@ -117,12 +118,10 @@ export const createBooking = async (
         return;
       }
       await checkHallConflict(hall, bookingDate, startTime, endTime);
-      const counter = await Counter.findOneAndUpdate(
-        { name: "bookingNo" },
-        { $inc: { seq: 1 } },
-        { new: true, upsert: true },
+      bookingNo = await User.generateNumber(
+        (req.user as IUserPayload).id,
+        "bookingNoSettings",
       );
-      bookingNo = `B${String(counter!.seq).padStart(4, "0")}`;
     }
 
     const newBooking = new Booking({

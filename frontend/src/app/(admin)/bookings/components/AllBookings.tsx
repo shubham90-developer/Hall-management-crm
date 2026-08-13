@@ -148,7 +148,7 @@ const AllBookings = ({ bookingType = 'Booking' }: Props) => {
           <Card>
             <div className="d-flex card-header justify-content-between align-items-center">
               <div>
-                <CardTitle as={'h4'}>{isParcel ? 'All Parcels List' : 'All Bookings List'}</CardTitle>
+                <CardTitle as={'h4'}>{isParcel ? 'All Parcels List' : 'All Booking List'}</CardTitle>
               </div>
 
               <div className="d-flex align-items-center gap-2 flex-wrap">

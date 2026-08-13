@@ -1,6 +1,7 @@
 'use client'
 import { useParams, useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { Card, CardBody, CardTitle, Col, Row } from 'react-bootstrap'
 import { useGetBookingByIdQuery, useDeleteHallPaymentMutation } from '@/store/bookingApi'
 import HallPaymentModal from '../hallPaymentModal'
 import Swal from 'sweetalert2'
@@ -37,63 +38,73 @@ const PaymentsPage = () => {
   }
 
   return (
-    <div className="container py-4">
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <h4>🧾 Hall Payments — {booking.bookingNo}</h4>
-        <button className="btn btn-success" disabled={pending <= 0} onClick={() => setShowModal(true)}>
-          ➕ Add Receipt
-        </button>
-      </div>
+    <Row>
+      <Col xl={12}>
+        <Card>
+          <div className="d-flex card-header justify-content-between align-items-center">
+            <CardTitle as="h4">🧾 Hall Payments — {booking.bookingNo}</CardTitle>
+            <div className="d-flex gap-2 align-items-center">
+              <button className="btn btn-success" disabled={pending <= 0} onClick={() => setShowModal(true)}>
+                ➕ Add Receipt
+              </button>
+            </div>
+          </div>
 
-      <div className="row g-3 mb-4">
-        <div className="col-md-4">
-          <div className="text-muted small">Hall Final Amount</div>
-          <div className="fw-bold">₹{total}</div>
-        </div>
-        <div className="col-md-4">
-          <div className="text-muted small">Paid</div>
-          <div className="fw-bold text-success">₹{paid}</div>
-        </div>
-        <div className="col-md-4">
-          <div className="text-muted small">Pending</div>
-          <div className="fw-bold text-danger">₹{pending}</div>
-        </div>
-      </div>
+          <CardBody>
+            <div className="row g-3 mb-4">
+              <div className="col-md-4">
+                <div className="text-muted small">Hall Final Amount</div>
+                <div className="fw-bold">₹{total}</div>
+              </div>
+              <div className="col-md-4">
+                <div className="text-muted small">Paid</div>
+                <div className="fw-bold text-success">₹{paid}</div>
+              </div>
+              <div className="col-md-4">
+                <div className="text-muted small">Pending</div>
+                <div className="fw-bold text-danger">₹{pending}</div>
+              </div>
+            </div>
 
-      <table className="table table-sm align-middle">
-        <thead>
-          <tr>
-            <th>Receipt No</th>
-            <th>Date</th>
-            <th>Amount</th>
-            <th>Method</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {(booking.hallPayments || []).map((p) => (
-            <tr key={p.receiptNo}>
-              <td>{p.receiptNo}</td>
-              <td>{new Date(p.paidOn).toLocaleDateString()}</td>
-              <td>₹{p.amount}</td>
-              <td>{p.paymentMethod}</td>
-              <td className="text-end">
-                <button
-                  className="btn btn-sm btn-outline-secondary me-2"
-                  onClick={() => router.push(`/hallPayments/${booking._id}/receipt/${p.receiptNo}`)}>
-                  👁️ View
-                </button>
-                <button className="btn btn-sm btn-outline-danger" onClick={() => handleDelete(p._id)}>
-                  🗑️ Delete
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+            <div className="table-responsive">
+              <table className="table table-hover table-bordered align-middle mb-0">
+                <thead className="bg-light-subtle">
+                  <tr>
+                    <th>Receipt No</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(booking.hallPayments || []).map((p) => (
+                    <tr key={p.receiptNo}>
+                      <td>{p.receiptNo}</td>
+                      <td>{new Date(p.paidOn).toLocaleDateString()}</td>
+                      <td>₹{p.amount}</td>
+                      <td>{p.paymentMethod}</td>
+                      <td className="text-end">
+                        <button
+                          className="btn btn-sm btn-outline-secondary me-2"
+                          onClick={() => router.push(`/hallPayments/${booking._id}/receipt/${p.receiptNo}`)}>
+                          👁️ View
+                        </button>
+                        <button className="btn btn-sm btn-outline-danger" onClick={() => handleDelete(p._id)}>
+                          🗑️ Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </CardBody>
+        </Card>
+      </Col>
 
       <HallPaymentModal show={showModal} onHide={() => setShowModal(false)} booking={booking} />
-    </div>
+    </Row>
   )
 }
 export default PaymentsPage
