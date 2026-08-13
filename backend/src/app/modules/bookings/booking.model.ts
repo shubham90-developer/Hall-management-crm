@@ -49,6 +49,10 @@ const BookingSchema = new Schema<IBooking>(
       type: Schema.Types.ObjectId,
       ref: "HallType",
     },
+    hallType: {
+      type: String,
+      enum: ["Ac", "Non-Ac"],
+    },
     startTime: {
       type: Number,
     },

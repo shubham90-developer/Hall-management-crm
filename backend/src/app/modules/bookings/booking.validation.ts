@@ -54,6 +54,7 @@ export const BasicBookingValidation = z.object({
   functionType: objectId("Function Type"),
   bookingType: z.enum(["Booking", "Parcel"]).default("Booking"),
   hall: objectId("Hall").optional(),
+  hallType: z.enum(["Ac", "Non-Ac"]),
   startTime: timeToMinutes.optional(),
   endTime: timeToMinutes.optional(),
   advance: z.number().min(0, "Advance cannot be negative").default(0),
