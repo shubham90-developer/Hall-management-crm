@@ -10,6 +10,7 @@ import jsPDF from 'jspdf'
 
 import logoDark from '@/assets/images/logo.png'
 import { useGetTermsQuery } from '@/store/termsApi'
+import { useGetMeQuery } from '@/store/authApi'
 
 interface Props {
   invoiceId?: string
@@ -21,6 +22,7 @@ const ViewInvoice = ({ invoiceId }: Props) => {
   const invoiceRef = useRef<HTMLDivElement>(null)
   const { data: invoice, isLoading, isError } = useGetInvoiceByIdQuery(invoiceId!, { skip: !invoiceId })
   const { data: termsData } = useGetTermsQuery()
+  const { data: currentUser } = useGetMeQuery() // NEW
 
   if (isLoading) {
     return (
@@ -139,6 +141,15 @@ const ViewInvoice = ({ invoiceId }: Props) => {
     ? new Date(booking.bookingDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
     : '--'
 
+  // NEW — company details pulled from logged-in user's profile, matching bill.tsx / hallReceipt.tsx pattern
+  const company = {
+    name: currentUser?.companyName || '--',
+    phone: currentUser?.companyPhone || '--',
+    email: currentUser?.companyEmail || '--',
+    address: currentUser?.companyAddress || '--',
+    gst: currentUser?.companyGst || '--',
+  }
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'Active':
@@ -235,13 +246,13 @@ const ViewInvoice = ({ invoiceId }: Props) => {
                       }}
                     />
 
-                    <h4 className="fw-bold mt-2 mb-1">Shree Ganesh Caterers</h4>
+                    <h4 className="fw-bold mt-2 mb-1">{company.name}</h4>
 
-                    <p className="small text-muted mb-1">MG Road, Pune</p>
+                    <p className="small text-muted mb-1">{company.address}</p>
 
-                    <p className="small text-muted mb-1">+91 9988776655</p>
+                    <p className="small text-muted mb-1">{company.phone}</p>
 
-                    <p className="small text-muted mb-0">GSTIN : 27ABCDE1234F1Z5</p>
+                    <p className="small text-muted mb-0">GSTIN : {company.gst}</p>
                   </div>
 
                   <div className="text-end">
@@ -383,13 +394,13 @@ const ViewInvoice = ({ invoiceId }: Props) => {
                   <div>
                     <p className="small text-muted mb-1">Thank you for your business</p>
 
-                    <h6 className="fw-bold mb-0">Shree Ganesh Caterers</h6>
+                    <h6 className="fw-bold mb-0">{company.name}</h6>
                   </div>
 
                   <div className="text-end">
                     <p className="small text-muted mb-4">Authorized Signature</p>
 
-                    <h6 className="fw-bold mb-0">Shree Ganesh</h6>
+                    <h6 className="fw-bold mb-0">{company.name}</h6>
                   </div>
                 </div>
 

@@ -40,6 +40,7 @@ export interface IBooking {
     date1?: string
     date2?: string
     date3?: string
+    guestCount?: number
     functionName: {
       _id: string
       functionName: string
@@ -58,7 +59,7 @@ export interface IBooking {
     _id: string
     hallName: string
   }
-  hallType: 'Ac' | 'Non-Ac'
+  hallType?: 'Ac' | 'Non-Ac'
   startTime?: string
   endTime?: string
   advance: number
@@ -136,7 +137,7 @@ interface ICreateBooking {
   functionType: string
   bookingType?: 'Booking' | 'Parcel'
   hall?: string
-  hallType: 'Ac' | 'Non-Ac'
+  hallType?: 'Ac' | 'Non-Ac'
   startTime?: string
   endTime?: string
   advance: number

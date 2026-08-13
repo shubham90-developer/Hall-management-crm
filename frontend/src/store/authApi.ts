@@ -12,8 +12,21 @@ export interface INumberSettings {
   resetCounter: 'never' | 'monthly' | 'yearly'
 }
 
+interface IUpdateCompanyDetailsInput {
+  companyName?: string
+  companyPhone?: string
+  companyEmail?: string
+  companyAddress?: string
+  companyGst?: string
+}
+
 export interface IUser {
   _id: string
+  companyName?: string
+  companyPhone?: string
+  companyEmail?: string
+  companyAddress?: string
+  companyGst?: string
   username: string
   email: string
   role: string
@@ -128,6 +141,14 @@ export const authApi = createApi({
       }),
       transformResponse: (response: IUpdateNumberSettingsResponse) => response.data,
     }),
+    updateCompanyDetails: builder.mutation<IUser, IUpdateCompanyDetailsInput>({
+      query: (data) => ({
+        url: '/auth/company-details',
+        method: 'PATCH',
+        body: data,
+      }),
+      transformResponse: (response: { data: IUser }) => response.data,
+    }),
   }),
 })
 
@@ -138,4 +159,5 @@ export const {
   useChangePasswordMutation,
   useUpdateLogoMutation,
   useUpdateNumberSettingsMutation,
+  useUpdateCompanyDetailsMutation,
 } = authApi

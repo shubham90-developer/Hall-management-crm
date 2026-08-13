@@ -7,7 +7,8 @@ import {
   RegisterValidation,
   LoginValidation,
   ChangePasswordValidation,
-  UpdateNumberSettingsValidation, // ← added
+  UpdateNumberSettingsValidation,
+  UpdateCompanyDetailsValidation,
 } from "./auth.validation";
 import { IUserPayload } from "./auth.interface";
 
@@ -265,6 +266,33 @@ export const updateNumberSettings = async (
       },
     });
     return;
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateCompanyDetails = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const validatedData = UpdateCompanyDetailsValidation.parse(req.body);
+    const user = await User.findByIdAndUpdate(
+      (req.user as IUserPayload).id,
+      validatedData,
+      { new: true },
+    );
+    if (!user) {
+      next(new appError("User not found", 404));
+      return;
+    }
+    res.json({
+      success: true,
+      statusCode: 200,
+      message: "Company details updated successfully",
+      data: user,
+    });
   } catch (error) {
     next(error);
   }

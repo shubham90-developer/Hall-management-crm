@@ -7,6 +7,7 @@ import { Badge, Button, Card, CardBody, Col, Row, Table } from 'react-bootstrap'
 import { useGetBookingByIdQuery } from '@/store/bookingApi'
 import html2canvas from 'html2canvas'
 import jsPDF from 'jspdf'
+import { useGetMeQuery } from '@/store/authApi'
 
 import logoDark from '@/assets/images/logo.png'
 import { useGetTermsQuery } from '@/store/termsApi'
@@ -93,6 +94,7 @@ const Bill = ({ bookingId }: Props) => {
   const billRef = useRef<HTMLDivElement>(null)
   const { data: booking, isLoading } = useGetBookingByIdQuery(bookingId!, { skip: !bookingId })
   const { data: termsData } = useGetTermsQuery()
+  const { data: currentUser } = useGetMeQuery()
 
   if (isLoading) {
     return (
@@ -192,11 +194,11 @@ const Bill = ({ bookingId }: Props) => {
       email: booking?.enquiry?.email || '--',
     },
     company: {
-      name: 'Shree Ganesh Caterers',
-      phone: '+91 9988776655',
-      email: 'support@shreeganesh.com',
-      address: 'MG Road, Pune',
-      gst: '27ABCDE1234F1Z5',
+      name: currentUser?.companyName || '--',
+      phone: currentUser?.companyPhone || '--',
+      email: currentUser?.companyEmail || '--',
+      address: currentUser?.companyAddress || '--',
+      gst: currentUser?.companyGst || '--',
     },
     items: [{ id: 1, item: 'Hall Charges', qty: 1, price: booking?.hallAmount || 0 }],
   }
@@ -423,7 +425,7 @@ const Bill = ({ bookingId }: Props) => {
                   </div>
                   <div className="text-end">
                     <p className="small text-muted mb-4">Authorized Signature</p>
-                    <h6 className="fw-bold mb-0">Shree Ganesh</h6>
+                    <h6 className="fw-bold mb-0">{currentUser?.companyName || '--'}</h6>
                   </div>
                 </div>
               </CardBody>

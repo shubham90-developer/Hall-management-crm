@@ -14,6 +14,11 @@ export interface INumberSettings {
 }
 
 export interface IUserDocument extends Document {
+  companyName: string;
+  companyPhone: string;
+  companyEmail: string;
+  companyAddress: string;
+  companyGst: string;
   username: string;
   email: string;
   password: string;
@@ -53,6 +58,11 @@ const NumberSettingsSchema = new Schema<INumberSettings>(
 
 const UserSchema = new Schema<IUserDocument>(
   {
+    companyName: { type: String, default: "" },
+    companyPhone: { type: String, default: "" },
+    companyEmail: { type: String, default: "" },
+    companyAddress: { type: String, default: "" },
+    companyGst: { type: String, default: "" },
     username: { type: String, required: true, unique: true, trim: true },
     email: {
       type: String,

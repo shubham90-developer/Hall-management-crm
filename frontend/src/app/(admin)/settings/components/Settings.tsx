@@ -11,6 +11,7 @@ import {
   useUpdateSecondaryLogoMutation,
   useGetMeQuery,
   useUpdateNumberSettingsMutation,
+  useUpdateCompanyDetailsMutation,
   INumberSettings,
 } from '@/store/authApi'
 import { useNotificationContext } from '@/context/useNotificationContext'
@@ -48,6 +49,23 @@ const DEFAULT_INVOICE_SETTINGS: INumberSettings = {
   resetCounter: 'monthly',
 }
 
+// NEW: default/local shape for company details form
+interface ICompanyDetails {
+  companyName: string
+  companyPhone: string
+  companyEmail: string
+  companyAddress: string
+  companyGst: string
+}
+
+const DEFAULT_COMPANY_DETAILS: ICompanyDetails = {
+  companyName: '',
+  companyPhone: '',
+  companyEmail: '',
+  companyAddress: '',
+  companyGst: '',
+}
+
 // Builds a sample preview string from current form values (client-side only)
 const buildPreview = (s: INumberSettings) => {
   const now = new Date()
@@ -61,6 +79,7 @@ const Settings = () => {
   const [updateLogo, { isLoading: isLogoUploading }] = useUpdateLogoMutation()
   const [updateSecondaryLogo, { isLoading: isSecondaryLogoUploading }] = useUpdateSecondaryLogoMutation()
   const [updateNumberSettings, { isLoading: isSavingNumberSettings }] = useUpdateNumberSettingsMutation()
+  const [updateCompanyDetails, { isLoading: isSavingCompanyDetails }] = useUpdateCompanyDetailsMutation() // NEW
   const { data: currentUser, refetch: refetchMe } = useGetMeQuery()
   const { showNotification } = useNotificationContext()
   const router = useRouter()
@@ -83,6 +102,9 @@ const Settings = () => {
   const [bookingSettings, setBookingSettings] = useState<INumberSettings>(DEFAULT_BOOKING_SETTINGS)
   const [invoiceSettings, setInvoiceSettings] = useState<INumberSettings>(DEFAULT_INVOICE_SETTINGS)
 
+  // NEW: Local form state for company details
+  const [companyDetails, setCompanyDetails] = useState<ICompanyDetails>(DEFAULT_COMPANY_DETAILS)
+
   // Sync local form state once currentUser data arrives
   useEffect(() => {
     if (currentUser?.bookingNoSettings) {
@@ -91,6 +113,14 @@ const Settings = () => {
     if (currentUser?.invoiceNoSettings) {
       setInvoiceSettings(currentUser.invoiceNoSettings)
     }
+    // NEW: sync company details
+    setCompanyDetails({
+      companyName: currentUser?.companyName || '',
+      companyPhone: currentUser?.companyPhone || '',
+      companyEmail: currentUser?.companyEmail || '',
+      companyAddress: currentUser?.companyAddress || '',
+      companyGst: currentUser?.companyGst || '',
+    })
   }, [currentUser])
 
   const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -167,6 +197,17 @@ const Settings = () => {
     }
   }
 
+  // NEW: Save handler for company details
+  const handleSaveCompanyDetails = async () => {
+    try {
+      await updateCompanyDetails(companyDetails).unwrap()
+      showNotification({ message: 'Company details updated successfully', variant: 'success' })
+      refetchMe()
+    } catch (error: any) {
+      showNotification({ message: error?.data?.message || 'Failed to update company details', variant: 'danger' })
+    }
+  }
+
   const onSubmit = handleSubmit(async (values) => {
     try {
       await changePassword({
@@ -224,6 +265,70 @@ const Settings = () => {
           )}
           <button type="button" className="btn btn-primary w-100 mt-1" disabled={isSecondaryLogoUploading} onClick={handleSecondaryLogoUpload}>
             {isSecondaryLogoUploading ? 'Uploading...' : 'Upload Catering Logo'}
+          </button>
+        </CardBody>
+      </Card>
+
+      {/* NEW: Company Details Card */}
+      <Card className="mt-4">
+        <CardHeader>
+          <CardTitle as={'h4'}>Company Details</CardTitle>
+        </CardHeader>
+        <CardBody>
+          <div className="row">
+            <div className="col-md-6 mb-3">
+              <label className="form-label">Company Name</label>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="e.g. Shree Ganesh Caterers"
+                value={companyDetails.companyName}
+                onChange={(e) => setCompanyDetails({ ...companyDetails, companyName: e.target.value })}
+              />
+            </div>
+            <div className="col-md-6 mb-3">
+              <label className="form-label">Phone</label>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="e.g. +91 9988776655"
+                value={companyDetails.companyPhone}
+                onChange={(e) => setCompanyDetails({ ...companyDetails, companyPhone: e.target.value })}
+              />
+            </div>
+            <div className="col-md-6 mb-3">
+              <label className="form-label">Email</label>
+              <input
+                type="email"
+                className="form-control"
+                placeholder="e.g. support@shreeganesh.com"
+                value={companyDetails.companyEmail}
+                onChange={(e) => setCompanyDetails({ ...companyDetails, companyEmail: e.target.value })}
+              />
+            </div>
+            <div className="col-md-6 mb-3">
+              <label className="form-label">GST No.</label>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="e.g. 27ABCDE1234F1Z5"
+                value={companyDetails.companyGst}
+                onChange={(e) => setCompanyDetails({ ...companyDetails, companyGst: e.target.value })}
+              />
+            </div>
+            <div className="col-md-12 mb-3">
+              <label className="form-label">Address</label>
+              <textarea
+                rows={2}
+                className="form-control"
+                placeholder="e.g. MG Road, Pune"
+                value={companyDetails.companyAddress}
+                onChange={(e) => setCompanyDetails({ ...companyDetails, companyAddress: e.target.value })}
+              />
+            </div>
+          </div>
+          <button type="button" className="btn btn-primary w-100 mt-1" disabled={isSavingCompanyDetails} onClick={handleSaveCompanyDetails}>
+            {isSavingCompanyDetails ? 'Saving...' : 'Save Company Details'}
           </button>
         </CardBody>
       </Card>

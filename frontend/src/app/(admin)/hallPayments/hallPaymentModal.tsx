@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react'
 import { Modal, ModalHeader, ModalTitle, ModalBody, ModalFooter, Button, Row, Col } from 'react-bootstrap'
 import { useAddHallPaymentMutation, useUploadHallPaymentScreenshotMutation, IBooking, IPaymentDetails, IHallPayment } from '@/store/bookingApi'
 import Swal from 'sweetalert2'
-
+import CustomFlatpickr from '@/components/CustomFlatpickr'
 interface Props {
   show: boolean
   onHide: () => void
@@ -129,11 +129,12 @@ const HallPaymentModal = ({ show, onHide, booking, onReceiptCreated }: Props) =>
             </Col>
             <Col md={6}>
               <label className="form-label">📅 {paymentMethod === 'Cheque' ? 'Cheque Date' : 'Transfer Date'}</label>
-              <input
-                type="date"
+              <CustomFlatpickr
                 className="form-control"
+                placeholder="Select Date"
                 value={paymentDetails.chequeDate}
-                onChange={(e) => setPaymentDetails((p) => ({ ...p, chequeDate: e.target.value }))}
+                onChange={(_, dateStr) => setPaymentDetails((p) => ({ ...p, chequeDate: dateStr }))}
+                options={{ dateFormat: 'Y-m-d' }}
               />
             </Col>
             <Col md={6}>
@@ -161,11 +162,12 @@ const HallPaymentModal = ({ show, onHide, booking, onReceiptCreated }: Props) =>
             </Col>
             <Col md={6}>
               <label className="form-label">📅 Payment Date</label>
-              <input
-                type="date"
+              <CustomFlatpickr
                 className="form-control"
+                placeholder="Select Date"
                 value={paymentDetails.upiDate}
-                onChange={(e) => setPaymentDetails((p) => ({ ...p, upiDate: e.target.value }))}
+                onChange={(_, dateStr) => setPaymentDetails((p) => ({ ...p, upiDate: dateStr }))}
+                options={{ dateFormat: 'Y-m-d' }}
               />
             </Col>
             <Col md={12}>

@@ -98,6 +98,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
     functionType: '',
     bookingType: 'Booking' as 'Booking' | 'Parcel',
     hall: '',
+    hallType: '',
     startTime: '',
     endTime: '',
     advance: 0,
@@ -214,6 +215,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
         functionType: existingBooking.functionType._id,
         bookingType: (existingBooking.bookingType || 'Booking') as 'Booking' | 'Parcel',
         hall: existingBooking.hall?._id || '',
+        hallType: existingBooking.hallType || '',
         startTime: existingBooking.startTime ? minutesToTime(Number(existingBooking.startTime)) : '',
         endTime: existingBooking.endTime ? minutesToTime(Number(existingBooking.endTime)) : '',
         advance: existingBooking.advance,
@@ -250,7 +252,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
       setMenuForm({
         Muhurat: existingBooking.Muhurat || '',
         mealTime: existingBooking.mealTime || '',
-        guests: existingBooking.guests || 0,
+        guests: existingBooking.guests || existingBooking.enquiry?.guestCount || 0,
         seatingArrangement: existingBooking.seatingArrangement || '',
         menu: extractMenuIds(existingBooking.menu || []),
         sweets: sanitizeIds(existingBooking.sweets || []),
@@ -332,6 +334,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
         functionType: '',
         bookingType: 'Booking',
         hall: '',
+        hallType: '',
         startTime: '',
         endTime: '',
         advance: 0,
@@ -394,6 +397,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
       functionType: data.functionName?._id || '',
       functionDate: data.date1 ? new Date(data.date1).toISOString().split('T')[0] : '',
     }))
+    setMenuForm((prev) => ({ ...prev, guests: data.guestCount || 0 }))
   }
 
   // ── Save Step 1 ──────────────────────────────────────────────────
@@ -424,6 +428,10 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
           toast.error('Hall is required')
           return
         }
+        if (!basicForm.hallType) {
+          toast.error('Hall Type is required')
+          return
+        }
         if (!basicForm.startTime) {
           toast.error('Start Time is required')
           return
@@ -443,6 +451,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
         functionType: basicForm.functionType,
         bookingType: basicForm.bookingType,
         hall: basicForm.bookingType === 'Booking' ? basicForm.hall : undefined,
+        hallType: basicForm.bookingType === 'Booking' ? (basicForm.hallType as 'Ac' | 'Non-Ac') : undefined,
         startTime: basicForm.bookingType === 'Booking' ? basicForm.startTime : undefined,
         endTime: basicForm.bookingType === 'Booking' ? basicForm.endTime : undefined,
         advance: basicForm.advance,
@@ -476,6 +485,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
           functionType: basicForm.functionType,
           functionDate: basicForm.functionDate,
           hall: basicForm.bookingType === 'Booking' ? basicForm.hall : undefined,
+          hallType: basicForm.bookingType === 'Booking' ? (basicForm.hallType as 'Ac' | 'Non-Ac') : undefined,
           startTime: basicForm.bookingType === 'Booking' ? basicForm.startTime : undefined,
           endTime: basicForm.bookingType === 'Booking' ? basicForm.endTime : undefined,
           advance: basicForm.advance,
@@ -870,6 +880,17 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                               ))}
                             </select>
                           </Col>
+                          <Col md={3}>
+                            <label className="form-label">❄️ Hall Type</label>
+                            <select
+                              className="form-select"
+                              value={basicForm.hallType}
+                              onChange={(e) => setBasicForm((p) => ({ ...p, hallType: e.target.value }))}>
+                              <option value="">Select Hall Type</option>
+                              <option value="Ac">❄️ AC</option>
+                              <option value="Non-Ac">🌬️ Non-AC</option>
+                            </select>
+                          </Col>
 
                           <Col md={3}>
                             <label className="form-label">⏰ Function Start Time</label>
@@ -1256,13 +1277,14 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                               </Col>
                               <Col md={6}>
                                 <label className="form-label">📅 {basicForm.paymentMethod === 'Cheque' ? 'Cheque Date' : 'Transfer Date'}</label>
-                                <input
-                                  type="date"
+                                <CustomFlatpickr
                                   className="form-control"
+                                  placeholder="Select Date"
                                   value={basicForm.paymentDetails.chequeDate}
-                                  onChange={(e) =>
-                                    setBasicForm((p) => ({ ...p, paymentDetails: { ...p.paymentDetails, chequeDate: e.target.value } }))
+                                  onChange={(_, dateStr) =>
+                                    setBasicForm((p) => ({ ...p, paymentDetails: { ...p.paymentDetails, chequeDate: dateStr } }))
                                   }
+                                  options={{ dateFormat: 'Y-m-d' }}
                                 />
                               </Col>
                               <Col md={6}>
@@ -1295,11 +1317,14 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                               </Col>
                               <Col md={6}>
                                 <label className="form-label">📅 Payment Date</label>
-                                <input
-                                  type="date"
+                                <CustomFlatpickr
                                   className="form-control"
+                                  placeholder="Select Date"
                                   value={basicForm.paymentDetails.upiDate}
-                                  onChange={(e) => setBasicForm((p) => ({ ...p, paymentDetails: { ...p.paymentDetails, upiDate: e.target.value } }))}
+                                  onChange={(_, dateStr) =>
+                                    setBasicForm((p) => ({ ...p, paymentDetails: { ...p.paymentDetails, upiDate: dateStr } }))
+                                  }
+                                  options={{ dateFormat: 'Y-m-d' }}
                                 />
                               </Col>
                               <Col md={12}>

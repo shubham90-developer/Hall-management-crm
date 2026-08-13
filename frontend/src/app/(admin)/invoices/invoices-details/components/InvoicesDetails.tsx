@@ -11,6 +11,7 @@ import jsPDF from 'jspdf'
 
 import logoDark from '@/assets/images/logo.png'
 import { useGetTermsQuery } from '@/store/termsApi'
+import { useGetMeQuery } from '@/store/authApi'
 
 interface Props {
   bookingId?: string
@@ -94,6 +95,7 @@ const InvoicesDetails = ({ bookingId }: Props) => {
   const invoiceRef = useRef<HTMLDivElement>(null)
   const { data: booking, isLoading } = useGetBookingByIdQuery(bookingId!, { skip: !bookingId })
   const { data: termsData } = useGetTermsQuery()
+  const { data: currentUser } = useGetMeQuery() // NEW
 
   if (isLoading) {
     return (
@@ -197,11 +199,11 @@ const InvoicesDetails = ({ bookingId }: Props) => {
       email: booking?.enquiry?.email || '--',
     },
     company: {
-      name: 'Shree Ganesh Caterers',
-      phone: '+91 9988776655',
-      email: 'support@shreeganesh.com',
-      address: 'MG Road, Pune',
-      gst: '27ABCDE1234F1Z5',
+      name: currentUser?.companyName || '--',
+      phone: currentUser?.companyPhone || '--',
+      email: currentUser?.companyEmail || '--',
+      address: currentUser?.companyAddress || '--',
+      gst: currentUser?.companyGst || '--',
     },
     items: [
       ...((booking?.totalAmount || 0) > 0 ? [{ id: 1, item: 'Buffet Charges', qty: 1, price: booking?.totalAmount || 0 }] : []),
@@ -478,7 +480,7 @@ const InvoicesDetails = ({ bookingId }: Props) => {
                   <div className="text-end">
                     <p className="small text-muted mb-4">Authorized Signature</p>
 
-                    <h6 className="fw-bold mb-0">Shree Ganesh</h6>
+                    <h6 className="fw-bold mb-0">{invoice.company.name}</h6>
                   </div>
                 </div>
               </CardBody>

@@ -7,6 +7,7 @@ import { IBooking, IHallPayment } from '@/store/bookingApi'
 import html2canvas from 'html2canvas'
 import jsPDF from 'jspdf'
 import logoDark from '@/assets/images/logo.png'
+import { useGetMeQuery } from '@/store/authApi'
 
 interface Props {
   booking: IBooking
@@ -89,6 +90,7 @@ const amountInWords = (num: number): string => {
 
 const HallReceipt = ({ booking, payment }: Props) => {
   const receiptRef = useRef<HTMLDivElement>(null)
+  const { data: currentUser } = useGetMeQuery() // NEW
 
   const findSafeSliceY = (canvas: any, maxY: any) => {
     const ctx = canvas.getContext('2d')
@@ -174,11 +176,11 @@ const HallReceipt = ({ booking, payment }: Props) => {
       email: booking?.enquiry?.email || '--',
     },
     company: {
-      name: 'Shree Ganesh Caterers',
-      phone: '+91 9988776655',
-      email: 'support@shreeganesh.com',
-      address: 'MG Road, Pune',
-      gst: '27ABCDE1234F1Z5',
+      name: currentUser?.companyName || '--',
+      phone: currentUser?.companyPhone || '--',
+      email: currentUser?.companyEmail || '--',
+      address: currentUser?.companyAddress || '--',
+      gst: currentUser?.companyGst || '--',
     },
   }
 
@@ -405,7 +407,7 @@ const HallReceipt = ({ booking, payment }: Props) => {
                   </div>
                   <div className="text-end">
                     <p className="small text-muted mb-4">Authorized Signature</p>
-                    <h6 className="fw-bold mb-0">Shree Ganesh</h6>
+                    <h6 className="fw-bold mb-0">{receipt.company.name}</h6>
                   </div>
                 </div>
               </CardBody>

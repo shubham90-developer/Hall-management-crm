@@ -6,6 +6,7 @@ import {
   changePassword,
   updateLogo,
   updateSecondaryLogo,
+  updateCompanyDetails,
 } from "./auth.controller";
 
 import { protect } from "../../middlewares/authMiddleware";
@@ -23,4 +24,5 @@ router.patch(
   upload.single("logo"),
   updateSecondaryLogo,
 );
+router.patch("/company-details", protect, updateCompanyDetails);
 export const authRouter = router;

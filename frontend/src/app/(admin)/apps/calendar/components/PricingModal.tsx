@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { useUpdatePricingBookingMutation, useUploadHallPaymentScreenshotMutation, IBooking, IPaymentDetails } from '@/store/bookingApi'
 import { useGetGstQuery } from '@/store/gstApi'
 import Swal from 'sweetalert2'
-
+import CustomFlatpickr from '@/components/CustomFlatpickr'
 interface Props {
   show: boolean
   onHide: () => void
@@ -97,7 +97,7 @@ const PricingModal = ({ show, onHide, booking }: Props) => {
   }
 
   return (
-    <Modal show={show} onHide={handleClose} centered>
+    <Modal show={show} onHide={handleClose} centered size="lg">
       <ModalHeader closeButton>
         <ModalTitle>💰 Add Hall Pricing</ModalTitle>
       </ModalHeader>
@@ -172,11 +172,12 @@ const PricingModal = ({ show, onHide, booking }: Props) => {
             </Col>
             <Col md={6}>
               <label className="form-label">📅 {hallAmountMethod === 'Cheque' ? 'Cheque Date' : 'Transfer Date'}</label>
-              <input
-                type="date"
+              <CustomFlatpickr
                 className="form-control"
+                placeholder="Select Date"
                 value={hallPaymentDetails.chequeDate}
-                onChange={(e) => setHallPaymentDetails((p) => ({ ...p, chequeDate: e.target.value }))}
+                onChange={(_, dateStr) => setHallPaymentDetails((p) => ({ ...p, chequeDate: dateStr }))}
+                options={{ dateFormat: 'Y-m-d' }}
               />
             </Col>
             <Col md={6}>
@@ -207,11 +208,12 @@ const PricingModal = ({ show, onHide, booking }: Props) => {
             </Col>
             <Col md={6}>
               <label className="form-label">📅 Payment Date</label>
-              <input
-                type="date"
+              <CustomFlatpickr
                 className="form-control"
+                placeholder="Select Date"
                 value={hallPaymentDetails.upiDate}
-                onChange={(e) => setHallPaymentDetails((p) => ({ ...p, upiDate: e.target.value }))}
+                onChange={(_, dateStr) => setHallPaymentDetails((p) => ({ ...p, upiDate: dateStr }))}
+                options={{ dateFormat: 'Y-m-d' }}
               />
             </Col>
             <Col md={12}>

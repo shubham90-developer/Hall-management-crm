@@ -31,3 +31,11 @@ export const UpdateNumberSettingsValidation = z.object({
   bookingNoSettings: NumberSettingsValidation.optional(),
   invoiceNoSettings: NumberSettingsValidation.optional(),
 });
+
+export const UpdateCompanyDetailsValidation = z.object({
+  companyName: z.string().optional(),
+  companyPhone: z.string().optional(),
+  companyEmail: z.string().optional(),
+  companyAddress: z.string().optional(),
+  companyGst: z.string().optional(),
+});
