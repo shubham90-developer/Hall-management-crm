@@ -70,8 +70,8 @@ const AllBookings = ({ bookingType = 'Booking' }: Props) => {
   }
 
   const handleExportExcel = () => {
-    const exportData = filtered.map((item, index) => ({
-      [isParcel ? 'Parcel No' : 'Booking No']: `#${String(index + 1).padStart(3, '0')}`,
+    const exportData = filtered.map((item) => ({
+      [isParcel ? 'Parcel No' : 'Booking No']: item.bookingNo || '--',
       'Customer Name': item.enquiry?.customerName || '--',
       Mobile: item.enquiry?.mobileNo || '--',
       'Alternate Mobile': item.enquiry?.alternateMobileNo || '--',
@@ -79,15 +79,21 @@ const AllBookings = ({ bookingType = 'Booking' }: Props) => {
       Address: item.address || '--',
       'GST No': item.gstNo || '--',
       'Booking Date': item.bookingDate ? new Date(item.bookingDate).toLocaleDateString('en-IN') : '--',
+      'Function Date': item.functionDate ? new Date(item.functionDate).toLocaleDateString('en-IN') : '--',
       Function: item.functionType?.functionName || '--',
       ...(isParcel
         ? {}
         : {
             Hall: item.hall?.hallName || '--',
+            'Hall Type': item.hallType || '--',
             'Start Time': item.startTime ? minutesToTime(Number(item.startTime)) : '--',
             'End Time': item.endTime ? minutesToTime(Number(item.endTime)) : '--',
           }),
       Status: item.status || '--',
+      'Hall Amount': item.hallAmount ?? 0,
+      'Tax Type': item.taxType || '--',
+      CGST: item.cgst ?? 0,
+      SGST: item.sgst ?? 0,
     }))
 
     const worksheet = XLSX.utils.json_to_sheet(exportData)
@@ -107,31 +113,73 @@ const AllBookings = ({ bookingType = 'Booking' }: Props) => {
     doc.text(`Generated: ${new Date().toLocaleDateString('en-IN')}`, 14, 22)
 
     const head = isParcel
-      ? [['#', 'Customer', 'Mobile', 'Email', 'Address', 'Booking Date', 'Function', 'Status']]
-      : [['#', 'Customer', 'Mobile', 'Email', 'Address', 'Booking Date', 'Function', 'Hall', 'Start', 'End', 'Status']]
+      ? [
+          [
+            '#',
+            'Customer',
+            'Mobile',
+            'Email',
+            'Address',
+            'Booking Date',
+            'Function Date',
+            'Function',
+            'Status',
+            'Hall Amt',
+            'Tax Type',
+            'CGST',
+            'SGST',
+          ],
+        ]
+      : [
+          [
+            '#',
+            'Customer',
+            'Mobile',
+            'Email',
+            'Address',
+            'Booking Date',
+            'Function Date',
+            'Function',
+            'Hall',
+            'Hall Type',
+            'Start',
+            'End',
+            'Status',
+            'Hall Amt',
+            'Tax Type',
+            'CGST',
+            'SGST',
+          ],
+        ]
 
     autoTable(doc, {
       startY: 28,
       head,
-      body: filtered.map((item, index) => {
+      body: filtered.map((item) => {
         const base = [
-          `#${String(index + 1).padStart(3, '0')}`,
+          item.bookingNo || '--',
           item.enquiry?.customerName || '--',
           item.enquiry?.mobileNo || '--',
           item.enquiry?.email || '--',
           item.address || '--',
           item.bookingDate ? new Date(item.bookingDate).toLocaleDateString('en-IN') : '--',
+          item.functionDate ? new Date(item.functionDate).toLocaleDateString('en-IN') : '--',
           item.functionType?.functionName || '--',
         ]
         if (isParcel) {
-          return [...base, item.status || '--']
+          return [...base, item.status || '--', String(item.hallAmount ?? 0), item.taxType || '--', String(item.cgst ?? 0), String(item.sgst ?? 0)]
         }
         return [
           ...base,
           item.hall?.hallName || '--',
+          item.hallType || '--',
           item.startTime ? minutesToTime(Number(item.startTime)) : '--',
           item.endTime ? minutesToTime(Number(item.endTime)) : '--',
           item.status || '--',
+          String(item.hallAmount ?? 0),
+          item.taxType || '--',
+          String(item.cgst ?? 0),
+          String(item.sgst ?? 0),
         ]
       }),
       styles: { fontSize: 8 },
@@ -140,6 +188,9 @@ const AllBookings = ({ bookingType = 'Booking' }: Props) => {
 
     doc.save(`${isParcel ? 'parcels' : 'bookings'}-${new Date().toLocaleDateString('en-IN')}.pdf`)
   }
+
+  // Total number of <th>/<td> columns actually rendered, used for loading/empty colSpan
+  const columnCount = 12 + (isParcel ? 0 : 4) // checkbox+base(12) + hall/hallType/start/end when not parcel
 
   return (
     <>
@@ -233,15 +284,22 @@ const AllBookings = ({ bookingType = 'Booking' }: Props) => {
                       <th className="text-nowrap">Address</th>
                       <th className="text-nowrap">GST Number</th>
                       <th className="text-nowrap">Booking Date</th>
+                      <th className="text-nowrap">Function Date</th>
                       <th className="text-nowrap">Function Name</th>
                       {!isParcel && <th className="text-nowrap">Selected Hall</th>}
-                      <th className="text-nowrap">Function Day & Date</th>
+                      {!isParcel && <th className="text-nowrap">Hall Type</th>}
+
                       {!isParcel && (
                         <>
                           <th className="text-nowrap">Function Time From</th>
                           <th className="text-nowrap">Function Time To</th>
                         </>
                       )}
+                      <th className="text-nowrap">Status</th>
+                      <th className="text-nowrap">Hall Amount</th>
+                      <th className="text-nowrap">Tax Type</th>
+                      <th className="text-nowrap">CGST</th>
+                      <th className="text-nowrap">SGST</th>
                       <th className="text-nowrap">Booking Type</th>
                       <th className="text-nowrap">Action</th>
                     </tr>
@@ -249,18 +307,18 @@ const AllBookings = ({ bookingType = 'Booking' }: Props) => {
                   <tbody>
                     {isLoading ? (
                       <tr>
-                        <td colSpan={16} className="text-center py-4">
+                        <td colSpan={22} className="text-center py-4">
                           Loading...
                         </td>
                       </tr>
                     ) : paginated.length === 0 ? (
                       <tr>
-                        <td colSpan={16} className="text-center py-4">
+                        <td colSpan={22} className="text-center py-4">
                           {isParcel ? 'No parcels found' : 'No bookings found'}
                         </td>
                       </tr>
                     ) : (
-                      paginated.map((item, index) => (
+                      paginated.map((item) => (
                         <tr key={item._id}>
                           <td>
                             <div className="form-check">
@@ -271,7 +329,8 @@ const AllBookings = ({ bookingType = 'Booking' }: Props) => {
                             </div>
                           </td>
 
-                          <td className="text-nowrap">#{String((currentPage - 1) * itemsPerPage + index + 1).padStart(3, '0')}</td>
+                          {/* FIXED: real generated bookingNo instead of index-based placeholder */}
+                          <td className="text-nowrap">🔖 {item.bookingNo || '--'}</td>
 
                           <td className="text-nowrap">👤 {item.enquiry?.customerName || '--'}</td>
 
@@ -293,21 +352,15 @@ const AllBookings = ({ bookingType = 'Booking' }: Props) => {
 
                           <td className="text-nowrap">📅 {item.bookingDate ? new Date(item.bookingDate).toLocaleDateString('en-IN') : '--'}</td>
 
+                          {/* NEW: Function Date */}
+                          <td className="text-nowrap">🗓️ {item.functionDate ? new Date(item.functionDate).toLocaleDateString('en-IN') : '--'}</td>
+
                           <td className="text-nowrap bg-info-subtle text-dark fw-bold">🎉 {item.functionType?.functionName || '--'}</td>
 
                           {!isParcel && <td className="text-nowrap bg-warning-subtle text-dark fw-bold">🏢 {item.hall?.hallName || '--'}</td>}
 
-                          <td className="text-nowrap bg-success-subtle text-dark fw-bold">
-                            📆{' '}
-                            {item.bookingDate
-                              ? new Date(item.bookingDate).toLocaleDateString('en-IN', {
-                                  weekday: 'long',
-                                  day: 'numeric',
-                                  month: 'long',
-                                  year: 'numeric',
-                                })
-                              : '--'}
-                          </td>
+                          {/* NEW: Hall Type */}
+                          {!isParcel && <td className="text-nowrap">🏛️ {item.hallType || '--'}</td>}
 
                           {!isParcel && (
                             <>
@@ -317,6 +370,25 @@ const AllBookings = ({ bookingType = 'Booking' }: Props) => {
                           )}
 
                           <td className="text-nowrap">{statusBadge(item.status)}</td>
+
+                          {/* NEW: Hall Amount */}
+                          <td className="text-nowrap">💰 ₹{item.hallAmount ?? 0}</td>
+
+                          {/* NEW: Tax Type (with/without tax) */}
+                          <td className="text-nowrap">
+                            <span
+                              className={`badge ${item.taxType === 'Inclusive' ? 'bg-info-subtle text-info' : 'bg-secondary-subtle text-secondary'}`}>
+                              {item.taxType || '--'}
+                            </span>
+                          </td>
+
+                          {/* NEW: CGST */}
+                          <td className="text-nowrap">₹{item.cgst ?? 0}</td>
+
+                          {/* NEW: SGST */}
+                          <td className="text-nowrap">₹{item.sgst ?? 0}</td>
+
+                          <td className="text-nowrap">{item.bookingType || 'Booking'}</td>
 
                           <td>
                             <div className="d-flex gap-2">

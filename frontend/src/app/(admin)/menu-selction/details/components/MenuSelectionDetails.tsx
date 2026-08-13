@@ -304,7 +304,45 @@ const MenuSelectionDetails = ({ bookingId }: Props) => {
                 </div>
               </div>
             </div>
+            {/* Hall Booking Amount Summary */}
+            <div className="card mb-4">
+              <div className="card-header">
+                <h5 className="mb-0">🏛️ Hall Booking Amount</h5>
+              </div>
+              <div className="card-body">
+                <div className="d-flex justify-content-between align-items-center py-2 border-bottom">
+                  <div>
+                    <h6 className="mb-0 fw-semibold">💰 Hall Amount</h6>
+                    <small className="text-muted">Base hall charge</small>
+                  </div>
+                  <span className="badge bg-success-subtle text-success px-3 py-2 fs-6">₹{booking.hallAmount || 0}</span>
+                </div>
 
+                <div className="d-flex justify-content-between align-items-center py-2 border-bottom">
+                  <div>
+                    <h6 className="mb-0 fw-semibold">🧾 CGST + SGST</h6>
+                    <small className="text-muted">Hall tax charges</small>
+                  </div>
+                  <span className="badge bg-warning-subtle text-dark px-3 py-2 fs-6">₹{(booking.cgst || 0) + (booking.sgst || 0)}</span>
+                </div>
+
+                <div className="d-flex justify-content-between align-items-center py-2 border-bottom">
+                  <div>
+                    <h6 className="mb-0 fw-semibold">💵 Hall Amount Paid</h6>
+                    <small className="text-muted">{booking.hallAmountMethod || '--'}</small>
+                  </div>
+                  <span className="badge bg-info-subtle text-info px-3 py-2 fs-6">₹{booking.hallAmountPaid || 0}</span>
+                </div>
+
+                <div className="d-flex justify-content-between align-items-center pt-3">
+                  <div>
+                    <h6 className="mb-0 fw-bold">🏆 Hall Bill Total</h6>
+                    <small className="text-muted">Final hall payable</small>
+                  </div>
+                  <span className="badge bg-success-subtle text-dark px-4 py-3 fs-5 shadow-sm">₹{booking.hallFinalAmount || 0}</span>
+                </div>
+              </div>
+            </div>
             {/* Quick Actions */}
             <div className="card">
               <div className="card-header">

@@ -334,8 +334,12 @@ export const updateBooking = async (
       const hallAmount = Number(
         parsedPricing.hallAmount ?? existingBooking.hallAmount ?? 0,
       );
-      const cgst = isNB ? 0 : Number(parsedPricing.cgst ?? 0);
-      const sgst = isNB ? 0 : Number(parsedPricing.sgst ?? 0);
+      const cgst = isNB
+        ? 0
+        : Number(parsedPricing.cgst ?? existingBooking.cgst ?? 0);
+      const sgst = isNB
+        ? 0
+        : Number(parsedPricing.sgst ?? existingBooking.sgst ?? 0);
       const hallFinalAmount = hallAmount + cgst + sgst;
 
       validateData = {
