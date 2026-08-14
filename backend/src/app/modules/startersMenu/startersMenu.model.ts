@@ -16,6 +16,10 @@ const StartersMenuSchema: Schema = new Schema(
       type: String,
       required: true,
     },
+    itemImage: {
+      type: String,
+      default: "",
+    },
     status: {
       type: String,
       enum: ["Active", "Inactive"],

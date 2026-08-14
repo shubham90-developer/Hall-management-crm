@@ -68,7 +68,7 @@ const MenuSelectionDetails = ({ bookingId }: Props) => {
     { icon: '👥', label: 'Meal Guests', value: booking.guests?.toString() || '--' },
     { icon: '🍽️', label: 'Meal Arrangement', value: booking.seatingArrangement || '--' },
     { icon: '🏢', label: 'Selected Hall', value: booking.hall?.hallName },
-    { icon: '🏢', label: 'Hall Type', value: booking.hall?.hallType },
+    { icon: '🏢', label: 'Hall Type', value: booking.hallType },
     {
       icon: '📆',
       label: 'Function Start Date',

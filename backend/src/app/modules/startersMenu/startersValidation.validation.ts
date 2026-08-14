@@ -6,6 +6,7 @@ export const startersMenuSchema = z.object({
   itemName: z.string().min(2).trim().optional(),
 
   price: z.string().optional(),
+  itemImage: z.string().optional(),
 });
 
 export const startersMenuUpdateValidation = z.object({
@@ -17,4 +18,5 @@ export const startersMenuUpdateValidation = z.object({
   itemName: z.string().min(2).trim().optional(),
 
   price: z.string().optional(),
+  itemImage: z.string().optional(),
 });

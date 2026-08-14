@@ -656,7 +656,7 @@ const MenuPrint = ({ bookingId }: Props) => {
                     <td className="msinfo-value">{functionDay}</td>
                     <td className="msinfo-label">हॉल</td>
                     <td className="msinfo-value">
-                      {b.hall?.hallName || '--'} | {b.hall?.hallType || '--'}{' '}
+                      {b.hall?.hallName || '--'} | {b.hallType || '--'}{' '}
                     </td>
                   </tr>
                   <tr>

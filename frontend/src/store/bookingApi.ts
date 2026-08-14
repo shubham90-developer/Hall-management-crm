@@ -119,6 +119,7 @@ export interface IDayRequirements {
   crockery: IDayRequirementItem[]
   grocery: IDayRequirementItem[]
   vegetables: IDayRequirementItem[]
+  dairy: IDayRequirementItem[]
 }
 
 interface IBookingResponse {

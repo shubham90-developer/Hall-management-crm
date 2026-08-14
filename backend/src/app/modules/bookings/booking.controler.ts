@@ -567,6 +567,7 @@ export const getDayRequirements = async (
         { path: "crocekryName.item", model: "CrockeryList" },
         { path: "grosaryName.item", model: "GrosaryList" },
         { path: "vegitablesName.item", model: "VegitableList" },
+        { path: "dairyName.item", model: "DairyList" },
       ],
     });
 
@@ -580,6 +581,10 @@ export const getDayRequirements = async (
     > = {};
     const vegMap: Record<string, { name: string; qty: number; unit: string }> =
       {};
+    const dairyMap: Record<
+      string,
+      { name: string; qty: number; unit: string }
+    > = {};
 
     // "50kg" -> 50, "200pcs" -> 200, "" -> 0
     const parseQtyNumber = (val: string) => {
@@ -647,11 +652,12 @@ export const getDayRequirements = async (
         (item?.vegitablesName || []).forEach((v: any) =>
           addToMap(vegMap, v.item?.vegitablesName, v.qty, baseQty, guests),
         );
+        (item?.dairyName || []).forEach((d: any) =>
+          addToMap(dairyMap, d.item?.dairyName, d.qty, baseQty, guests),
+        );
       }
     }
 
-    // Converts large base-unit values back into a friendlier display unit
-    // e.g. 5000g -> 5kg, 2500ml -> 2.5l. Leaves pcs and anything else as-is.
     const formatForDisplay = (item: {
       name: string;
       qty: number;
@@ -693,6 +699,9 @@ export const getDayRequirements = async (
           .map(formatForDisplay)
           .sort((a, b) => a.name.localeCompare(b.name)),
         vegetables: Object.values(vegMap)
+          .map(formatForDisplay)
+          .sort((a, b) => a.name.localeCompare(b.name)),
+        dairy: Object.values(dairyMap)
           .map(formatForDisplay)
           .sort((a, b) => a.name.localeCompare(b.name)),
       },

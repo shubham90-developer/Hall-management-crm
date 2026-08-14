@@ -85,6 +85,7 @@ const StartersMenu = () => {
                 <thead className="bg-light-subtle">
                   <tr>
                     <th>Sr No.</th>
+                    <th>Image</th>
                     <th>Category Name</th>
                     <th>Item Name</th>
                     <th>Price</th>
@@ -97,6 +98,13 @@ const StartersMenu = () => {
                     startersMenu.map((item: IStartersMenu, index: number) => (
                       <tr key={item._id}>
                         <td>{index + 1}</td>
+                        <td>
+                          {item.itemImage ? (
+                            <img src={item.itemImage} alt={item.itemName} width={40} height={40} style={{ objectFit: 'cover', borderRadius: 6 }} />
+                          ) : (
+                            '--'
+                          )}
+                        </td>
                         <td>{item.categoryName?.categoryName}</td>
                         <td>{item.itemName}</td>
                         <td>₹ {item.price}</td>
@@ -114,7 +122,7 @@ const StartersMenu = () => {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={4} className="text-center">
+                      <td colSpan={5} className="text-center">
                         No Data Found
                       </td>
                     </tr>

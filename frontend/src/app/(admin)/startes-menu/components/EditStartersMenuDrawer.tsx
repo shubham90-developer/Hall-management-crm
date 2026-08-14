@@ -5,6 +5,7 @@ import IconifyIcon from '@/components/wrappers/IconifyIcon'
 import { useGetStartersMenuByIdQuery, useUpdateStartersMenuMutation } from '@/store/startersMenuApi'
 import { useGetAllStartersMenuCategoryQuery } from '@/store/startersMenuCategory'
 import { toast } from 'react-toastify'
+import Image from 'next/image'
 
 const EditStartersMenuDrawer = ({ item }: any) => {
   const [open, setOpen] = useState(false)
@@ -15,6 +16,10 @@ const EditStartersMenuDrawer = ({ item }: any) => {
     price: '',
     status: 'Active',
   })
+
+  const [itemImageFile, setItemImageFile] = useState<File | null>(null)
+  const [imagePreview, setImagePreview] = useState<string>('')
+
   // api
   const { data: createStartersMenu = [] } = useGetAllStartersMenuCategoryQuery()
   const { data: startersMenuData, isLoading } = useGetStartersMenuByIdQuery(item._id)
@@ -28,6 +33,7 @@ const EditStartersMenuDrawer = ({ item }: any) => {
         price: String(startersMenuData.price || ''),
         status: startersMenuData.status || 'Active',
       })
+      setImagePreview(startersMenuData.itemImage || '')
     }
   }, [startersMenuData])
 
@@ -41,21 +47,31 @@ const EditStartersMenuDrawer = ({ item }: any) => {
     }))
   }
 
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setItemImageFile(file)
+    setImagePreview(URL.createObjectURL(file))
+  }
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     try {
+      const body = new FormData()
+      body.append('categoryName', formData.categoryName)
+      body.append('itemName', formData.itemName)
+      body.append('price', formData.price)
+      if (itemImageFile) {
+        body.append('itemImage', itemImageFile) // field name must match upload.single("itemImage") on backend
+      }
+
       await updateStartersMenu({
         id: item._id,
-        data: formData as any,
+        data: body as any,
       }).unwrap()
       toast.success('Item updated successfully')
       setOpen(false)
-      setFormData({
-        categoryName: '',
-        itemName: '',
-        price: '',
-        status: 'Active',
-      })
+      setItemImageFile(null)
     } catch (error) {
       toast.error('Something went wrong')
     }
@@ -131,6 +147,23 @@ const EditStartersMenuDrawer = ({ item }: any) => {
               <label className="form-label"> Item Price</label>
 
               <input type="text" className="form-control" placeholder="" name="price" value={formData.price} onChange={handleChange} />
+            </div>
+
+            {/* item image */}
+            <div className="mb-3">
+              <label className="form-label">Item Image</label>
+              <input type="file" accept="image/*" className="form-control" onChange={handleImageChange} />
+              {imagePreview && (
+                <div className="mt-2">
+                  <Image
+                    src={imagePreview}
+                    alt="item preview"
+                    width={70}
+                    height={70}
+                    style={{ width: 70, height: 70, objectFit: 'cover', borderRadius: 6 }}
+                  />
+                </div>
+              )}
             </div>
           </div>
 

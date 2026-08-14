@@ -90,6 +90,12 @@ export const MENU_ITEMS: MenuItemType[] = [
     url: '/grocery',
   },
   {
+    key: 'dairy-requirements',
+    label: 'Dairy Reqs',
+    icon: 'solar:bottle-bold-duotone',
+    url: '/dairy-requirements',
+  },
+  {
     key: 'menu-category',
     label: 'Menu Category',
     icon: 'solar:checklist-minimalistic-bold-duotone',

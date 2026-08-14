@@ -16,6 +16,9 @@ export const createStartersMenu = async (
   try {
     const { categoryName, itemName, price } = req.body;
 
+    // image comes from multer/cloudinary, not req.body
+    const itemImage = req.file ? (req.file as any).path : "";
+
     // exixting
     const existingStartersMenu = await StartersMenu.findOne({
       categoryName,
@@ -34,6 +37,7 @@ export const createStartersMenu = async (
       categoryName,
       itemName,
       price,
+      itemImage,
     });
 
     // create
@@ -116,11 +120,17 @@ export const updateStartersMenuById = async (
 ) => {
   try {
     const StartersMenuById = req.params.id;
-    const { categoryName, itemName, price } = req.body;
+
+    // if a new file is uploaded, use its cloudinary path;
+    // otherwise keep whatever the client sent (existing url) or leave undefined
+    const itemImage = req.file ? (req.file as any).path : req.body.itemImage;
 
     // validate
 
-    const validatedData = startersMenuUpdateValidation.parse(req.body);
+    const validatedData = startersMenuUpdateValidation.parse({
+      ...req.body,
+      itemImage,
+    });
 
     const upateStartersMenu = await StartersMenu.findOneAndUpdate(
       { _id: StartersMenuById },
