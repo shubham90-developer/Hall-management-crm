@@ -72,6 +72,7 @@ const ChatMenu = () => {
                 <thead className="bg-light-subtle">
                   <tr>
                     <th>Sr No.</th>
+                    <th>Image</th>
                     <th>Category</th>
                     <th>Item Name</th>
                     <th>Price</th>
@@ -84,6 +85,13 @@ const ChatMenu = () => {
                     currentItems.map((item: IChatMenu, index: number) => (
                       <tr key={item._id}>
                         <td>{index + 1}</td>
+                        <td>
+                          {item.itemImage ? (
+                            <img src={item.itemImage} alt={item.itemName} width={40} height={40} style={{ objectFit: 'cover', borderRadius: 6 }} />
+                          ) : (
+                            '--'
+                          )}
+                        </td>
                         <td>{item.categoryName?.categoryName || '-'}</td>
                         <td>{item.itemName}</td>
                         <td>{item.price}</td>
@@ -101,7 +109,7 @@ const ChatMenu = () => {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={5} className="text-center">
+                      <td colSpan={6} className="text-center">
                         No Data Found
                       </td>
                     </tr>

@@ -14,6 +14,10 @@ const ChatMenuSchema: Schema = new Schema(
     price: {
       type: String,
     },
+    itemImage: {
+      type: String,
+      default: "",
+    },
     status: {
       type: String,
       enum: ["Active", "Inactive"],

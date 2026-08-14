@@ -1,4 +1,5 @@
 import express from "express";
+import { upload } from "../../config/cloudinary";
 import {
   CreateChatMenu,
   deleteChatMenu,
@@ -11,7 +12,7 @@ const router = express.Router();
 
 // create
 
-router.post("/", CreateChatMenu);
+router.post("/", upload.single("itemImage"), CreateChatMenu);
 
 // get all
 
@@ -23,7 +24,7 @@ router.get("/:id", getChatMenuById);
 
 // update
 
-router.put("/:id", updateChatMenu);
+router.put("/:id", upload.single("itemImage"), updateChatMenu);
 
 // delete
 

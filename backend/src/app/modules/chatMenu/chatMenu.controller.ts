@@ -14,6 +14,9 @@ export const CreateChatMenu = async (
   try {
     const { categoryName, itemName, price } = req.body;
 
+    // image comes from multer/cloudinary, not req.body
+    const itemImage = req.file ? (req.file as any).path : "";
+
     // exixting
 
     const existingChatMenu = await ChatMenu.findOne({
@@ -33,6 +36,7 @@ export const CreateChatMenu = async (
       categoryName,
       itemName,
       price,
+      itemImage,
     });
 
     // create
@@ -109,7 +113,15 @@ export const updateChatMenu = async (
 ) => {
   try {
     const chatMenyById = req.params.id;
-    const validateData = await chatMenuUpdateValidation.parse(req.body);
+
+    // if a new file is uploaded, use its cloudinary path;
+    // otherwise keep whatever the client sent (existing url) or leave undefined
+    const itemImage = req.file ? (req.file as any).path : req.body.itemImage;
+
+    const validateData = await chatMenuUpdateValidation.parse({
+      ...req.body,
+      itemImage,
+    });
 
     const updateChatMenu = await ChatMenu.findOneAndUpdate(
       { _id: chatMenyById },

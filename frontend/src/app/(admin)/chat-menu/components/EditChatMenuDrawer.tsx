@@ -17,6 +17,9 @@ const EditChatMenuDrawer = ({ item }: any) => {
     status: 'Active',
   })
 
+  const [itemImageFile, setItemImageFile] = useState<File | null>(null)
+  const [imagePreview, setImagePreview] = useState<string>('')
+
   // api
   const { data: chatMenu, isLoading } = useGetChatMenuByIdQuery(item._id)
   const [updateChatMenu] = useUpdateChatMenuMutation()
@@ -32,6 +35,7 @@ const EditChatMenuDrawer = ({ item }: any) => {
         price: chatMenu.price,
         status: chatMenu.status,
       })
+      setImagePreview((chatMenu as any).itemImage || '')
     }
   }, [chatMenu])
 
@@ -45,12 +49,28 @@ const EditChatMenuDrawer = ({ item }: any) => {
       }
     })
   }
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setItemImageFile(file)
+    setImagePreview(URL.createObjectURL(file))
+  }
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     try {
+      const body = new FormData()
+      body.append('categoryName', formData.categoryName)
+      body.append('itemName', formData.itemName)
+      body.append('price', formData.price)
+      if (itemImageFile) {
+        body.append('itemImage', itemImageFile) // only sent if a new image was picked; backend keeps old one otherwise
+      }
+
       await updateChatMenu({
         id: item._id,
-        data: formData as any,
+        data: body as any,
       }).unwrap()
       toast.success('Item updated successfully')
       setOpen(false)
@@ -60,6 +80,8 @@ const EditChatMenuDrawer = ({ item }: any) => {
         price: '',
         status: 'Active',
       })
+      setItemImageFile(null)
+      setImagePreview('')
     } catch (error) {
       toast.error('Something went wrong')
     }
@@ -142,6 +164,17 @@ const EditChatMenuDrawer = ({ item }: any) => {
             <div className="mb-3">
               <label className="form-label"> Item Price</label>
               <input type="text" className="form-control" placeholder="" name="price" value={formData.price} onChange={handleChange} />
+            </div>
+
+            {/* item image */}
+            <div className="mb-3">
+              <label className="form-label">Item Image</label>
+              <input type="file" accept="image/*" className="form-control" onChange={handleImageChange} />
+              {imagePreview && (
+                <div className="mt-2">
+                  <img src={imagePreview} alt="item preview" width={70} height={70} style={{ objectFit: 'cover', borderRadius: 6 }} />
+                </div>
+              )}
             </div>
           </div>
 

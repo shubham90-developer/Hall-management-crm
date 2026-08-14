@@ -17,6 +17,9 @@ const AddChatMenuDrawer = ({ onAdd }: any) => {
     status: 'Active',
   })
 
+  const [itemImageFile, setItemImageFile] = useState<File | null>(null)
+  const [imagePreview, setImagePreview] = useState<string>('')
+
   // api
   const [createChatMenu, { isLoading }] = useCreateChatMenuMutation()
   const { data: categoryList = [] } = useGetAllChatMenuCategoryQuery()
@@ -34,10 +37,25 @@ const AddChatMenuDrawer = ({ onAdd }: any) => {
     })
   }
 
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setItemImageFile(file)
+    setImagePreview(URL.createObjectURL(file))
+  }
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     try {
-      await createChatMenu(formData as any).unwrap()
+      const body = new FormData()
+      body.append('categoryName', formData.categoryName)
+      body.append('itemName', formData.itemName)
+      body.append('price', formData.price)
+      if (itemImageFile) {
+        body.append('itemImage', itemImageFile) // field name must match upload.single("itemImage") on backend
+      }
+
+      await createChatMenu(body as any).unwrap()
       toast.success('Item added successfully')
       setOpen(false)
       setFormData({
@@ -46,6 +64,8 @@ const AddChatMenuDrawer = ({ onAdd }: any) => {
         price: '',
         status: 'Active',
       })
+      setItemImageFile(null)
+      setImagePreview('')
     } catch (error) {
       toast.error('Something went wrong')
     }
@@ -129,6 +149,17 @@ const AddChatMenuDrawer = ({ onAdd }: any) => {
             <div className="mb-3">
               <label className="form-label"> Item Price</label>
               <input type="text" className="form-control" placeholder="" name="price" value={formData.price} onChange={handleChange} />
+            </div>
+
+            {/* item image */}
+            <div className="mb-3">
+              <label className="form-label">Item Image</label>
+              <input type="file" accept="image/*" className="form-control" onChange={handleImageChange} />
+              {imagePreview && (
+                <div className="mt-2">
+                  <img src={imagePreview} alt="item preview" width={70} height={70} style={{ objectFit: 'cover', borderRadius: 6 }} />
+                </div>
+              )}
             </div>
           </div>
 

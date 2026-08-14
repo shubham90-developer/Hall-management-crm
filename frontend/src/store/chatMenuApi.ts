@@ -9,6 +9,7 @@ export interface IChatMenu {
   }
   itemName: string
   price: string
+  itemImage?: string
   status: string
   isDeleted: boolean
 }
@@ -33,7 +34,6 @@ export const chatMenuApi = createApi({
         headers.set('Authorization', `Bearer ${token}`)
       }
 
-      headers.set('Content-Type', 'application/json')
       return headers
     },
   }),
