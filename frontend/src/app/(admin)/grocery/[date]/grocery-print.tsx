@@ -88,13 +88,17 @@ const GroceryPrint = () => {
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <tbody>
                 <tr>
-                  <td style={cellLabel}>📅 Function Date</td>
+                  <td style={cellLabel} className="text-nowrap">
+                    📅 Function Date
+                  </td>
                   <td style={cellValue}>
                     {data?.functionDate
                       ? new Date(data.functionDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
                       : '--'}
                   </td>
-                  <td style={cellLabel}>📦 Bookings Combined</td>
+                  <td style={cellLabel} className="text-nowrap">
+                    📦 Bookings Combined
+                  </td>
                   <td style={cellValue}>{data?.bookingsCount ?? 0}</td>
                 </tr>
               </tbody>

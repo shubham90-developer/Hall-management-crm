@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { Play } from 'next/font/google'
 import Image from 'next/image'
 import NextTopLoader from 'nextjs-toploader'
+// @ts-ignore
 import '@/assets/scss/app.scss'
 import { DEFAULT_PAGE_TITLE } from '@/context/constants'
 import { ReduxProviders } from '@/providers/ReduxProviders'
@@ -17,10 +18,10 @@ const play = Play({
 
 export const metadata: Metadata = {
   title: {
-    template: 'Shree Ganesh | CRM',
+    template: 'श्री गणेश | CRM',
     default: DEFAULT_PAGE_TITLE,
   },
-  description: 'Shree Ganesh | CRM',
+  description: 'श्री गणेश | CRM',
 }
 
 const splashScreenStyles = `

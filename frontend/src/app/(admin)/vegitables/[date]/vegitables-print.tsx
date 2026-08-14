@@ -30,7 +30,7 @@ const VegetablesByDatePrint = () => {
 
     const imgData = canvas.toDataURL('image/png')
     const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
-    const pdfWidth = 210
+    const pdfWidth = 310
     const pdfHeight = (canvas.height * pdfWidth) / canvas.width
 
     pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight)
@@ -88,13 +88,17 @@ const VegetablesByDatePrint = () => {
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <tbody>
                 <tr>
-                  <td style={cellLabel}>📅 Function Date</td>
+                  <td style={cellLabel} className="text-nowrap">
+                    📅 Function Date
+                  </td>
                   <td style={cellValue}>
                     {data?.functionDate
                       ? new Date(data.functionDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
                       : '--'}
                   </td>
-                  <td style={cellLabel}>📦 Bookings Combined</td>
+                  <td style={cellLabel} className="text-nowrap">
+                    📦 Bookings Combined
+                  </td>
                   <td style={cellValue}>{data?.bookingsCount ?? 0}</td>
                 </tr>
               </tbody>
