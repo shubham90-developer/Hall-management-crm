@@ -32,6 +32,7 @@ import { useRouter } from 'next/navigation'
 import { useCreateInvoiceMutation } from '@/store/invoiceApi'
 import InvoiceAmountDetails from '@/app/(admin)/invoice/amountDetails'
 import { useGetMeQuery } from '@/store/authApi'
+import Image from 'next/image'
 type TabType = 'booking' | 'menu' | 'view' | 'pricing' | 'invoice' | 'hallBill'
 
 interface Props {
@@ -1355,9 +1356,11 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                                 />
                                 {uploadingScreenshot && <small className="text-muted d-block mt-1">Uploading...</small>}
                                 {basicForm.paymentDetails.screenshotUrl && (
-                                  <img
+                                  <Image
                                     src={basicForm.paymentDetails.screenshotUrl}
                                     alt="Payment screenshot"
+                                    width={140}
+                                    height={140}
                                     style={{ maxWidth: 140, marginTop: 8, borderRadius: 8, border: '1px solid #dee2e6' }}
                                   />
                                 )}
@@ -1509,45 +1512,76 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
           )}
 
           {activeTab === 'hallBill' && existingBooking && (
-            <div className="card border-0 shadow-sm">
-              <div className="card-header bg-warning-subtle">
-                <h5 className="mb-0">🧾 Hall Bill</h5>
+            <div className="card border-0 shadow rounded-4 overflow-hidden">
+              {/* Header */}
+              <div
+                className="px-4 py-3 d-flex align-items-center justify-content-between"
+                style={{ background: 'linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%)' }}>
+                <div className="d-flex align-items-center gap-2">
+                  <span className="fs-4">🧾</span>
+                  <h5 className="mb-0 fw-bold text-dark">Hall Bill</h5>
+                </div>
+                <span className="badge rounded-pill text-bg-dark bg-opacity-75 px-3 py-2">{existingBooking.taxType || 'Exclusive'}</span>
               </div>
-              <div className="card-body">
-                <Row className="g-3">
-                  <Col md={4}>
-                    <div className="text-muted small">Hall Amount</div>
-                    <div className="fw-semibold">₹{existingBooking.hallAmount || 0}</div>
-                  </Col>
-                  <Col md={4}>
-                    <div className="text-muted small">CGST + SGST</div>
-                    <div className="fw-semibold">₹{(existingBooking.cgst || 0) + (existingBooking.sgst || 0)}</div>
-                  </Col>
-                  <Col md={4}>
-                    <div className="text-muted small">Final Payable</div>
-                    <div className="fw-semibold">₹{existingBooking.hallFinalAmount || 0}</div>
-                  </Col>
-                  <Col md={4}>
-                    <div className="text-muted small">Payment Method</div>
-                    <div className="fw-semibold">{existingBooking.hallAmountMethod || '--'}</div>
-                  </Col>
-                  <Col md={4}>
-                    <div className="text-muted small">Tax Type</div>
-                    <div className="fw-semibold">{existingBooking.taxType || 'Exclusive'}</div>
-                  </Col>
-                </Row>
+
+              <div className="card-body p-4">
+                {/* Stat tiles */}
+                <div className="row g-3 mb-3">
+                  <div className="col-md-4">
+                    <div className="p-3 rounded-4 bg-light border h-100">
+                      <div className="d-flex align-items-center gap-2 text-muted small mb-1">
+                        <span>🏛️</span> Hall Amount
+                      </div>
+                      <div className="fs-5 fw-bold text-dark">₹{existingBooking.hallAmount || 0}</div>
+                    </div>
+                  </div>
+
+                  <div className="col-md-4">
+                    <div className="p-3 rounded-4 bg-light border h-100">
+                      <div className="d-flex align-items-center gap-2 text-muted small mb-1">
+                        <span>📊</span> CGST + SGST
+                      </div>
+                      <div className="fs-5 fw-bold text-dark">₹{(existingBooking.cgst || 0) + (existingBooking.sgst || 0)}</div>
+                    </div>
+                  </div>
+
+                  <div className="col-md-4">
+                    <div className="p-3 rounded-4 bg-light border h-100">
+                      <div className="d-flex align-items-center gap-2 text-muted small mb-1">
+                        <span>💳</span> Payment Method
+                      </div>
+                      <div className="fs-6 fw-semibold text-dark">{existingBooking.hallAmountMethod || '--'}</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Final payable highlight */}
+                <div className="rounded-4 p-4 d-flex align-items-center justify-content-between text-white bg-soft-success">
+                  <div>
+                    <div className="small text-dark mb-1">Final Payable Amount</div>
+                    <div className="fs-3 fw-bold text-black">₹{existingBooking.hallFinalAmount || 0}</div>
+                  </div>
+                </div>
               </div>
-              <div className="card-footer d-flex justify-content-end gap-2">
-                <button type="button" className="btn btn-outline-primary" onClick={() => router.push(`/hallPayments/${existingBooking._id}`)}>
+
+              {/* Footer actions */}
+              <div className="card-footer bg-white border-top-0 d-flex flex-wrap justify-content-end gap-2 px-4 pb-4">
+                <button
+                  type="button"
+                  className="btn btn-outline-primary rounded-pill px-3 d-flex align-items-center gap-1"
+                  onClick={() => router.push(`/hallPayments/${existingBooking._id}`)}>
                   📄 View All Payments
                 </button>
                 <button
                   type="button"
-                  className="btn btn-outline-secondary"
+                  className="btn btn-outline-secondary rounded-pill px-3 d-flex align-items-center gap-1"
                   onClick={() => router.push(`/bookings/bookings-details/bill/${existingBooking._id}`)}>
                   👁️ View Bill
                 </button>
-                <button type="button" className="btn btn-warning" onClick={() => setShowHallPricingModal(true)}>
+                <button
+                  type="button"
+                  className="btn btn-warning rounded-pill px-3 fw-semibold d-flex align-items-center gap-1"
+                  onClick={() => setShowHallPricingModal(true)}>
                   ✏️ Update Hall Pricing
                 </button>
               </div>

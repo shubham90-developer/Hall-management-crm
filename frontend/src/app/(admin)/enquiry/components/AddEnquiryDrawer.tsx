@@ -88,7 +88,7 @@ const AddEnquiryDrawer = ({ onAdd }: any) => {
       <div
         className="position-fixed top-0 end-0 bg-white h-100 shadow-lg"
         style={{
-          width: '650px',
+          width: '850px',
           maxWidth: '100%',
           zIndex: 1050,
           transform: open ? 'translateX(0)' : 'translateX(100%)',
@@ -148,7 +148,7 @@ const AddEnquiryDrawer = ({ onAdd }: any) => {
 
             {/* dates */}
             <div className="col-md-4">
-              <label className="form-label">Date 1</label>
+              <label className="form-label">Expected Function Date</label>
               <CustomFlatpickr
                 className="form-control"
                 placeholder="Select Date"
@@ -159,7 +159,7 @@ const AddEnquiryDrawer = ({ onAdd }: any) => {
             </div>
 
             <div className="col-md-4">
-              <label className="form-label">Date 2</label>
+              <label className="form-label">Approximate Function Date</label>
               <CustomFlatpickr
                 className="form-control"
                 placeholder="Select Date"
@@ -170,7 +170,7 @@ const AddEnquiryDrawer = ({ onAdd }: any) => {
             </div>
 
             <div className="col-md-4">
-              <label className="form-label">Date 3</label>
+              <label className="form-label">Tentative Function Date</label>
               <CustomFlatpickr
                 className="form-control"
                 placeholder="Select Date"

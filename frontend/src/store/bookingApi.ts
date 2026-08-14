@@ -58,6 +58,7 @@ export interface IBooking {
   hall?: {
     _id: string
     hallName: string
+    hallType: string
   }
   hallType?: 'Ac' | 'Non-Ac'
   startTime?: string

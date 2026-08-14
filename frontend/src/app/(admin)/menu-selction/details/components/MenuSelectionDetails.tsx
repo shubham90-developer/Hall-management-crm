@@ -24,6 +24,7 @@ const minutesToTime = (minutes: number): string => {
 
 const MenuSelectionDetails = ({ bookingId }: Props) => {
   const { data: booking, isLoading } = useGetBookingByIdQuery(bookingId!, { skip: !bookingId })
+  console.log(booking)
   const [activeModal, setActiveModal] = useState<'none' | 'buffet' | 'crockery'>('none')
   if (isLoading) {
     return (
@@ -50,10 +51,11 @@ const MenuSelectionDetails = ({ bookingId }: Props) => {
     { icon: '🆔', label: 'Booking Number', value: `#${booking.bookingNo || `#B????`.toUpperCase()}` },
     { icon: '👤', label: 'Customer Name', value: booking.enquiry?.customerName },
     { icon: '📞', label: 'Mobile Number', value: booking.enquiry?.mobileNo },
-    { icon: '📞', label: 'Alternate Mobile Number', value: booking.enquiry?.alternateMobileNo },
+    { icon: '📞', label: 'Alt. Mobile Number', value: booking.enquiry?.alternateMobileNo },
     { icon: '🏠', label: 'Address', value: booking.address },
     { icon: '📧', label: 'Email Address', value: booking.enquiry?.email },
     { icon: '🧾', label: 'GST Number', value: booking.gstNo || '--' },
+    { icon: '🧾', label: 'HSN Number', value: booking.hsnNo || '--' },
     {
       icon: '📅',
       label: 'Booking Date',
@@ -66,6 +68,7 @@ const MenuSelectionDetails = ({ bookingId }: Props) => {
     { icon: '👥', label: 'Meal Guests', value: booking.guests?.toString() || '--' },
     { icon: '🍽️', label: 'Meal Arrangement', value: booking.seatingArrangement || '--' },
     { icon: '🏢', label: 'Selected Hall', value: booking.hall?.hallName },
+    { icon: '🏢', label: 'Hall Type', value: booking.hall?.hallType },
     {
       icon: '📆',
       label: 'Function Start Date',
@@ -108,7 +111,7 @@ const MenuSelectionDetails = ({ bookingId }: Props) => {
           {/* Left Side */}
           <div className="col-lg-8">
             {/* Customer Details */}
-            <div className="card mb-4">
+            <div className="card mb-4 border">
               <div className="card-header d-flex justify-content-between">
                 <h5 className="mb-0">👤 Customer Details</h5>
                 <span className={`badge bg-${statusColor}-subtle text-${statusColor} px-3 py-2`}>
@@ -133,7 +136,7 @@ const MenuSelectionDetails = ({ bookingId }: Props) => {
             </div>
 
             {/* Selected Buffet Menu */}
-            <div className="card mb-4 border-0 shadow-sm">
+            <div className="card mb-4 border shadow-sm">
               <div className="card-header bg-white border-bottom">
                 <h5 className="mb-0 fw-bold">🍽️ Selected Menu</h5>
               </div>
@@ -152,7 +155,7 @@ const MenuSelectionDetails = ({ bookingId }: Props) => {
                         <div className="col-md-6 col-lg-4" key={`buffet-${index}`}>
                           <div className="border rounded-3 p-2 h-100 bg-light-subtle">
                             <h6 className="fw-bold mb-3">
-                              {categoryIcons[category] || '🍽️'} {category}
+                              {categoryIcons[category] || ''} {category}
                             </h6>
                             <div className="d-flex flex-wrap gap-2">
                               {items.map((item: any, idx: number) => (
@@ -186,8 +189,8 @@ const MenuSelectionDetails = ({ bookingId }: Props) => {
                             <h6 className="fw-bold mb-3">🍜 Additional</h6>
                             <div className="d-flex flex-wrap gap-2">
                               {(booking.additional as any[]).map((item: any, idx: number) => (
-                                <span key={idx} className="badge bg-info-subtle text-dark border px-2 py-1 fw-medium">
-                                  {item.itemName} · ₹{item.price}
+                                <span key={idx} title={item.itemName} className="badge bg-info-subtle text-dark border px-2 py-1 fw-medium">
+                                  {item.itemName.length > 25 ? `${item.itemName.slice(0, 25)}...` : item.itemName} · ₹{item.price}
                                 </span>
                               ))}
                             </div>
@@ -216,8 +219,8 @@ const MenuSelectionDetails = ({ bookingId }: Props) => {
                             <h6 className="fw-bold mb-3">🍜 Chat Menu</h6>
                             <div className="d-flex flex-wrap gap-2">
                               {(booking.chatMenu as any[]).map((item: any, idx: number) => (
-                                <span key={idx} className="badge bg-info-subtle text-dark border px-2 py-1 fw-medium">
-                                  {item.itemName} · ₹{item.price}
+                                <span key={idx} title={item.itemName} className="badge bg-info-subtle text-dark border px-2 py-1 fw-medium">
+                                  {item.itemName.slice(0, 25)}... · ₹{item.price}
                                 </span>
                               ))}
                             </div>
@@ -234,7 +237,7 @@ const MenuSelectionDetails = ({ bookingId }: Props) => {
           {/* Right Side */}
           <div className="col-lg-4">
             {/* Payment Summary */}
-            <div className="card mb-4">
+            <div className="card mb-4 border">
               <div className="card-header">
                 <h5 className="mb-0">💰 Payment Summary</h5>
               </div>
@@ -305,7 +308,7 @@ const MenuSelectionDetails = ({ bookingId }: Props) => {
               </div>
             </div>
             {/* Hall Booking Amount Summary */}
-            <div className="card mb-4">
+            <div className="card mb-4 border">
               <div className="card-header">
                 <h5 className="mb-0">🏛️ Hall Booking Amount</h5>
               </div>
@@ -344,7 +347,7 @@ const MenuSelectionDetails = ({ bookingId }: Props) => {
               </div>
             </div>
             {/* Quick Actions */}
-            <div className="card">
+            <div className="card border">
               <div className="card-header">
                 <h5 className="mb-0">⚡ Quick Actions</h5>
               </div>
@@ -362,7 +365,9 @@ const MenuSelectionDetails = ({ bookingId }: Props) => {
                   🍽️ <span>Download Crockery List</span>
                 </button>
 
-                <Link href={`/print-menu/${booking._id}`} className="btn btn-success d-flex align-items-center justify-content-center gap-2 py-2">
+                <Link
+                  href={`/print-menu/${booking._id}`}
+                  className="btn btn-warning text-dark fw-semibold d-flex align-items-center justify-content-center gap-2 py-2">
                   🍽️ <span>Print Menu</span>
                 </Link>
 
@@ -383,7 +388,7 @@ const MenuSelectionDetails = ({ bookingId }: Props) => {
 
           <div className="col-lg-12">
             {/* Menu Schedule — other items with startTime/endTime */}
-            <div className="card border-0 shadow-sm mb-4">
+            <div className="card border  mb-4">
               <div className="card-header bg-white border-0">
                 <div className="d-flex align-items-center justify-content-between">
                   <div>
@@ -396,7 +401,7 @@ const MenuSelectionDetails = ({ bookingId }: Props) => {
 
               <div className="card-body pt-0">
                 <div className="table-responsive">
-                  <table className="table align-middle">
+                  <table className="table align-middle table-bordered">
                     <thead className="table-light">
                       <tr>
                         <th>Menu Name</th>

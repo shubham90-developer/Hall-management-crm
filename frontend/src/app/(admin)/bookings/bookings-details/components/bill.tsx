@@ -3,14 +3,13 @@
 
 import IconifyIcon from '@/components/wrappers/IconifyIcon'
 import React, { useRef } from 'react'
-import { Badge, Button, Card, CardBody, Col, Row, Table } from 'react-bootstrap'
+import { Button, Card, CardBody, Col, Row, Table } from 'react-bootstrap'
 import { useGetBookingByIdQuery } from '@/store/bookingApi'
 import html2canvas from 'html2canvas'
 import jsPDF from 'jspdf'
 import { useGetMeQuery } from '@/store/authApi'
-
-import logoDark from '@/assets/images/logo.png'
 import { useGetTermsQuery } from '@/store/termsApi'
+import { useGetSettingsQuery } from '@/store/settingApi'
 
 interface Props {
   bookingId?: string
@@ -70,24 +69,29 @@ const threeDigitsToWords = (num: number): string => {
 const numberToWords = (num: number): string => {
   const n = Math.floor(Math.abs(num))
   if (n === 0) return 'Zero'
-
   const crore = Math.floor(n / 10000000)
   const lakh = Math.floor((n % 10000000) / 100000)
   const thousand = Math.floor((n % 100000) / 1000)
   const rest = n % 1000
-
   let parts: string[] = []
   if (crore) parts.push(`${threeDigitsToWords(crore)} Crore`)
   if (lakh) parts.push(`${threeDigitsToWords(lakh)} Lakh`)
   if (thousand) parts.push(`${threeDigitsToWords(thousand)} Thousand`)
   if (rest) parts.push(threeDigitsToWords(rest))
-
   return parts.join(' ')
 }
 
 const amountInWords = (num: number): string => {
   if (!num && num !== 0) return '--'
   return `${numberToWords(num)} Rupees Only`
+}
+
+// ── Status → color tokens (used for badge, ribbon, left rail) ──────
+const STATUS_STYLES: Record<string, { bg: string; fg: string; label: string }> = {
+  Confirmed: { bg: '#DCFCE7', fg: '#15803D', label: 'Confirmed' },
+  Pencil: { bg: '#F1F5F9', fg: '#475569', label: 'Pencil Hold' },
+  Cancelled: { bg: '#FEE2E2', fg: '#B91C1C', label: 'Cancelled' },
+  NB: { bg: '#DBEAFE', fg: '#1D4ED8', label: 'NB' },
 }
 
 const Bill = ({ bookingId }: Props) => {
@@ -128,23 +132,13 @@ const Bill = ({ bookingId }: Props) => {
     const element = billRef.current
     if (!element) return
 
-    const canvas = await html2canvas(element, {
-      scale: 2,
-      useCORS: true,
-    })
-
-    const imgData = canvas.toDataURL('image/png')
+    const canvas = await html2canvas(element, { scale: 2, useCORS: true })
+    const imgWidth = 210
     const pdf = new jsPDF('p', 'mm', 'a4')
 
-    const pdfWidth = 210
-    const pdfHeight = 297
-    const imgWidth = pdfWidth
-    const imgHeight = (canvas.height * imgWidth) / canvas.width
-
     const margin = 10
-    const usableWidth = pdfWidth - margin * 2
-    const usableHeight = pdfHeight - margin * 2
-    const pageCanvasHeight = (usableHeight * canvas.width) / usableWidth
+    const usableWidth = imgWidth - margin * 2
+    const pageCanvasHeight = ((297 - margin * 2) * canvas.width) / usableWidth
 
     let renderedHeight = 0
     while (renderedHeight < canvas.height) {
@@ -199,6 +193,7 @@ const Bill = ({ bookingId }: Props) => {
       email: currentUser?.companyEmail || '--',
       address: currentUser?.companyAddress || '--',
       gst: currentUser?.companyGst || '--',
+      logo: currentUser?.secondaryLogo || '',
     },
     items: [{ id: 1, item: 'Hall Charges', qty: 1, price: booking?.hallAmount || 0 }],
   }
@@ -209,78 +204,277 @@ const Bill = ({ bookingId }: Props) => {
   const finalPayable = booking?.hallFinalAmount || hallAmount + cgst + sgst
   const hallAmountMethod = booking?.hallAmountMethod || '--'
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'Confirmed':
-        return 'success'
-      case 'Pencil':
-        return 'secondary'
-      case 'Cancelled':
-        return 'danger'
-      case 'NB':
-        return 'info'
-      default:
-        return 'secondary'
-    }
-  }
+  const statusStyle = STATUS_STYLES[bill.status] || { bg: '#F1F5F9', fg: '#475569', label: bill.status }
 
   return (
     <>
       <style jsx global>{`
+        :root {
+          --ink: #0f172a;
+          --navy: #101828;
+          --navy-soft: #1e293b;
+          --gold: #b8860b;
+          --gold-soft: #f7ecd3;
+          --slate: #64748b;
+          --line: #e6e9ef;
+          --panel: #f8fafc;
+        }
+
         body {
-          background: #eef2f7;
-          font-family: Inter, sans-serif;
+          background: #eef1f6;
+          font-family: 'Inter', 'Segoe UI', sans-serif;
+          color: var(--ink);
         }
 
         .invoice-page {
           width: 210mm;
-          min-height: 297mm;
           background: #fff;
           margin: auto;
         }
 
         .invoice-card {
           border: 0;
-          border-radius: 18px;
+          border-radius: 14px;
           overflow: hidden;
-          box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
-          height: 297mm;
-          display: flex;
-          flex-direction: column;
+          box-shadow: 0 10px 32px rgba(16, 24, 40, 0.08);
         }
 
         .invoice-card .card-body {
+          padding: 0 !important;
+        }
+
+        /* ── Header band ─────────────────────────────── */
+        .bill-header {
+          background: var(--navy);
+          color: #fff;
+          padding: 24px 30px;
           display: flex;
-          flex-direction: column;
-          flex: 1;
+          justify-content: space-between;
+          align-items: flex-start;
+          gap: 20px;
+          position: relative;
+        }
+        .bill-header::after {
+          content: '';
+          position: absolute;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          height: 3px;
+          background: linear-gradient(90deg, var(--gold) 0%, #e2c265 50%, var(--gold) 100%);
+        }
+        .bill-header-left {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+        }
+        .bill-logo {
+          width: 200px;
+          height: 52px;
+          border-radius: 10px;
+          object-fit: cover;
+          background: #fff;
+          flex-shrink: 0;
+          border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .bill-logo-fallback {
+          width: 200px;
+          height: 52px;
+          border-radius: 10px;
+          background: var(--gold-soft);
+          color: var(--navy);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 24px;
+          flex-shrink: 0;
+        }
+        .bill-company-name {
+          font-size: 18px;
+          font-weight: 700;
+          margin: 0 0 4px;
+          color: #fff;
+        }
+        .bill-company-meta {
+          font-size: 11.5px;
+          color: #cbd3e1;
+          line-height: 1.7;
+          margin: 0;
+        }
+        .bill-title {
+          font-size: 26px;
+          font-weight: 800;
+          letter-spacing: 0.5px;
+          color: #fff;
+          margin: 0 0 8px;
+          text-align: right;
+        }
+        .bill-no {
+          font-size: 12.5px;
+          color: #cbd3e1;
+          text-align: right;
+          line-height: 1.7;
+        }
+        .bill-no strong {
+          color: #fff;
+        }
+        .status-chip {
+          display: inline-block;
+          padding: 3px 12px;
+          border-radius: 20px;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.3px;
+          text-transform: uppercase;
         }
 
-        .invoice-footer {
-          margin-top: auto;
+        /* ── Body ─────────────────────────────────────── */
+        .bill-body {
+          padding: 26px 30px 28px;
         }
 
+        .info-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 16px;
+          margin-bottom: 22px;
+        }
+        .info-panel {
+          background: var(--panel);
+          border: 1px solid var(--line);
+          border-left: 3px solid var(--gold);
+          border-radius: 8px;
+          padding: 14px 16px;
+        }
+        .info-eyebrow {
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: 0.6px;
+          text-transform: uppercase;
+          color: var(--gold);
+          margin-bottom: 8px;
+        }
+        .info-name {
+          font-size: 14.5px;
+          font-weight: 700;
+          color: var(--ink);
+          margin-bottom: 8px;
+        }
+        .info-line {
+          font-size: 12px;
+          color: var(--slate);
+          margin: 0 0 5px;
+          line-height: 1.6;
+        }
+        .info-line:last-child {
+          margin-bottom: 0;
+        }
+        .info-line b {
+          color: var(--ink);
+          font-weight: 600;
+        }
+
+        /* ── Table ────────────────────────────────────── */
+        .table-modern {
+          margin-bottom: 22px;
+        }
         .table-modern thead th {
-          background: #111827 !important;
-          color: white !important;
+          background: var(--navy) !important;
+          color: #fff !important;
           border: none !important;
-          padding: 10px !important;
+          padding: 10px 12px !important;
+          font-size: 11px;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.4px;
+        }
+        .table-modern tbody tr:nth-child(even) {
+          background: var(--panel);
+        }
+        .table-modern td {
+          padding: 11px 12px !important;
+          border-color: var(--line) !important;
+          vertical-align: middle;
           font-size: 13px;
         }
 
-        .table-modern td {
-          padding: 10px !important;
-          border-color: #edf2f7 !important;
-          vertical-align: middle;
-          font-size: 14px;
+        /* ── Totals ───────────────────────────────────── */
+        .totals-wrap {
+          display: flex;
+          justify-content: flex-end;
+          margin-bottom: 22px;
+        }
+        .totals-box {
+          width: 320px;
+        }
+        .totals-box table {
+          width: 100%;
+        }
+        .totals-box td {
+          padding: 6px 0;
+          font-size: 12.5px;
+          color: var(--slate);
+        }
+        .totals-box td.val {
+          text-align: right;
+          font-weight: 600;
+          color: var(--ink);
+        }
+        .totals-final {
+          background: var(--navy);
+          border-radius: 8px;
+          padding: 14px 16px;
+          margin-top: 10px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+        .totals-final .label {
+          color: #cbd3e1;
+          font-size: 12.5px;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.4px;
+        }
+        .totals-final .amount {
+          color: var(--gold-soft);
+          font-size: 21px;
+          font-weight: 800;
+        }
+        .amount-words {
+          font-size: 11px;
+          color: var(--slate);
+          font-style: italic;
+          text-align: right;
+          margin-top: 8px;
         }
 
-        .summary-table td {
-          border: 0 !important;
-          padding: 4px 0 !important;
+        /* ── Footer ───────────────────────────────────── */
+        .bill-footer {
+          border-top: 1px dashed var(--line);
+          padding-top: 16px;
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-end;
         }
-
-        .soft-bg {
-          background: #f8fafc;
+        .bill-footer .thanks {
+          font-size: 12px;
+          color: var(--slate);
+          margin-bottom: 3px;
+        }
+        .bill-footer .co {
+          font-size: 13px;
+          font-weight: 700;
+          color: var(--ink);
+        }
+        .sig-line {
+          border-top: 1px solid var(--ink);
+          width: 160px;
+          margin-top: 30px;
+          padding-top: 6px;
+          font-size: 11px;
+          color: var(--slate);
+          text-align: center;
         }
       `}</style>
 
@@ -295,137 +489,132 @@ const Bill = ({ bookingId }: Props) => {
 
           <div ref={billRef} className="invoice-page p-0">
             <Card className="invoice-card">
-              <CardBody className="p-4">
+              <CardBody>
                 {/* HEADER */}
-                <div className="d-flex justify-content-between align-items-start mb-4">
-                  <div>
-                    <img
-                      src={logoDark.src}
-                      alt="Company Logo"
-                      width={180}
-                      height={55}
-                      crossOrigin="anonymous"
-                      style={{
-                        display: 'block',
-                        objectFit: 'contain',
-                        maxWidth: '180px',
-                        height: '55px',
-                      }}
-                    />
-                    <h4 className="fw-bold mt-2 mb-1">{bill.company.name}</h4>
-                    <p className="small text-muted mb-1">{bill.company.address}</p>
-                    <p className="small text-muted mb-1">{bill.company.phone}</p>
-                    <p className="small text-muted mb-0">GSTIN : {bill.company.gst}</p>
+                <div className="bill-header">
+                  <div className="bill-header-left">
+                    <div>
+                      <img src={bill.company.logo} alt="Hall logo" className="bill-logo" />
+                      {/* <div className="bill-company-name">{bill.company.name}</div> */}
+                      <p className="bill-company-meta">
+                        {bill.company.address}
+                        <br />
+                        📞 {bill.company.phone} {bill.company.email ? `· ✉️ ${bill.company.email}` : ''}
+                        <br />
+                        🧾 GSTIN: {bill.company.gst}
+                      </p>
+                    </div>
                   </div>
-
-                  <div className="text-end">
-                    <h1 className="fw-bolder mb-2" style={{ fontSize: '40px' }}>
-                      Hall Bill
-                    </h1>
-                    <Badge bg={getStatusBadge(bill.status)} className="rounded-pill px-3 py-2 mb-2">
-                      {bill.status}
-                    </Badge>
-                    <div className="small">
-                      <div>#{bill.billNo}</div>
-                      <div>{bill.issueDate}</div>
+                  <div>
+                    <div className="bill-title">HALL BILL</div>
+                    <div className="text-end mb-2">
+                      <span className="status-chip" style={{ background: statusStyle.bg, color: statusStyle.fg }}>
+                        {statusStyle.label}
+                      </span>
+                    </div>
+                    <div className="bill-no">
+                      Invoice # <strong>{bill.billNo}</strong>
+                      <br />
+                      📅 Issued: {bill.issueDate}
                     </div>
                   </div>
                 </div>
 
-                {/* CUSTOMER */}
-                <div className="soft-bg rounded-4 p-3 mb-4">
-                  <Row>
-                    <Col md={6}>
-                      <p className="text-muted small mb-1">Bill To</p>
-                      <h6 className="fw-bold mb-1">{bill.customer.name}</h6>
-                      <p className="small mb-1">{bill.customer.mobile}</p>
-                      <p className="small mb-1">{bill.customer.email}</p>
-                      <p className="small mb-0">GST No : {bill.gstNo}</p>
-                    </Col>
-
-                    <Col md={6} className="text-md-end">
-                      <p className="text-muted small mb-1">Event Details</p>
-                      <h6 className="fw-bold mb-1">{bill.functionName}</h6>
-                      <p className="small mb-1">Function : {bill.functionDate}</p>
-                      <p className="small mb-1">
-                        Time : {bill.functionStartTime} - {bill.functionEndTime}
+                {/* BODY */}
+                <div className="bill-body">
+                  {/* CUSTOMER + EVENT */}
+                  <div className="info-grid">
+                    <div className="info-panel">
+                      <div className="info-eyebrow">👤 Bill To</div>
+                      <div className="info-name">{bill.customer.name}</div>
+                      <p className="info-line">
+                        <b>📞 Mobile:</b> {bill.customer.mobile}
                       </p>
-                      <p className="small mb-0">HSN No : {bill.hsnNo}</p>
-                    </Col>
-                  </Row>
-                </div>
+                      <p className="info-line">
+                        <b>✉️ Email:</b> {bill.customer.email}
+                      </p>
+                      <p className="info-line">
+                        <b>🧾 GST No:</b> {bill.gstNo}
+                      </p>
+                    </div>
 
-                {/* TABLE */}
-                <Table className="table-modern mb-4">
-                  <thead>
-                    <tr>
-                      <th>#</th>
-                      <th>Service</th>
-                      <th className="text-center">Qty</th>
-                      <th className="text-end">Price</th>
-                      <th className="text-end">Total</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {bill.items.map((item) => (
-                      <tr key={item.id}>
-                        <td>{item.id}</td>
-                        <td className="fw-semibold">{item.item}</td>
-                        <td className="text-center">{item.qty}</td>
-                        <td className="text-end">₹{item.price.toLocaleString()}</td>
-                        <td className="text-end fw-bold">₹{(item.qty * item.price).toLocaleString()}</td>
+                    <div className="info-panel">
+                      <div className="info-eyebrow">🎉 Event Details</div>
+                      <div className="info-name">{bill.functionName}</div>
+                      <p className="info-line">
+                        <b>📅 Date:</b> {bill.functionDate}
+                      </p>
+                      <p className="info-line">
+                        <b>⏰ Time:</b> {bill.functionStartTime} – {bill.functionEndTime}
+                      </p>
+                      <p className="info-line">
+                        <b>🏷️ HSN No:</b> {bill.hsnNo}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* TABLE */}
+                  <Table className="table-modern">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Service</th>
+                        <th className="text-center">Qty</th>
+                        <th className="text-end">Price</th>
+                        <th className="text-end">Total</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </Table>
+                    </thead>
+                    <tbody>
+                      {bill.items.map((item) => (
+                        <tr key={item.id}>
+                          <td>{item.id}</td>
+                          <td className="fw-semibold">{item.item}</td>
+                          <td className="text-center">{item.qty}</td>
+                          <td className="text-end">₹{item.price.toLocaleString()}</td>
+                          <td className="text-end fw-bold">₹{(item.qty * item.price).toLocaleString()}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </Table>
 
-                {/* TOTAL */}
-                <Row className="align-items-end">
-                  <Col md={12}>
-                    <div className="soft-bg rounded-4 p-3">
-                      <table className="table summary-table mb-0">
+                  {/* TOTALS */}
+                  <div className="totals-wrap">
+                    <div className="totals-box">
+                      <table>
                         <tbody>
                           <tr>
                             <td>Hall Amount</td>
-                            <td className="text-end fw-semibold">₹{hallAmount.toLocaleString()}</td>
+                            <td className="val">₹{hallAmount.toLocaleString()}</td>
                           </tr>
                           <tr>
                             <td>Payment Method</td>
-                            <td className="text-end fw-semibold">{hallAmountMethod}</td>
+                            <td className="val">{hallAmountMethod}</td>
                           </tr>
                           <tr>
                             <td>CGST (9%)</td>
-                            <td className="text-end fw-semibold">₹{cgst.toLocaleString()}</td>
+                            <td className="val">₹{cgst.toLocaleString()}</td>
                           </tr>
                           <tr>
                             <td>SGST (9%)</td>
-                            <td className="text-end fw-semibold">₹{sgst.toLocaleString()}</td>
-                          </tr>
-                          <tr>
-                            <td colSpan={2}>
-                              <hr className="my-2" />
-                            </td>
-                          </tr>
-                          <tr>
-                            <td className="fw-bold fs-5">Final Payable</td>
-                            <td className="text-end fw-bold fs-4 text-success">₹{finalPayable.toLocaleString()}</td>
+                            <td className="val">₹{sgst.toLocaleString()}</td>
                           </tr>
                         </tbody>
                       </table>
-                      <p className="small text-muted fst-italic mt-2 mb-0">Amount in Words : {amountInWords(finalPayable)}</p>
+                      <div className="totals-final">
+                        <span className="label">💰 Final Payable</span>
+                        <span className="amount">₹{finalPayable.toLocaleString()}</span>
+                      </div>
+                      <div className="amount-words">Amount in Words: {amountInWords(finalPayable)}</div>
                     </div>
-                  </Col>
-                </Row>
-
-                {/* FOOTER */}
-                <div className="invoice-footer d-flex justify-content-between pt-3 border-top">
-                  <div>
-                    <p className="small text-muted mb-1">Thank you for your business</p>
-                    <h6 className="fw-bold mb-0">{bill.company.name}</h6>
                   </div>
-                  <div className="text-end">
-                    <p className="small text-muted mb-4">Authorized Signature</p>
-                    <h6 className="fw-bold mb-0">{currentUser?.companyName || '--'}</h6>
+
+                  {/* FOOTER */}
+                  <div className="bill-footer">
+                    <div>
+                      <p className="thanks">🙏 Thank you for your business</p>
+                      <div className="co">{bill.company.name}</div>
+                    </div>
+                    <div className="sig-line">✍️ Authorized Signature</div>
                   </div>
                 </div>
               </CardBody>

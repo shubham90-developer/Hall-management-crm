@@ -36,6 +36,18 @@ export const settingApi = createApi({
   tagTypes: ['Setting'],
 
   endpoints: (builder) => ({
+    // get setting
+    // get all
+    getSettings: builder.query<ISetting[], void>({
+      query: () => ({
+        url: '/settings',
+        method: 'GET',
+      }),
+      transformResponse: (response: ISettingResponse) => {
+        return Array.isArray(response.data) ? response.data : [response.data]
+      },
+      providesTags: ['Setting'],
+    }),
     // create setting
     createSetting: builder.mutation<ISetting, ISetting>({
       query: (data) => ({
@@ -64,4 +76,4 @@ export const settingApi = createApi({
   }),
 })
 
-export const { useCreateSettingMutation, useUpdateSettingMutation } = settingApi
+export const { useGetSettingsQuery, useCreateSettingMutation, useUpdateSettingMutation } = settingApi

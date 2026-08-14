@@ -27,6 +27,7 @@ export interface IUser {
   companyEmail?: string
   companyAddress?: string
   companyGst?: string
+  cateringGst?: string
   username: string
   email: string
   role: string

@@ -19,6 +19,7 @@ export interface IUserDocument extends Document {
   companyEmail: string;
   companyAddress: string;
   companyGst: string;
+  cateringGst: string;
   username: string;
   email: string;
   password: string;
@@ -63,6 +64,7 @@ const UserSchema = new Schema<IUserDocument>(
     companyEmail: { type: String, default: "" },
     companyAddress: { type: String, default: "" },
     companyGst: { type: String, default: "" },
+    cateringGst: { type: String, default: "" },
     username: { type: String, required: true, unique: true, trim: true },
     email: {
       type: String,

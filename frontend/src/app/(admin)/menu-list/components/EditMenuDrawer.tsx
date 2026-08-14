@@ -12,6 +12,7 @@ import { useGetAllGrosaryListQuery } from '@/store/grosaryApi'
 import { useGetMenuListByIdQuery, useUpdateMenuListMutation } from '@/store/menuListApi'
 import { useGetAllVegitablesListQuery } from '@/store/vegitablesApi'
 import { useGetAllDairyListQuery } from '@/store/dairy'
+import Image from 'next/image'
 
 type QtyItem = { item: string; qty: string }
 
@@ -232,7 +233,7 @@ const EditMenuDrawer = ({ item }: any) => {
         ref={drawerRef}
         className="position-fixed top-0 end-0 bg-white h-100 shadow-lg"
         style={{
-          width: '1400px',
+          width: '1500px',
           maxWidth: '100%',
           zIndex: 1050,
           transform: open ? 'translateX(0)' : 'translateX(100%)',
@@ -306,17 +307,25 @@ const EditMenuDrawer = ({ item }: any) => {
                   </select>
                 </div>
               </Col>
-
-              <Col md={6}>
-                {/* QTY */}
+              <Col md={4}>
                 <div className="mb-3">
-                  <label className="form-label">QTY</label>
-
-                  <input type="text" className="form-control" placeholder="" name="qty" value={formData.qty} onChange={handleChange} />
+                  <label className="form-label">Menu Image</label>
+                  <input type="file" accept="image/*" className="form-control" onChange={handleImageChange} />
+                  {imagePreview && (
+                    <div className="mt-2">
+                      <Image
+                        src={imagePreview}
+                        alt="menu preview"
+                        width={70}
+                        height={70}
+                        style={{ width: 70, height: 70, objectFit: 'cover', borderRadius: 6 }}
+                      />
+                    </div>
+                  )}
                 </div>
               </Col>
 
-              <Col md={6}>
+              <Col md={4}>
                 {/* Jain */}
                 <div className="mb-3">
                   <label className="form-label">Jain</label>
@@ -331,19 +340,16 @@ const EditMenuDrawer = ({ item }: any) => {
                 </div>
               </Col>
 
-              <Col md={6}>
+              <Col md={4}>
+                {/* QTY */}
                 <div className="mb-3">
-                  <label className="form-label">Menu Image</label>
-                  <input type="file" accept="image/*" className="form-control" onChange={handleImageChange} />
-                  {imagePreview && (
-                    <div className="mt-2">
-                      <img src={imagePreview} alt="menu preview" style={{ width: 70, height: 70, objectFit: 'cover', borderRadius: 6 }} />
-                    </div>
-                  )}
+                  <label className="form-label">QTY</label>
+
+                  <input type="text" className="form-control" placeholder="" name="qty" value={formData.qty} onChange={handleChange} />
                 </div>
               </Col>
 
-              <Col md={6}>
+              <Col md={12}>
                 <div className="mb-3">
                   <label className="form-label">Description</label>
                   <textarea
@@ -390,7 +396,7 @@ const EditMenuDrawer = ({ item }: any) => {
                                 <input
                                   type="text"
                                   className="form-control form-control-sm"
-                                  placeholder="e.g. 2 pcs"
+                                  placeholder=""
                                   disabled={!isChecked}
                                   value={entry?.qty || ''}
                                   onChange={(e) => handleQtyInputChange('crocekryName', option.value, e.target.value)}
@@ -439,7 +445,7 @@ const EditMenuDrawer = ({ item }: any) => {
                                 <input
                                   type="text"
                                   className="form-control form-control-sm"
-                                  placeholder="e.g. 1 kg"
+                                  placeholder=""
                                   disabled={!isChecked}
                                   value={entry?.qty || ''}
                                   onChange={(e) => handleQtyInputChange('grosaryName', option.value, e.target.value)}
@@ -488,7 +494,7 @@ const EditMenuDrawer = ({ item }: any) => {
                                 <input
                                   type="text"
                                   className="form-control form-control-sm"
-                                  placeholder="e.g. 500 g"
+                                  placeholder=""
                                   disabled={!isChecked}
                                   value={entry?.qty || ''}
                                   onChange={(e) => handleQtyInputChange('vegitablesName', option.value, e.target.value)}
@@ -537,7 +543,7 @@ const EditMenuDrawer = ({ item }: any) => {
                                 <input
                                   type="text"
                                   className="form-control form-control-sm"
-                                  placeholder="e.g. 500 ml"
+                                  placeholder=""
                                   disabled={!isChecked}
                                   value={entry?.qty || ''}
                                   onChange={(e) => handleQtyInputChange('dairyName', option.value, e.target.value)}

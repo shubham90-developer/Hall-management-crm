@@ -7,6 +7,7 @@ import { IBuffetName } from '@/store/buffetNameApi'
 import { IExternalItems } from '@/store/externalItemsApi'
 import { IStartersMenu } from '@/store/startersMenuApi'
 import { IChatMenu } from '@/store/chatMenuApi'
+import Image from 'next/image'
 interface Props {
   step: 'buffet' | 'sweets' | 'additional'
   selectedBuffetId: string
@@ -251,13 +252,19 @@ const SpecialMenu = ({
                             />
                           </div>
                           {item.jain && (
-                            <span className="position-absolute top-0 start-0 m-2 badge bg-success" style={{ zIndex: 2 }}>
-                              🌱 Jain
+                            <span className="position-absolute top-0 start-0 m-2 badge bg-black" style={{ zIndex: 2 }}>
+                              🕉️ Jain
                             </span>
                           )}
 
                           {item.menuImage ? (
-                            <img src={item.menuImage} alt={item.itemName} style={{ width: '100%', height: 110, objectFit: 'cover' }} />
+                            <Image
+                              src={item.menuImage}
+                              alt={item.itemName}
+                              width={200}
+                              height={110}
+                              style={{ width: '100%', height: 110, objectFit: 'cover' }}
+                            />
                           ) : (
                             <div className="d-flex align-items-center justify-content-center bg-light text-muted" style={{ height: 110 }}>
                               No Image

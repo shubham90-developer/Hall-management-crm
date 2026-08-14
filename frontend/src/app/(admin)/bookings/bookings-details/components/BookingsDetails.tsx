@@ -23,6 +23,8 @@ const BookingsDetails = () => {
   const { data: booking, isLoading } = useGetBookingByIdQuery(id as string, { skip: !id })
   const [deleteBooking] = useDeleteBookingMutation()
 
+  console.log('booking', booking)
+
   const [showPricingModal, setShowPricingModal] = useState(false)
 
   const handlePricingClick = () => {

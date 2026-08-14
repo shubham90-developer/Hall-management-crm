@@ -153,15 +153,15 @@ export const MENU_ITEMS: MenuItemType[] = [
     url: '/grocery-list',
   },
   {
-    key: 'vegitables-list',
+    key: 'vegetables-list',
     label: 'Vegetables List',
     icon: 'solar:leaf-bold-duotone',
-    url: '/vegitables-list',
+    url: '/vegetables-list',
   },
   {
     key: 'dairy-list',
     label: 'Dairy Items List',
-    icon: 'solar:leaf-bold-duotone',
+    icon: 'solar:bottle-bold-duotone',
     url: '/dairy-list',
   },
   {

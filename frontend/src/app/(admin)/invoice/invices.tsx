@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useMemo, useState } from 'react'
-import { Card, CardFooter, CardTitle, Col, Row } from 'react-bootstrap'
+import { Card, CardBody, CardFooter, CardTitle, Col, Row } from 'react-bootstrap'
 import { toast } from 'react-toastify'
 import IconifyIcon from '@/components/wrappers/IconifyIcon'
 import AddInvoiceDrawer from './addInvoice'
@@ -66,73 +66,75 @@ const Invoices = () => {
             </div>
           </div>
 
-          <div className="table-responsive">
-            <table className="table table-hover table-bordered align-middle mb-0">
-              <thead className="bg-light-subtle">
-                <tr>
-                  <th>Invoice No.</th>
-                  <th>Booking No.</th>
-                  <th>Customer Name</th>
-                  <th>Mobile Number</th>
-                  <th>Booking Date</th>
-                  <th>Function Name</th>
-                  <th>Guests</th>
-                  <th>Grand Total</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {isLoading && (
+          <CardBody>
+            <div className="table-responsive">
+              <table className="table table-hover table-bordered align-middle mb-0">
+                <thead className="bg-light-subtle">
                   <tr>
-                    <td colSpan={10} className="text-center py-4">
-                      Loading invoices...
-                    </td>
+                    <th>Invoice No.</th>
+                    <th>Booking No.</th>
+                    <th>Customer Name</th>
+                    <th>Mobile Number</th>
+                    <th>Booking Date</th>
+                    <th>Function Name</th>
+                    <th>Guests</th>
+                    <th>Grand Total</th>
+                    <th>Status</th>
+                    <th>Action</th>
                   </tr>
-                )}
+                </thead>
 
-                {!isLoading && filtered.length === 0 && (
-                  <tr>
-                    <td colSpan={10} className="text-center py-4 text-muted">
-                      No invoices found
-                    </td>
-                  </tr>
-                )}
+                <tbody>
+                  {isLoading && (
+                    <tr>
+                      <td colSpan={10} className="text-center py-4">
+                        Loading invoices...
+                      </td>
+                    </tr>
+                  )}
 
-                {filtered.map((item) => (
-                  <tr key={item._id}>
-                    <td>{item.invoiceNo}</td>
-                    <td>{item.booking?.bookingNo}</td>
-                    <td>{item.booking?.enquiry?.customerName}</td>
-                    <td>{item.booking?.enquiry?.mobileNo}</td>
-                    <td>{item.booking?.bookingDate ? new Date(item.booking.bookingDate).toLocaleDateString('en-IN') : '-'}</td>
-                    <td>{item.booking?.functionType?.functionName}</td>
-                    <td>
-                      {item.baseGuests > 0 && item.guests > item.baseGuests ? `${item.baseGuests} + ${item.guests - item.baseGuests}` : item.guests}
-                    </td>
-                    <td>₹{item.grandTotal}</td>
-                    <td>
-                      <span className={`badge ${item.status === 'Active' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}`}>
-                        {item.status}
-                      </span>
-                    </td>
-                    <td>
-                      <div className="d-flex gap-2">
-                        <Link href={`/invoice/view/${item._id}`} className="btn btn-soft-primary btn-sm">
-                          <IconifyIcon icon="solar:eye-broken" className="align-middle fs-18" />
-                        </Link>
-                        <EditInvoiceDrawer invoice={item} />
-                        <button className="btn btn-soft-danger btn-sm" onClick={() => handleDelete(item._id)}>
-                          <IconifyIcon icon="solar:trash-bin-minimalistic-2-broken" className="fs-18" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                  {!isLoading && filtered.length === 0 && (
+                    <tr>
+                      <td colSpan={10} className="text-center py-4 text-muted">
+                        No invoices found
+                      </td>
+                    </tr>
+                  )}
+
+                  {filtered.map((item) => (
+                    <tr key={item._id}>
+                      <td>{item.invoiceNo}</td>
+                      <td>{item.booking?.bookingNo}</td>
+                      <td>{item.booking?.enquiry?.customerName}</td>
+                      <td>{item.booking?.enquiry?.mobileNo}</td>
+                      <td>{item.booking?.bookingDate ? new Date(item.booking.bookingDate).toLocaleDateString('en-IN') : '-'}</td>
+                      <td>{item.booking?.functionType?.functionName}</td>
+                      <td>
+                        {item.baseGuests > 0 && item.guests > item.baseGuests ? `${item.baseGuests} + ${item.guests - item.baseGuests}` : item.guests}
+                      </td>
+                      <td>₹{item.grandTotal}</td>
+                      <td>
+                        <span className={`badge ${item.status === 'Active' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}`}>
+                          {item.status}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="d-flex gap-2">
+                          <Link href={`/invoice/view/${item._id}`} className="btn btn-soft-primary btn-sm">
+                            <IconifyIcon icon="solar:eye-broken" className="align-middle fs-18" />
+                          </Link>
+                          <EditInvoiceDrawer invoice={item} />
+                          <button className="btn btn-soft-danger btn-sm" onClick={() => handleDelete(item._id)}>
+                            <IconifyIcon icon="solar:trash-bin-minimalistic-2-broken" className="fs-18" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </CardBody>
 
           <CardFooter className="border-top">
             <nav>

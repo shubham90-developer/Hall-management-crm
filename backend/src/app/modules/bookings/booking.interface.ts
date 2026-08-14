@@ -2,8 +2,8 @@ import { Document, Types } from "mongoose";
 
 export interface IHallPayment {
   receiptNo: string;
-  amount: Number;
-  paymentMethod: String;
+  amount: number;
+  paymentMethod: string;
   paymentDetails?: {
     chequeBankName?: string;
     chequeNo?: string;
@@ -20,18 +20,18 @@ export interface IBooking extends Document {
   bookingNo: string;
   bookingType: "Booking" | "Parcel";
   enquiry: Types.ObjectId;
-  address: String;
-  gstNo: String;
+  address: string;
+  gstNo: string;
   hsnNo?: string;
   bookingDate: Date;
   functionDate: Date;
   functionType: Types.ObjectId;
   hall?: Types.ObjectId;
   hallType?: "Ac" | "Non-Ac";
-  startTime?: Number;
-  endTime?: Number;
-  advance: Number;
-  paymentMethod: String;
+  startTime?: number;
+  endTime?: number;
+  advance: number;
+  paymentMethod: string;
   paymentDetails?: {
     chequeBankName?: string;
     chequeNo?: string;
@@ -42,9 +42,9 @@ export interface IBooking extends Document {
     screenshotUrl?: string;
   };
   status: "Confirmed" | "Pencil" | "Cancelled" | "NB";
-  Muhurat: String;
-  guests: Number;
-  seatingArrangement: String;
+  Muhurat: string;
+  guests: number;
+  seatingArrangement: string;
   menu: { menuId: Types.ObjectId; note?: string }[];
   sweets: Types.ObjectId[];
   additional: Types.ObjectId[];
@@ -60,22 +60,22 @@ export interface IBooking extends Document {
   menu_note: string;
   menuType?: "buffet" | "starters" | "chatmenu" | "customize";
   selectedBuffetId?: Types.ObjectId | null;
-  totalAmount: Number;
-  additionalAmount: Number;
-  specialMenuAmount: Number;
-  subtotalamount: Number;
-  gst: Number;
+  totalAmount: number;
+  additionalAmount: number;
+  specialMenuAmount: number;
+  subtotalamount: number;
+  gst: number;
   hallPayments: IHallPayment[];
-  hallAmountPaid: Number;
+  hallAmountPaid: number;
   mealTime: string | null;
-  grandTotal: Number;
-  discount: Number;
-  finalAmount: Number;
-  pendingAmount: Number;
-  hallAmount: Number;
-  cgst: Number;
-  sgst: Number;
-  hallFinalAmount: Number;
+  grandTotal: number;
+  discount: number;
+  finalAmount: number;
+  pendingAmount: number;
+  hallAmount: number;
+  cgst: number;
+  sgst: number;
+  hallFinalAmount: number;
   taxType?: "Exclusive" | "Inclusive";
   hallAmountMethod: string;
   hallPaymentDetails?: {

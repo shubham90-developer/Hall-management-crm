@@ -7,6 +7,7 @@ import IconifyIcon from '@/components/wrappers/IconifyIcon'
 import html2canvas from 'html2canvas'
 import jsPDF from 'jspdf'
 import { useGetBookingByIdQuery } from '@/store/bookingApi'
+import { useGetMeQuery } from '@/store/authApi'
 import logoDark from '@/assets/images/logo.png'
 
 interface Props {
@@ -24,23 +25,9 @@ const minutesToTime = (minutes?: number | string): string => {
   return `${hour}:${min.toString().padStart(2, '0')} ${period}`
 }
 
-const statusBadge = (status?: string) => {
-  switch (status) {
-    case 'Confirmed':
-      return { bg: '#dcfce7', color: '#15803d' }
-    case 'Pencil':
-      return { bg: '#f1f5f9', color: '#475569' }
-    case 'Cancelled':
-      return { bg: '#fee2e2', color: '#b91c1c' }
-    case 'NB':
-      return { bg: '#dbeafe', color: '#1d4ed8' }
-    default:
-      return { bg: '#f1f5f9', color: '#475569' }
-  }
-}
-
 const MenuPrint = ({ bookingId }: Props) => {
   const { data: booking, isLoading } = useGetBookingByIdQuery(bookingId!, { skip: !bookingId })
+  const { data: currentUser } = useGetMeQuery()
   const printRef = useRef<HTMLDivElement>(null)
 
   if (isLoading) {
@@ -84,7 +71,6 @@ const MenuPrint = ({ bookingId }: Props) => {
     if (!element) return
 
     const canvas = await html2canvas(element, { scale: 2, useCORS: true, backgroundColor: '#ffffff' })
-    const imgData = canvas.toDataURL('image/png')
     const pdf = new jsPDF('p', 'mm', 'a4')
 
     const pdfWidth = 210
@@ -122,6 +108,15 @@ const MenuPrint = ({ bookingId }: Props) => {
   // ---- everything below reads straight off the booking, nothing guessed/hardcoded ----
   const b: any = booking
 
+  const company = {
+    name: currentUser?.companyName || 'Shree Ganesh Caterers',
+    phone: currentUser?.companyPhone || '',
+    email: currentUser?.companyEmail || '',
+    address: currentUser?.companyAddress || '',
+    logo: currentUser?.secondaryLogo || '',
+    cateringGst: currentUser?.cateringGst || '',
+  }
+
   const guests = b.guests?.toString() || '--'
   const rate = b.guests && b.subtotalamount ? Math.round(b.subtotalamount / b.guests).toString() : '--'
   const mealTime = b.mealTime || minutesToTime(b.startTime)
@@ -139,81 +134,199 @@ const MenuPrint = ({ bookingId }: Props) => {
   const additional: any[] = b.additional || []
   const starters: any[] = b.starters || []
   const chatMenu: any[] = b.chatMenu || []
-  // "other" is populated as { id: { itemName, price }, startTime, endTime } — this is your real
-  // चहा / कॉफी / नाश्ता / डेकोरेशन / तयारी / भटजी / न्हावी data, whichever the booking actually has
   const otherItems: any[] = b.other || []
 
-  const badge = statusBadge(b.status)
-
-  const Section = ({ icon, title, children }: { icon: string; title: string; children: React.ReactNode }) => (
-    <div className="menu-section">
-      <div className="menu-section-header">
+  const Section = ({ icon, title, count }: { icon: string; title: string; count?: number }) => (
+    <div className="menu-section-header">
+      <span>
         {icon} {title}
-      </div>
-      {children}
+      </span>
+      {count !== undefined && <span className="menu-section-count">{count} पदार्थ</span>}
     </div>
   )
 
-  const renderItemTable = (icon: string, title: string, items: any[], withPrice = true) =>
+  const renderCardSection = (icon: string, title: string, items: any[], color: string) =>
     items.length > 0 && (
-      <Section icon={icon} title={title}>
-        <table className="table-modern">
-          <thead>
-            <tr>
-              <th style={{ width: '10%' }}>#</th>
-              <th>पदार्थ</th>
-              {withPrice && <th style={{ width: '20%' }}>दर</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item, i) => (
-              <tr key={item._id || i}>
-                <td>{i + 1}</td>
-                <td className="fw-semibold">{item.itemName || '--'}</td>
-                {withPrice && <td>{item.price ? `₹${item.price}` : '--'}</td>}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Section>
+      <div className="menu-section">
+        <Section icon={icon} title={title} count={items.length} />
+        <div className="item-card-grid">
+          {items.map((item, i) => (
+            <div className={`item-card ${color}`} key={item._id || i}>
+              <span className="item-card-index">{i + 1}</span>
+              <div className="item-card-body">
+                <div className="item-card-name">{item.itemName || '--'}</div>
+              </div>
+              {item.price ? <span className="item-card-chip">₹{item.price}</span> : null}
+            </div>
+          ))}
+        </div>
+      </div>
     )
 
   return (
     <>
       <style jsx global>{`
+        body {
+          background: #eef1f8;
+          font-family: 'Inter', sans-serif;
+        }
+
         .menu-page {
           width: 210mm;
           min-height: 297mm;
           background: #fff;
           margin: auto;
-          color: #1f2937;
-          font-family: Inter, sans-serif;
+          color: #1e1b4b;
           display: flex;
           flex-direction: column;
         }
+
         .menu-card {
-          border: 0;
-          border-radius: 18px;
+          border: 1.5px solid #1a1a1a;
+          border-radius: 16px;
           overflow: hidden;
-          box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+          box-shadow: 0 8px 28px rgba(76, 29, 149, 0.1);
           flex: 1;
           display: flex;
           flex-direction: column;
         }
 
+        .menu-card-body {
+          padding: 10px 18px 14px !important;
+          display: flex;
+          flex-direction: column;
+          flex: 1;
+        }
+
+        /* ── Payslip-style header (company info + logo) ───────────── */
+        .msinfo-header {
+          display: flex;
+          align-items: flex-start;
+          gap: 12px;
+          border-bottom: 1.5px solid #1a1a1a;
+          padding: 10px 18px;
+        }
+
+        .msinfo-logo {
+          flex-shrink: 0;
+          width: 90px;
+        }
+
+        .msinfo-center {
+          flex: 1;
+          text-align: center;
+        }
+
+        .msinfo-company-name {
+          color: #1f4e96;
+          font-weight: 800;
+          font-size: 16px;
+          margin: 0 0 2px;
+        }
+
+        .msinfo-line {
+          font-size: 10.5px;
+          color: #1a1a1a;
+          margin: 0;
+          line-height: 1.4;
+        }
+
+        .msinfo-subtitle {
+          font-weight: 700;
+          font-size: 12px;
+          margin-top: 5px;
+          color: #1a1a1a;
+        }
+
+        .msinfo-side {
+          width: 90px;
+          flex-shrink: 0;
+          text-align: right;
+        }
+
+        .msinfo-booking-no {
+          font-size: 10px;
+          color: #1a1a1a;
+          font-weight: 700;
+        }
+
+        .msinfo-status {
+          display: inline-block;
+          margin-top: 4px;
+          font-size: 10px;
+          font-weight: 800;
+        }
+
+        .msinfo-status.confirmed {
+          color: #0f9d58;
+        }
+        .msinfo-status.pencil {
+          color: #6b7280;
+        }
+        .msinfo-status.cancelled {
+          color: #d93025;
+        }
+        .msinfo-status.nb {
+          color: #1d4ed8;
+        }
+
+        /* ── Details grid (label / value pairs, like payslip) ────── */
+        .msinfo-details {
+          width: 100%;
+          border-collapse: collapse;
+          border-bottom: 1.5px solid #1a1a1a;
+        }
+
+        .msinfo-details td {
+          padding: 4px 18px;
+          font-size: 11px;
+          vertical-align: top;
+          border-top: 1px solid #e5e7eb;
+        }
+
+        .msinfo-details tr:first-child td {
+          border-top: none;
+        }
+
+        .msinfo-label {
+          color: #b45309;
+          font-weight: 700;
+          width: 15%;
+        }
+
+        .msinfo-value {
+          color: #1a1a1a;
+          font-weight: 700;
+          width: 35%;
+        }
+
+        /* ── Sections & tables (shared spacing for every block) ───── */
         .menu-section {
-          border: 1px solid #edf2f7;
-          border-radius: 12px;
+          border: 1px solid #ede9fe;
+          border-radius: 10px;
           overflow: hidden;
-          margin-bottom: 16px;
+          margin-bottom: 8px;
         }
 
         .menu-section-header {
-          background: #f8fafc;
-          padding: 8px 14px;
+          background: #f5f3ff;
+          padding: 5px 10px;
           font-weight: 700;
-          font-size: 14px;
-          border-bottom: 1px solid #edf2f7;
+          font-size: 11.5px;
+          color: #4c1d95;
+          border-bottom: 1px solid #ede9fe;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+
+        .menu-section-count {
+          font-size: 9.5px;
+          font-weight: 700;
+          color: #7c3aed;
+          background: #ede9fe;
+          padding: 1px 8px;
+          border-radius: 999px;
         }
 
         .table-modern {
@@ -222,255 +335,449 @@ const MenuPrint = ({ bookingId }: Props) => {
         }
 
         .table-modern thead th {
-          background: #111827 !important;
-          color: white !important;
+          background: #1e1b4b !important;
+          color: #fff !important;
           border: none !important;
-          padding: 8px 10px !important;
-          font-size: 12px;
+          padding: 4px 9px !important;
+          font-size: 9.5px;
+          font-weight: 600;
           text-align: left;
         }
 
         .table-modern td {
-          padding: 8px 10px !important;
-          border-bottom: 1px solid #edf2f7 !important;
+          padding: 3.5px 9px !important;
+          border-bottom: 1px solid #f1eefb !important;
           vertical-align: middle;
-          font-size: 13px;
+          font-size: 11px;
         }
 
-        .soft-bg {
-          background: #f8fafc;
+        .table-modern tbody tr:nth-child(odd) {
+          background: #faf9fe;
         }
 
-        .info-grid {
+        /* ── Item card grid — shared by Menu / Sweets / Services ───── */
+        .item-card-grid {
           display: grid;
           grid-template-columns: repeat(3, 1fr);
-          gap: 10px;
+          gap: 5px;
+          padding: 8px 10px;
         }
 
-        .info-cell {
-          background: #f8fafc;
-          border: 1px solid #edf2f7;
+        .item-card {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          border-radius: 8px;
+          padding: 5px 8px;
+        }
+
+        .item-card.purple {
+          background: #faf9fe;
+          border: 1px solid #ede9fe;
+        }
+
+        .item-card.amber {
+          background: #fffaf0;
+          border: 1px solid #fde8c8;
+        }
+
+        .item-card.blue {
+          background: #f5f9ff;
+          border: 1px solid #dbeafe;
+        }
+
+        .item-card.green {
+          background: #f5fdf7;
+          border: 1px solid #bbf7d0;
+        }
+
+        .item-card.rose {
+          background: #fff5f6;
+          border: 1px solid #fecdd3;
+        }
+
+        .item-card.teal {
+          background: #f0fdfa;
+          border: 1px solid #99f6e4;
+        }
+
+        .item-card-index {
+          flex-shrink: 0;
+          width: 16px;
+          height: 16px;
+          border-radius: 50%;
+          color: #fff;
+          font-size: 8.5px;
+          font-weight: 700;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .item-card.purple .item-card-index {
+          background: #7c3aed;
+        }
+        .item-card.amber .item-card-index {
+          background: #d97706;
+        }
+        .item-card.blue .item-card-index {
+          background: #2563eb;
+        }
+        .item-card.green .item-card-index {
+          background: #16a34a;
+        }
+        .item-card.rose .item-card-index {
+          background: #e11d48;
+        }
+        .item-card.teal .item-card-index {
+          background: #0d9488;
+        }
+
+        .item-card-body {
+          flex: 1;
+          min-width: 0;
+        }
+
+        .item-card-name {
+          font-size: 11px;
+          font-weight: 600;
+          color: #1e1b4b;
+          line-height: 1.2;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .item-card-sub {
+          font-size: 8.5px;
+          line-height: 1.3;
+          margin-top: 1px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .item-card.purple .item-card-sub {
+          color: #7c3aed;
+        }
+        .item-card.blue .item-card-sub {
+          color: #2563eb;
+        }
+        .item-card.green .item-card-sub {
+          color: #16a34a;
+        }
+        .item-card.rose .item-card-sub {
+          color: #e11d48;
+        }
+        .item-card.teal .item-card-sub {
+          color: #0d9488;
+        }
+
+        .item-card-chip {
+          flex-shrink: 0;
+          font-size: 9px;
+          font-weight: 700;
+          padding: 1px 6px;
+          border-radius: 999px;
+        }
+
+        .item-card.purple .item-card-chip {
+          color: #7c3aed;
+          background: #ede9fe;
+        }
+        .item-card.amber .item-card-chip {
+          color: #d97706;
+          background: #fef3c7;
+        }
+        .item-card.blue .item-card-chip {
+          color: #2563eb;
+          background: #dbeafe;
+        }
+        .item-card.green .item-card-chip {
+          color: #16a34a;
+          background: #dcfce7;
+        }
+        .item-card.rose .item-card-chip {
+          color: #e11d48;
+          background: #ffe4e6;
+        }
+        .item-card.teal .item-card-chip {
+          color: #0d9488;
+          background: #ccfbf1;
+        }
+
+        .menu-empty {
+          padding: 10px;
+          text-align: center;
+          font-size: 11px;
+          color: #94a3b8;
+        }
+
+        .menu-note-box {
+          background: #fffbeb;
+          border: 1px dashed #f59e0b;
+          border-radius: 8px;
+          padding: 5px 10px;
+          margin-bottom: 8px;
+          font-size: 10.5px;
+          color: #92400e;
+        }
+
+        .menu-note-box .note-label {
+          font-size: 9px;
+          font-weight: 700;
+          text-transform: uppercase;
+          margin-bottom: 1px;
+          display: block;
+        }
+
+        /* ── Payment + signature footer ───────────────────────────── */
+        .footer-row {
+          display: flex;
+          gap: 10px;
+          margin-top: auto;
+          padding-top: 8px;
+        }
+
+        .payment-box {
+          flex: 1.2;
+          background: linear-gradient(135deg, #f5f3ff, #ede9fe);
           border-radius: 10px;
           padding: 8px 12px;
         }
 
-        .info-cell .info-label {
-          font-size: 11px;
-          color: #64748b;
-          margin-bottom: 2px;
+        .payment-box h6 {
+          font-size: 11.5px;
+          font-weight: 800;
+          color: #4c1d95;
+          margin-bottom: 5px;
         }
 
-        .info-cell .info-value {
-          font-size: 14px;
-          font-weight: 700;
-          color: #111827;
+        .payment-box table {
+          width: 100%;
+        }
+
+        .payment-box td {
+          padding: 1.5px 0;
+          font-size: 11px;
+          color: #4c1d95;
+        }
+
+        .payment-box .pending-row td {
+          border-top: 1px solid #ddd6fe;
+          padding-top: 4px;
+          font-weight: 800;
+          font-size: 12px;
+          color: #b91c1c;
+        }
+
+        .sig-box {
+          flex: 0.9;
+          border: 1px solid #ede9fe;
+          border-radius: 10px;
+          padding: 8px 12px;
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-end;
+        }
+
+        .sig-line {
+          border-top: 1px solid #c4b5fd;
+          margin-bottom: 3px;
+        }
+
+        .sig-box .sig-label {
+          font-size: 10px;
+          color: #94a3b8;
+          text-align: center;
         }
       `}</style>
 
       <Row className="justify-content-center py-3">
         <Col xl={12}>
           <div className="text-end mb-3">
-            <Button variant="dark" className="rounded-pill px-4" onClick={downloadPDF}>
+            <Button className="rounded-pill px-4 border-0" style={{ background: 'linear-gradient(120deg,#4c1d95,#7c3aed)' }} onClick={downloadPDF}>
               <IconifyIcon icon="solar:download-bold" className="me-2" />
               Download PDF
             </Button>
           </div>
 
           <div ref={printRef} className="menu-page p-0">
-            <div className="menu-card p-4">
-              {/* Header */}
-              <div className="d-flex justify-content-between align-items-start mb-3">
-                <div className="d-flex align-items-center gap-3">
+            <div className="menu-card">
+              {/* HEADER — company info + logo restored */}
+              <div className="msinfo-header">
+                <div className="msinfo-logo">
                   <img
-                    src={logoDark.src}
+                    src={company.logo}
                     alt="Company Logo"
-                    width={150}
-                    height={46}
+                    width={90}
+                    height={32}
                     crossOrigin="anonymous"
-                    style={{ display: 'block', objectFit: 'contain', maxWidth: '150px', height: '46px' }}
+                    style={{ display: 'block', objectFit: 'contain', maxWidth: '90px', height: '32px' }}
                   />
-                  <div>
-                    <p className="small text-muted mb-0" style={{ fontSize: '13px' }}>
-                      || श्री ||
+                </div>
+
+                <div className="msinfo-center">
+                  <p className="msinfo-company-name">{company.name}</p>
+                  {company.address && <p className="msinfo-line">{company.address}</p>}
+                  {(company.phone || company.email) && (
+                    <p className="msinfo-line">
+                      {company.phone} {company.phone && company.email ? '|' : ''} {company.email}
                     </p>
-                    <h5 className="fw-bold mb-0">Shree Ganesh Caterers</h5>
-                  </div>
+                  )}
+                  <div className="small text-muted">GSTIN : {company.cateringGst}</div>
+                  <p className="msinfo-subtitle">
+                    {b.functionType?.functionName || '--'} — {bookingDateStr}
+                  </p>
                 </div>
 
-                <div className="text-end">
-                  <h2 className="fw-bolder mb-1" style={{ fontSize: '26px' }}>
-                    MENU SLIP
-                  </h2>
-                  <span
-                    className="rounded-pill px-3 py-1 fw-semibold d-inline-block"
-                    style={{ background: badge.bg, color: badge.color, fontSize: '13px' }}>
+                <div className="msinfo-side">
+                  <div className="msinfo-booking-no">#{b.bookingNo || b._id}</div>
+                  <div
+                    className={`msinfo-status ${
+                      b.status === 'Confirmed' ? 'confirmed' : b.status === 'Cancelled' ? 'cancelled' : b.status === 'NB' ? 'nb' : 'pencil'
+                    }`}>
                     {b.status || '--'}
-                  </span>
-                  <div className="small text-muted mt-1">#{b.bookingNo || b._id}</div>
-                </div>
-              </div>
-
-              {/* Booking info */}
-              <div className="info-grid mb-3">
-                <div className="info-cell">
-                  <div className="info-label">नाव</div>
-                  <div className="info-value">{b.enquiry?.customerName || '--'}</div>
-                </div>
-                <div className="info-cell">
-                  <div className="info-label">तारीख</div>
-                  <div className="info-value">{bookingDateStr}</div>
-                </div>
-                <div className="info-cell">
-                  <div className="info-label">वार</div>
-                  <div className="info-value">{functionDay}</div>
-                </div>
-
-                <div className="info-cell">
-                  <div className="info-label">हॉल</div>
-                  <div className="info-value">{b.hall?.hallName || '--'}</div>
-                </div>
-                <div className="info-cell">
-                  <div className="info-label">कार्यक्रम</div>
-                  <div className="info-value">{b.functionType?.functionName || '--'}</div>
-                </div>
-                <div className="info-cell">
-                  <div className="info-label">वेळ</div>
-                  <div className="info-value">{b.enquiry?.timeSlot || '--'}</div>
-                </div>
-
-                <div className="info-cell">
-                  <div className="info-label">मुहूर्त</div>
-                  <div className="info-value">{b.Muhurat || '--'}</div>
-                </div>
-                <div className="info-cell">
-                  <div className="info-label">भोजन : मंडळी</div>
-                  <div className="info-value">{guests}</div>
-                </div>
-                <div className="info-cell">
-                  <div className="info-label">दर</div>
-                  <div className="info-value">₹{rate}</div>
-                </div>
-
-                <div className="info-cell">
-                  <div className="info-label">व्यवस्था</div>
-                  <div className="info-value">
-                    {b.menuType || '--'} {b.seatingArrangement ? `(${b.seatingArrangement})` : ''}
                   </div>
                 </div>
-                <div className="info-cell">
-                  <div className="info-label">भोजनाची वेळ</div>
-                  <div className="info-value">{mealTime}</div>
-                </div>
               </div>
 
-              {/* Menu items */}
-              <Section icon="🍽️" title="मुख्य मेनू / Menu">
-                <table className="table-modern">
-                  <thead>
-                    <tr>
-                      <th style={{ width: '8%' }}>#</th>
+              {/* DETAILS GRID — label / value pairs */}
+              <table className="msinfo-details">
+                <tbody>
+                  <tr>
+                    <td className="msinfo-label">नाव</td>
+                    <td className="msinfo-value">{b.enquiry?.customerName || '--'}</td>
+                    <td className="msinfo-label">तारीख</td>
+                    <td className="msinfo-value">{bookingDateStr}</td>
+                  </tr>
+                  <tr>
+                    <td className="msinfo-label">वार</td>
+                    <td className="msinfo-value">{functionDay}</td>
+                    <td className="msinfo-label">हॉल</td>
+                    <td className="msinfo-value">
+                      {b.hall?.hallName || '--'} | {b.hall?.hallType || '--'}{' '}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="msinfo-label">कार्यक्रम</td>
+                    <td className="msinfo-value">{b.functionType?.functionName || '--'}</td>
+                    <td className="msinfo-label">वेळ</td>
+                    <td className="msinfo-value">{b.enquiry?.timeSlot || '--'}</td>
+                  </tr>
+                  <tr>
+                    <td className="msinfo-label">मुहूर्त</td>
+                    <td className="msinfo-value">{b.Muhurat || '--'}</td>
+                    <td className="msinfo-label">भोजन : मंडळी</td>
+                    <td className="msinfo-value">{guests}</td>
+                  </tr>
+                  <tr>
+                    <td className="msinfo-label">दर</td>
+                    <td className="msinfo-value">₹{rate}</td>
+                    <td className="msinfo-label">भोजनाची वेळ</td>
+                    <td className="msinfo-value">{mealTime}</td>
+                  </tr>
+                  <tr>
+                    <td className="msinfo-label">व्यवस्था</td>
+                    <td className="msinfo-value" colSpan={3}>
+                      {b.menuType || '--'} {b.seatingArrangement ? `(${b.seatingArrangement})` : ''}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
 
-                      <th>पदार्थ</th>
-                      <th style={{ width: '12%' }}>प्रमाण</th>
-                      <th>टीप</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {menuItems.length === 0 ? (
-                      <tr>
-                        <td className="text-center text-muted" colSpan={4}>
-                          No menu items added yet
-                        </td>
-                      </tr>
-                    ) : (
-                      menuItems.map((m, i) => (
-                        <tr key={m._id || i}>
-                          <td>{i + 1}</td>
-                          <td className="fw-semibold">{m.menuId?.itemName || '--'}</td>
-                          <td>{m.qty || 1}</td>
-                          <td>{m.note || ''}</td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </Section>
-
-              {b.menu_note && (
-                <div className="soft-bg rounded-4 p-3 mb-3">
-                  <div className="text-muted small mb-1">📝 मेनू टीप / Menu Note</div>
-                  <div className="fw-semibold">{b.menu_note}</div>
-                </div>
-              )}
-
-              {renderItemTable('🍰', 'मिठाई / Sweets', sweets)}
-              {renderItemTable('🥗', 'स्टार्टर / Starters', starters)}
-              {renderItemTable('🍜', 'चाट मेनू / Chat Menu', chatMenu)}
-              {renderItemTable('➕', 'अतिरिक्त / Additional Items', additional)}
-
-              {/* Other services actually selected on this booking */}
-              {otherItems.length > 0 && (
-                <Section icon="🧾" title="सेवा / Other Services">
-                  <table className="table-modern">
-                    <thead>
-                      <tr>
-                        <th style={{ width: '8%' }}>#</th>
-                        <th>सेवा</th>
-                        <th style={{ width: '20%' }}>दर</th>
-                        <th style={{ width: '25%' }}>वेळ</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {otherItems.map((o, i) => (
-                        <tr key={o.id?._id || i}>
-                          <td>{i + 1}</td>
-                          <td className="fw-semibold">{o.id?.itemName || '--'}</td>
-                          <td>{o.id?.price ? `₹${o.id.price}` : '--'}</td>
-                          <td>{o.startTime || o.endTime ? `${o.startTime || '--'} - ${o.endTime || '--'}` : '--'}</td>
-                        </tr>
+              <div className="menu-card-body">
+                {/* MENU ITEMS */}
+                <div className="menu-section">
+                  <Section icon="🍽️" title="मुख्य मेनू / Menu" count={menuItems.length} />
+                  {menuItems.length === 0 ? (
+                    <div className="menu-empty">No menu items added yet</div>
+                  ) : (
+                    <div className="item-card-grid">
+                      {menuItems.map((m, i) => (
+                        <div className="item-card purple" key={m._id || i}>
+                          <span className="item-card-index">{i + 1}</span>
+                          <div className="item-card-body">
+                            <div className="item-card-name">{m.menuId?.itemName || '--'}</div>
+                            {m.note && <div className="item-card-sub">{m.note}</div>}
+                          </div>
+                          {m.qty && m.qty > 1 && <span className="item-card-chip">×{m.qty}</span>}
+                        </div>
                       ))}
-                    </tbody>
-                  </table>
-                </Section>
-              )}
+                    </div>
+                  )}
+                </div>
 
-              {/* Payment summary + notice */}
-              <Row className="g-3 mt-auto">
-                <Col md={6}>
-                  <div className="soft-bg rounded-4 p-3 h-100">
-                    <h6 className="fw-bold mb-2">💰 Payment Summary</h6>
-                    <table className="w-100">
+                {b.menu_note && (
+                  <div className="menu-note-box">
+                    <span className="note-label">📝 मेनू टीप / Menu Note</span>
+                    {b.menu_note}
+                  </div>
+                )}
+
+                {/* SWEETS */}
+                {renderCardSection('🍰', 'मिठाई / Sweets', sweets, 'amber')}
+
+                {/* STARTERS / CHAT MENU / ADDITIONAL — same card UI as Sweets */}
+                {renderCardSection('🥗', 'स्टार्टर / Starters', starters, 'green')}
+                {renderCardSection('🍜', 'चाट मेनू / Chat Menu', chatMenu, 'rose')}
+                {renderCardSection('➕', 'अतिरिक्त / Additional Items', additional, 'teal')}
+
+                {/* OTHER SERVICES — redesigned as card grid to match Menu / Sweets */}
+                {otherItems.length > 0 && (
+                  <div className="menu-section">
+                    <Section icon="🧾" title="सेवा / Other Services" count={otherItems.length} />
+                    <div className="item-card-grid">
+                      {otherItems.map((o, i) => {
+                        const timeRange = o.startTime || o.endTime ? `${o.startTime || '--'} - ${o.endTime || '--'}` : ''
+                        return (
+                          <div className="item-card blue" key={o.id?._id || i}>
+                            <span className="item-card-index">{i + 1}</span>
+                            <div className="item-card-body">
+                              <div className="item-card-name">{o.id?.itemName || '--'}</div>
+                              {timeRange && <div className="item-card-sub">⏰ {timeRange}</div>}
+                            </div>
+                            <div className="d-flex flex-column align-items-end gap-1">
+                              {o.qty > 1 && <span className="item-card-chip">×{o.qty}</span>}
+                              {o.id?.price ? <span className="item-card-chip">₹{o.id.price}</span> : null}
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* PAYMENT + SIGNATURE */}
+                <div className="footer-row">
+                  <div className="payment-box">
+                    <h6>💰 Payment Summary</h6>
+                    <table>
                       <tbody>
                         <tr>
-                          <td className="py-1">ऍडव्हान्स</td>
-                          <td className="py-1 text-end fw-semibold">
+                          <td>ऍडव्हान्स</td>
+                          <td className="text-end">
                             ₹{b.advance?.toLocaleString() || 0} ({b.paymentMethod || '--'})
                           </td>
                         </tr>
                         <tr>
-                          <td className="py-1">एकूण रक्कम</td>
-                          <td className="py-1 text-end fw-semibold">₹{b.finalAmount?.toLocaleString() || 0}</td>
+                          <td>एकूण रक्कम</td>
+                          <td className="text-end">₹{b.finalAmount?.toLocaleString() || 0}</td>
                         </tr>
-                        <tr>
-                          <td colSpan={2}>
-                            <hr className="my-1" />
-                          </td>
-                        </tr>
-                        <tr>
-                          <td className="py-1 fw-bold">उर्वरित रक्कम</td>
-                          <td className="py-1 text-end fw-bold text-danger">₹{b.pendingAmount?.toLocaleString() || 0}</td>
+                        <tr className="pending-row">
+                          <td>उर्वरित रक्कम</td>
+                          <td className="text-end">₹{b.pendingAmount?.toLocaleString() || 0}</td>
                         </tr>
                       </tbody>
                     </table>
                   </div>
-                </Col>
 
-                <Col md={6}>
-                  <div className="border rounded-4 p-3 h-100 text-center d-flex flex-column justify-content-between">
-                    <div className="border-top mt-4 pt-2">सही</div>
+                  <div className="sig-box">
+                    <div className="sig-line" />
+                    <div className="sig-label">सही / Signature</div>
                   </div>
-                </Col>
-              </Row>
+                </div>
+              </div>
             </div>
           </div>
         </Col>

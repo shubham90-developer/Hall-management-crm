@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect } from 'react'
-import { Card, CardBody, CardHeader, CardTitle } from 'react-bootstrap'
+import { Card, CardBody, CardHeader, CardTitle, Col, Row } from 'react-bootstrap'
 import { useForm } from 'react-hook-form'
 import * as yup from 'yup'
 import { yupResolver } from '@hookform/resolvers/yup'
@@ -46,34 +46,72 @@ const GstSettings = () => {
 
   return (
     <form onSubmit={onSubmit}>
-      <Card>
-        <CardHeader>
-          <CardTitle as={'h4'}>GST Settings</CardTitle>
+      <Card className="border-0 shadow-sm">
+        <CardHeader className="bg-white border-bottom">
+          <CardTitle as="h4" className="mb-0">
+            GST Settings
+          </CardTitle>
+          <small className="text-muted">Configure GST percentages for catering and hall services.</small>
         </CardHeader>
-        <CardBody>
-          <div className="row g-3">
-            <div className="col-md-6">
-              <label className="form-label">GST (%)</label>
-              <input {...register('gst')} type="number" step="0.01" className="form-control" placeholder="Enter GST percentage" disabled={fetching} />
-              {errors.gst && <small className="text-danger">{errors.gst.message}</small>}
-            </div>
 
-            <div className="col-md-6">
-              <label className="form-label">Hall GST (%)</label>
-              <input
-                {...register('hallGst')}
-                type="number"
-                step="0.01"
-                className="form-control"
-                placeholder="Enter Hall GST percentage"
-                disabled={fetching}
-              />
-              {errors.hallGst && <small className="text-danger">{errors.hallGst.message}</small>}
-            </div>
+        <CardBody className="p-4">
+          <Row className="g-4">
+            {/* Catering GST */}
+            <Col md={6}>
+              <label className="form-label fw-semibold">Catering GST (%)</label>
+
+              <div className="input-group">
+                <input
+                  {...register('gst')}
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  max="100"
+                  className={`form-control ${errors.gst ? 'is-invalid' : ''}`}
+                  placeholder="Enter catering GST"
+                  disabled={fetching || saving}
+                />
+                <span className="input-group-text">%</span>
+              </div>
+
+              {errors.gst && <div className="text-danger small mt-1">{errors.gst.message}</div>}
+            </Col>
+
+            {/* Hall GST */}
+            <Col md={6}>
+              <label className="form-label fw-semibold">Hall GST (%)</label>
+
+              <div className="input-group">
+                <input
+                  {...register('hallGst')}
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  max="100"
+                  className={`form-control ${errors.hallGst ? 'is-invalid' : ''}`}
+                  placeholder="Enter hall GST"
+                  disabled={fetching || saving}
+                />
+                <span className="input-group-text">%</span>
+              </div>
+
+              {errors.hallGst && <div className="text-danger small mt-1">{errors.hallGst.message}</div>}
+            </Col>
+          </Row>
+
+          {/* Submit */}
+          <div className="d-flex justify-content-end mt-4 pt-3 border-top">
+            <button type="submit" className="btn btn-primary px-4" disabled={saving || fetching}>
+              {saving ? (
+                <>
+                  <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" />
+                  Saving...
+                </>
+              ) : (
+                'Save GST Settings'
+              )}
+            </button>
           </div>
-          <button type="submit" className="btn btn-primary mt-3 w-100 mt-1" disabled={saving || fetching}>
-            {saving ? 'Submitting...' : 'Submit'}
-          </button>
         </CardBody>
       </Card>
     </form>
