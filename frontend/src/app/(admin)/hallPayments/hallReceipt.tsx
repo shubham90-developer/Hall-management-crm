@@ -2,16 +2,27 @@
 /* eslint-disable @next/next/no-img-element */
 import IconifyIcon from '@/components/wrappers/IconifyIcon'
 import React, { useRef } from 'react'
-import { Badge, Button, Card, CardBody, Col, Row, Table } from 'react-bootstrap'
+import { Badge, Button, Card, CardBody, Col, Row } from 'react-bootstrap'
 import { IBooking, IHallPayment } from '@/store/bookingApi'
 import html2canvas from 'html2canvas'
 import jsPDF from 'jspdf'
 import logoDark from '@/assets/images/logo.png'
 import { useGetMeQuery } from '@/store/authApi'
 
+interface IServiceLine {
+  description: string
+  guests: number | string
+  rate: number
+  total: number
+}
+
 interface Props {
   booking: IBooking
   payment: IHallPayment
+  services?: IServiceLine[]
+  guests?: number | string
+  gstAmount?: number
+  discountAmount?: number
 }
 
 const minutesToTime = (minutes: number | string): string => {
@@ -88,9 +99,9 @@ const amountInWords = (num: number): string => {
   return `${numberToWords(num)} Rupees Only`
 }
 
-const HallReceipt = ({ booking, payment }: Props) => {
+const HallReceipt = ({ booking, payment, services, guests, gstAmount = 0, discountAmount = 0 }: Props) => {
   const receiptRef = useRef<HTMLDivElement>(null)
-  const { data: currentUser } = useGetMeQuery() // NEW
+  const { data: currentUser } = useGetMeQuery()
 
   const findSafeSliceY = (canvas: any, maxY: any) => {
     const ctx = canvas.getContext('2d')
@@ -152,7 +163,7 @@ const HallReceipt = ({ booking, payment }: Props) => {
       renderedHeight += sliceHeight
     }
 
-    pdf.save(`receipt-${payment.receiptNo}.pdf`)
+    pdf.save(`invoice-${booking?.bookingNo || payment.receiptNo}.pdf`)
   }
 
   const receipt = {
@@ -184,9 +195,29 @@ const HallReceipt = ({ booking, payment }: Props) => {
     },
   }
 
-  const hallFinalAmount = booking?.hallFinalAmount || 0
-  const totalPaidTillDate = booking?.hallAmountPaid || 0
-  const pending = Math.max(hallFinalAmount - totalPaidTillDate, 0)
+  // Fall back to the bundled logo if the company hasn't uploaded one —
+  // an empty/'--' src renders as a broken image icon.
+  const logoSrc = currentUser?.logo || logoDark.src
+
+  const grandTotal = booking?.hallFinalAmount || 0
+  const advancePaid = booking?.hallAmountPaid || 0
+  const pending = Math.max(grandTotal - advancePaid, 0)
+  const subtotal = Math.max(grandTotal - gstAmount + discountAmount, 0)
+  const netPayable = pending
+
+  const guestCount = guests ?? '--'
+
+  const serviceLines: IServiceLine[] =
+    services && services.length > 0
+      ? services
+      : [
+          {
+            description: receipt.functionName !== '--' ? `${receipt.functionName} — Hall Charges` : 'Hall Charges',
+            guests: guestCount,
+            rate: typeof guestCount === 'number' && guestCount > 0 ? Math.round(grandTotal / guestCount) : grandTotal,
+            total: grandTotal,
+          },
+        ]
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -214,52 +245,105 @@ const HallReceipt = ({ booking, payment }: Props) => {
         .invoice-page {
           width: 210mm;
           min-height: 297mm;
-          background: #fff;
           margin: auto;
         }
 
-        .invoice-card {
-          border: 0;
-          border-radius: 18px;
-          overflow: hidden;
-          box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
-          height: 297mm;
-          display: flex;
-          flex-direction: column;
+        /* FIX: this class was previously never applied to any element in
+           the markup, so none of the descendant table/td/th rules below
+           ever took effect — every table rendered with browser default
+           (no) borders and default cramped padding. */
+        .payslip-box {
+          border: 1.5px solid #1c2b39;
+          background: #fff;
         }
 
-        .invoice-card .card-body {
-          display: flex;
-          flex-direction: column;
-          flex: 1;
+        .payslip-box table {
+          width: 100%;
+          border-collapse: collapse;
         }
 
-        .invoice-footer {
-          margin-top: auto;
-        }
-
-        .table-modern thead th {
-          background: #111827 !important;
-          color: white !important;
-          border: none !important;
-          padding: 10px !important;
+        .payslip-box td,
+        .payslip-box th {
+          border: 1px solid #c9d3dd;
+          padding: 6px 10px;
           font-size: 13px;
-        }
-
-        .table-modern td {
-          padding: 10px !important;
-          border-color: #edf2f7 !important;
           vertical-align: middle;
-          font-size: 14px;
         }
 
-        .summary-table td {
-          border: 0 !important;
-          padding: 4px 0 !important;
+        .section-title {
+          background: #eaf1fb;
+          color: #1a4fa0;
+          font-weight: 700;
+          font-size: 13.5px;
+          padding: 6px 10px;
+          border: 1px solid #c9d3dd;
+          border-bottom: none;
         }
 
-        .soft-bg {
-          background: #f8fafc;
+        .label-cell {
+          color: #1a4fa0;
+          font-weight: 600;
+          width: 33%;
+          background: #fbfcfe;
+        }
+
+        .value-cell {
+          color: #222;
+        }
+
+        .amount-cell {
+          text-align: right;
+          font-variant-numeric: tabular-nums;
+        }
+
+        .total-row td {
+          font-weight: 700;
+          background: #f4f7fb;
+        }
+
+        /* FIX: these four classes were used in the JSX (words bar +
+           signature row) but had no definitions anywhere in this file,
+           so that whole section rendered with no borders/spacing. */
+        .inv-words-bar {
+          border: 1px solid #c9d3dd;
+          border-top: 1.5px solid #1c2b39;
+          background: #fff;
+          padding: 8px 12px;
+          font-size: 12.5px;
+          color: #334155;
+        }
+
+        .inv-sign-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr 1fr;
+          border: 1px solid #c9d3dd;
+          border-top: none;
+        }
+
+        .inv-sign-cell {
+          min-height: 90px;
+          padding: 10px 14px 8px;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+        }
+
+        .inv-sign-cell + .inv-sign-cell {
+          border-left: 1px solid #c9d3dd;
+        }
+
+        .inv-sign-label {
+          font-size: 11.5px;
+          font-weight: 700;
+          color: #334155;
+        }
+
+        .inv-footer-note {
+          text-align: center;
+          font-size: 11.5px;
+          color: #94a3b8;
+          font-style: italic;
+          margin-top: 10px;
         }
       `}</style>
 
@@ -274,142 +358,155 @@ const HallReceipt = ({ booking, payment }: Props) => {
 
           <div ref={receiptRef} className="invoice-page p-0">
             <Card className="invoice-card">
-              <CardBody className="p-4">
-                {/* HEADER */}
-                <div className="d-flex justify-content-between align-items-start mb-4">
-                  <div>
-                    <img
-                      src={logoDark.src}
-                      alt="Company Logo"
-                      width={180}
-                      height={55}
-                      crossOrigin="anonymous"
-                      style={{ display: 'block', objectFit: 'contain', maxWidth: '180px', height: '55px' }}
-                    />
-                    <h4 className="fw-bold mt-2 mb-1">{receipt.company.name}</h4>
-                    <p className="small text-muted mb-1">{receipt.company.address}</p>
-                    <p className="small text-muted mb-1">{receipt.company.phone}</p>
-                    <p className="small text-muted mb-0">GSTIN : {receipt.company.gst}</p>
-                  </div>
+              <CardBody>
+                <div className="payslip-box">
+                  {/* HEADER */}
+                  <table>
+                    <tbody>
+                      <tr>
+                        <td style={{ width: '30%', textAlign: 'center' }}>
+                          <img
+                            src={logoSrc}
+                            alt="Company Logo"
+                            crossOrigin="anonymous"
+                            style={{ maxWidth: '150px', maxHeight: '55px', objectFit: 'contain' }}
+                          />
+                        </td>
+                        <td style={{ textAlign: 'center' }}>
+                          <div className="fw-bold" style={{ color: '#1a4fa0', fontSize: '18px' }}>
+                            {receipt.company.name}
+                          </div>
+                          <div className="small text-muted">{receipt.company.address}</div>
+                          <div className="small text-muted">
+                            {receipt.company.phone} {receipt.company.email !== '--' ? `| ${receipt.company.email}` : ''}
+                          </div>
+                          <div className="small text-muted">GSTIN : {receipt.company.gst}</div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td colSpan={2} style={{ textAlign: 'center' }}>
+                          <span className="fw-bold" style={{ color: '#1a4fa0', fontSize: '14px' }}>
+                            Invoice #{receipt.billNo} — {receipt.functionDate}
+                          </span>{' '}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
 
-                  <div className="text-end">
-                    <h1 className="fw-bolder mb-2" style={{ fontSize: '40px' }}>
-                      Payment Receipt
-                    </h1>
-                    <Badge bg={getStatusBadge(receipt.status)} className="rounded-pill px-3 py-2 mb-2">
-                      {receipt.status}
-                    </Badge>
-                    <div className="small">
-                      <div>Receipt No: {payment.receiptNo}</div>
-                      <div>Booking No: #{receipt.billNo}</div>
-                      <div>{receipt.issueDate}</div>
+                  {/* INFO GRID */}
+                  <table>
+                    <tbody>
+                      <tr>
+                        <td className="label-cell">Customer Name</td>
+                        <td className="value-cell">{receipt.customer.name}</td>
+                        <td className="label-cell">Booking No</td>
+                        <td className="value-cell">{booking?.bookingNo || '--'}</td>
+                      </tr>
+                      <tr>
+                        <td className="label-cell">Mobile No</td>
+                        <td className="value-cell">{receipt.customer.mobile}</td>
+                        <td className="label-cell">Function Type</td>
+                        <td className="value-cell">{receipt.functionName}</td>
+                      </tr>
+                      <tr>
+                        <td className="label-cell">Email</td>
+                        <td className="value-cell">{receipt.customer.email}</td>
+                        <td className="label-cell">Function Date</td>
+                        <td className="value-cell">{receipt.functionDate}</td>
+                      </tr>
+                      <tr>
+                        <td className="label-cell">Invoice Date</td>
+                        <td className="value-cell">{receipt.issueDate}</td>
+                        <td className="label-cell">Guests</td>
+                        <td className="value-cell">{guestCount}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+
+                  {/* SERVICES */}
+                  <div className="section-title mt-3">Services</div>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th style={{ width: '6%' }}>#</th>
+                        <th>Service</th>
+                        <th className="text-center" style={{ width: '12%' }}>
+                          Guests
+                        </th>
+                        <th className="text-end" style={{ width: '18%' }}>
+                          Rate / Guest
+                        </th>
+                        <th className="text-end" style={{ width: '18%' }}>
+                          Total
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {serviceLines.map((item, idx) => (
+                        <tr key={idx}>
+                          <td>{idx + 1}</td>
+                          <td className="fw-semibold">{item.description}</td>
+                          <td className="text-center">{item.guests}</td>
+                          <td className="amount-cell">₹{Number(item.rate).toLocaleString()}</td>
+                          <td className="amount-cell fw-bold">₹{Number(item.total).toLocaleString()}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+
+                  {/* AMOUNT SUMMARY + PAYMENT STATUS */}
+                  <table className="mt-3" style={{ tableLayout: 'fixed' }}>
+                    <tbody>
+                      <tr>
+                        <td style={{ width: '50%', padding: 0, border: 'none' }}>
+                          <div className="section-title">Amount Summary</div>
+                          <table>
+                            <tbody>
+                              <tr>
+                                <td className="label-cell" style={{ width: '60%' }}>
+                                  Subtotal
+                                </td>
+                                <td className="amount-cell">₹{subtotal.toLocaleString()}</td>
+                              </tr>
+                              <tr>
+                                <td className="label-cell">GST</td>
+                                <td className="amount-cell">₹{gstAmount.toLocaleString()}</td>
+                              </tr>
+                              <tr>
+                                <td className="label-cell">Discount</td>
+                                <td className="amount-cell text-danger">- ₹{discountAmount.toLocaleString()}</td>
+                              </tr>
+                              <tr className="total-row">
+                                <td>Grand Total</td>
+                                <td className="amount-cell">₹{grandTotal.toLocaleString()}</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+
+                  <div className="inv-words-bar">In words (₹): {amountInWords(grandTotal)}</div>
+
+                  {/* SIGNATURES */}
+                  <div className="inv-sign-grid">
+                    <div className="inv-sign-cell">
+                      <div />
+                      <div className="inv-sign-label">Customer Signature</div>
+                    </div>
+                    <div className="inv-sign-cell text-center">
+                      <div className="small fw-semibold">{receipt.company.name}</div>
+                      <div className="inv-sign-label">Authorized Signature</div>
+                    </div>
+                    <div className="inv-sign-cell">
+                      <div />
+                      <div className="inv-sign-label">Company Seal</div>
                     </div>
                   </div>
                 </div>
 
-                {/* CUSTOMER + EVENT */}
-                <div className="soft-bg rounded-4 p-3 mb-4">
-                  <Row>
-                    <Col md={6}>
-                      <p className="text-muted small mb-1">Received From</p>
-                      <h6 className="fw-bold mb-1">{receipt.customer.name}</h6>
-                      <p className="small mb-1">{receipt.customer.mobile}</p>
-                      <p className="small mb-1">{receipt.customer.email}</p>
-                      <p className="small mb-0">GST No : {receipt.gstNo}</p>
-                    </Col>
-
-                    <Col md={6} className="text-md-end">
-                      <p className="text-muted small mb-1">Event Details</p>
-                      <h6 className="fw-bold mb-1">{receipt.functionName}</h6>
-                      <p className="small mb-1">Function : {receipt.functionDate}</p>
-                      <p className="small mb-1">
-                        Time : {receipt.functionStartTime} - {receipt.functionEndTime}
-                      </p>
-                      <p className="small mb-0">HSN No : {receipt.hsnNo}</p>
-                    </Col>
-                  </Row>
-                </div>
-
-                {/* PAYMENT TABLE */}
-                <Table className="table-modern mb-4">
-                  <thead>
-                    <tr>
-                      <th>#</th>
-                      <th>Description</th>
-                      <th>Method</th>
-                      <th className="text-end">Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>1</td>
-                      <td className="fw-semibold">Hall Payment — {payment.receiptNo}</td>
-                      <td>{payment.paymentMethod}</td>
-                      <td className="text-end fw-bold">₹{payment.amount.toLocaleString()}</td>
-                    </tr>
-                    {payment.paymentDetails?.upiId && (
-                      <tr>
-                        <td colSpan={4} className="small text-muted">
-                          UPI ID: {payment.paymentDetails.upiId}
-                        </td>
-                      </tr>
-                    )}
-                    {payment.paymentDetails?.chequeNo && (
-                      <tr>
-                        <td colSpan={4} className="small text-muted">
-                          Cheque No: {payment.paymentDetails.chequeNo}
-                          {payment.paymentDetails.chequeBankName ? ` · ${payment.paymentDetails.chequeBankName}` : ''}
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </Table>
-
-                {/* SUMMARY */}
-                <Row className="align-items-end">
-                  <Col md={12}>
-                    <div className="soft-bg rounded-4 p-3">
-                      <table className="table summary-table mb-0">
-                        <tbody>
-                          <tr>
-                            <td>Hall Final Amount</td>
-                            <td className="text-end fw-semibold">₹{hallFinalAmount.toLocaleString()}</td>
-                          </tr>
-                          <tr>
-                            <td>This Payment</td>
-                            <td className="text-end fw-semibold text-success">₹{payment.amount.toLocaleString()}</td>
-                          </tr>
-                          <tr>
-                            <td>Total Paid Till Date</td>
-                            <td className="text-end fw-semibold">₹{totalPaidTillDate.toLocaleString()}</td>
-                          </tr>
-                          <tr>
-                            <td colSpan={2}>
-                              <hr className="my-2" />
-                            </td>
-                          </tr>
-                          <tr>
-                            <td className="fw-bold fs-5">Balance Pending</td>
-                            <td className="text-end fw-bold fs-4 text-danger">₹{pending.toLocaleString()}</td>
-                          </tr>
-                        </tbody>
-                      </table>
-                      <p className="small text-muted fst-italic mt-2 mb-0">Amount in Words : {amountInWords(payment.amount)}</p>
-                    </div>
-                  </Col>
-                </Row>
-
-                {/* FOOTER */}
-                <div className="invoice-footer d-flex justify-content-between pt-3 border-top">
-                  <div>
-                    <p className="small text-muted mb-1">Thank you for your payment</p>
-                    <h6 className="fw-bold mb-0">{receipt.company.name}</h6>
-                  </div>
-                  <div className="text-end">
-                    <p className="small text-muted mb-4">Authorized Signature</p>
-                    <h6 className="fw-bold mb-0">{receipt.company.name}</h6>
-                  </div>
-                </div>
+                <div className="inv-footer-note">Thank you for your business — {receipt.company.name}</div>
               </CardBody>
             </Card>
           </div>

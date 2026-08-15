@@ -448,7 +448,6 @@ const InvoicesDetails = ({ bookingId }: Props) => {
                     📞 {invoice.company.phone}
                     {invoice.company.email ? `  |  ✉️ ${invoice.company.email}` : ''}
                   </p>
-                  <div className="small text-muted">GSTIN : {invoice.company.gst}</div>
                   <p className="ps-subtitle">
                     {invoice.functionName} — {invoice.functionDate}
                   </p>
@@ -542,7 +541,7 @@ const InvoicesDetails = ({ bookingId }: Props) => {
                         </tr>
                       ))}
                       <tr className="ps-total-row">
-                        <td>Total </td>
+                        <td>Total Deductions</td>
                         <td className="amt">{totalDeductions.toLocaleString()}</td>
                       </tr>
                     </tbody>
