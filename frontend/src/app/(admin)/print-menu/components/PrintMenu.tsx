@@ -8,7 +8,6 @@ import html2canvas from 'html2canvas'
 import jsPDF from 'jspdf'
 import { useGetBookingByIdQuery } from '@/store/bookingApi'
 import { useGetMeQuery } from '@/store/authApi'
-import logoDark from '@/assets/images/logo.png'
 
 interface Props {
   bookingId?: string
@@ -23,6 +22,16 @@ const minutesToTime = (minutes?: number | string): string => {
   const period = h >= 12 ? 'PM' : 'AM'
   const hour = h % 12 || 12
   return `${hour}:${min.toString().padStart(2, '0')} ${period}`
+}
+
+// Curated accent palette — used to tag each menu section, not per-item confetti
+const SECTION_ACCENTS = {
+  menu: { accent: '#22212F', tint: '#EFEFEE' }, // ink
+  sweets: { accent: '#B8842C', tint: '#F7EEDB' }, // marigold
+  starters: { accent: '#4F7A52', tint: '#EBF2EA' }, // sage
+  chat: { accent: '#8A2B3B', tint: '#F8E9EB' }, // sindoor
+  additional: { accent: '#2F6E6A', tint: '#E9F3F2' }, // teal-ink
+  other: { accent: '#B8842C', tint: '#F7EEDB' }, // marigold
 }
 
 const MenuPrint = ({ bookingId }: Props) => {
@@ -147,80 +156,146 @@ const MenuPrint = ({ bookingId }: Props) => {
   const chatMenu: any[] = b.chatMenu || []
   const otherItems: any[] = b.other || []
 
-  const Section = ({ icon, title, count }: { icon: string; title: string; count?: number }) => (
+  const statusMeta =
+    b.status === 'Confirmed'
+      ? { cls: 'confirmed', label: b.status }
+      : b.status === 'Cancelled'
+        ? { cls: 'cancelled', label: b.status }
+        : b.status === 'NB'
+          ? { cls: 'nb', label: b.status }
+          : { cls: 'pencil', label: b.status || '--' }
+
+  const Section = ({ icon, title, count, accent }: { icon: string; title: string; count?: number; accent: { accent: string; tint: string } }) => (
     <div className="menu-section-header">
-      <span>
-        {icon} {title}
+      <span className="menu-section-title">
+        <span className="menu-section-icon">{icon}</span>
+        {title}
       </span>
-      {count !== undefined && <span className="menu-section-count">{count} पदार्थ</span>}
+      {count !== undefined && (
+        <span className="menu-section-count" style={{ ['--tint' as any]: accent.tint, ['--accent' as any]: accent.accent }}>
+          {count} पदार्थ
+        </span>
+      )}
     </div>
   )
 
-  const renderCardSection = (icon: string, title: string, items: any[], color: string) =>
-    items.length > 0 && (
-      <div className="menu-section">
-        <Section icon={icon} title={title} count={items.length} />
-        <div className="item-card-grid">
-          {items.map((item, i) => (
-            <div className={`item-card ${color}`} key={item._id || i}>
-              <span className="item-card-index">{i + 1}</span>
-              <div className="item-card-body">
-                <div className="item-card-name">{item.itemName || '--'}</div>
-              </div>
-              {item.price ? <span className="item-card-chip">₹{item.price}</span> : null}
-            </div>
-          ))}
-        </div>
+  const ItemCard = ({
+    index,
+    name,
+    sub,
+    chip,
+    accent,
+  }: {
+    index: number
+    name: string
+    sub?: string
+    chip?: string
+    accent: { accent: string; tint: string }
+  }) => (
+    <div className="item-card" style={{ ['--accent' as any]: accent.accent, ['--tint' as any]: accent.tint }}>
+      <span className="item-card-index">{index}</span>
+      <div className="item-card-body">
+        <div className="item-card-name">{name}</div>
+        {sub && <div className="item-card-sub">{sub}</div>}
       </div>
+      {chip && <span className="item-card-chip">{chip}</span>}
+    </div>
+  )
+
+  const renderCardSection = (icon: string, title: string, items: any[], accentKey: keyof typeof SECTION_ACCENTS) => {
+    const accent = SECTION_ACCENTS[accentKey]
+    return (
+      items.length > 0 && (
+        <div className="menu-section">
+          <Section icon={icon} title={title} count={items.length} accent={accent} />
+          <div className="item-card-grid">
+            {items.map((item, i) => (
+              <ItemCard
+                key={item._id || i}
+                index={i + 1}
+                name={item.itemName || '--'}
+                chip={item.price ? `₹${item.price}` : undefined}
+                accent={accent}
+              />
+            ))}
+          </div>
+        </div>
+      )
     )
+  }
 
   return (
     <>
       <style jsx global>{`
+        @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap');
+
+        :root {
+          --ink: #22212f;
+          --ink-soft: #5a5866;
+          --paper: #ffffff;
+          --paper-tint: #faf9f6;
+          --rule: #e4e1d8;
+          --gold: #b8842c;
+          --gold-tint: #f7eedb;
+          --maroon: #8a2b3b;
+          --maroon-tint: #f8e9eb;
+          --sage: #4f7a52;
+          --teal: #2f6e6a;
+        }
+
         body {
-          background: #eef1f8;
-          font-family: 'Inter', sans-serif;
+          background: #f1efea;
+          font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
         }
 
         .menu-page {
           width: 210mm;
           min-height: 297mm;
-          background: #fff;
+          background: var(--paper);
           margin: auto;
-          color: #1e1b4b;
+          color: var(--ink);
           display: flex;
           flex-direction: column;
+          font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
         }
 
+        /* ── Unified border system: everything structural is 1px var(--rule) ── */
         .menu-card {
-          border: 1.5px solid #1a1a1a;
-          border-radius: 16px;
+          border: 1px solid var(--rule);
+          border-radius: 14px;
           overflow: hidden;
-          box-shadow: 0 8px 28px rgba(76, 29, 149, 0.1);
+          box-shadow: 0 10px 30px rgba(34, 33, 47, 0.06);
           flex: 1;
           display: flex;
           flex-direction: column;
         }
 
         .menu-card-body {
-          padding: 10px 18px 14px !important;
+          padding: 12px 20px 16px !important;
           display: flex;
           flex-direction: column;
           flex: 1;
         }
 
-        /* ── Payslip-style header (company info + logo) ───────────── */
+        /* ── Header ─────────────────────────────────────────────── */
         .msinfo-header {
           display: flex;
           align-items: flex-start;
-          gap: 12px;
-          border-bottom: 1.5px solid #1a1a1a;
-          padding: 10px 18px;
+          gap: 14px;
+          padding: 16px 20px 14px;
         }
 
         .msinfo-logo {
           flex-shrink: 0;
-          width: 90px;
+          width: 120px;
+        }
+
+        .msinfo-logo img {
+          display: block;
+          width: 100%;
+          height: 44px;
+          object-fit: contain;
+          object-position: left center;
         }
 
         .msinfo-center {
@@ -229,114 +304,178 @@ const MenuPrint = ({ bookingId }: Props) => {
         }
 
         .msinfo-company-name {
-          color: #1f4e96;
-          font-weight: 800;
-          font-size: 16px;
-          margin: 0 0 2px;
+          font-family: 'Fraunces', Georgia, serif;
+          color: var(--ink);
+          font-weight: 700;
+          font-size: 20px;
+          letter-spacing: 0.2px;
+          margin: 0 0 3px;
         }
 
         .msinfo-line {
           font-size: 10.5px;
-          color: #1a1a1a;
+          color: var(--ink-soft);
           margin: 0;
-          line-height: 1.4;
+          line-height: 1.5;
+        }
+
+        .msinfo-gst {
+          font-size: 9.5px;
+          color: var(--ink-soft);
+          margin-top: 2px;
+          letter-spacing: 0.3px;
         }
 
         .msinfo-subtitle {
+          display: inline-block;
           font-weight: 700;
-          font-size: 12px;
-          margin-top: 5px;
-          color: #1a1a1a;
+          font-size: 11.5px;
+          margin-top: 7px;
+          padding: 3px 12px;
+          border-radius: 999px;
+          background: var(--gold-tint);
+          color: var(--gold);
         }
 
         .msinfo-side {
-          width: 90px;
+          width: 120px;
           flex-shrink: 0;
           text-align: right;
         }
 
         .msinfo-booking-no {
           font-size: 10px;
-          color: #1a1a1a;
+          color: var(--ink-soft);
           font-weight: 700;
+          letter-spacing: 0.3px;
         }
 
         .msinfo-status {
           display: inline-block;
-          margin-top: 4px;
+          margin-top: 6px;
           font-size: 10px;
           font-weight: 800;
+          letter-spacing: 0.4px;
+          text-transform: uppercase;
+          padding: 3px 10px;
+          border-radius: 999px;
         }
 
         .msinfo-status.confirmed {
-          color: #0f9d58;
+          color: var(--sage);
+          background: #ebf2ea;
         }
         .msinfo-status.pencil {
-          color: #6b7280;
+          color: var(--ink-soft);
+          background: var(--paper-tint);
         }
         .msinfo-status.cancelled {
-          color: #d93025;
+          color: var(--maroon);
+          background: var(--maroon-tint);
         }
         .msinfo-status.nb {
-          color: #1d4ed8;
+          color: var(--teal);
+          background: #e9f3f2;
         }
 
-        /* ── Details grid (label / value pairs, like payslip) ────── */
+        /* ── Ticket tear-line — the one signature flourish ───────── */
+        .ticket-divider {
+          position: relative;
+          height: 1px;
+          margin: 0 20px;
+          border-top: 1.5px dashed var(--gold);
+        }
+
+        .ticket-divider::before,
+        .ticket-divider::after {
+          content: '';
+          position: absolute;
+          top: -6px;
+          width: 12px;
+          height: 12px;
+          border-radius: 50%;
+          background: var(--paper-tint);
+          border: 1px solid var(--rule);
+        }
+
+        .ticket-divider::before {
+          left: -6px;
+        }
+        .ticket-divider::after {
+          right: -6px;
+        }
+
+        /* ── Details grid ──────────────────────────────────────── */
         .msinfo-details {
           width: 100%;
           border-collapse: collapse;
-          border-bottom: 1.5px solid #1a1a1a;
+          background: var(--paper-tint);
+          border-top: 1px solid var(--rule);
+          border-bottom: 1px solid var(--rule);
         }
 
         .msinfo-details td {
-          padding: 4px 18px;
-          font-size: 11px;
+          padding: 6px 20px;
+          font-size: 11.5px;
           vertical-align: top;
-          border-top: 1px solid #e5e7eb;
         }
 
-        .msinfo-details tr:first-child td {
-          border-top: none;
+        .msinfo-details tr + tr td {
+          border-top: 1px solid var(--rule);
         }
 
         .msinfo-label {
-          color: #b45309;
+          color: var(--gold);
           font-weight: 700;
+          font-size: 9.5px;
+          letter-spacing: 0.4px;
+          text-transform: uppercase;
           width: 15%;
+          padding-top: 8px;
         }
 
         .msinfo-value {
-          color: #1a1a1a;
+          color: var(--ink);
           font-weight: 700;
           width: 35%;
         }
 
-        /* ── Sections & tables (shared spacing for every block) ───── */
+        /* ── Sections & tables ─────────────────────────────────── */
         .menu-section {
-          border: 1px solid #ede9fe;
+          border: 1px solid var(--rule);
           border-radius: 10px;
           overflow: hidden;
           margin-bottom: 8px;
         }
 
         .menu-section-header {
-          background: #f5f3ff;
-          padding: 5px 10px;
+          background: var(--paper-tint);
+          padding: 6px 12px;
           font-weight: 700;
           font-size: 11.5px;
-          color: #4c1d95;
-          border-bottom: 1px solid #ede9fe;
+          color: var(--ink);
+          border-bottom: 1px solid var(--rule);
           display: flex;
           align-items: center;
           justify-content: space-between;
         }
 
+        .menu-section-title {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+        }
+
+        .menu-section-icon {
+          font-size: 12px;
+        }
+
         .menu-section-count {
           font-size: 9.5px;
           font-weight: 700;
-          color: #7c3aed;
-          background: #ede9fe;
-          padding: 1px 8px;
+          color: var(--accent);
+          background: var(--tint);
+          padding: 1.5px 9px;
           border-radius: 999px;
         }
 
@@ -346,102 +485,56 @@ const MenuPrint = ({ bookingId }: Props) => {
         }
 
         .table-modern thead th {
-          background: #1e1b4b !important;
+          background: var(--ink) !important;
           color: #fff !important;
           border: none !important;
-          padding: 4px 9px !important;
+          padding: 5px 10px !important;
           font-size: 9.5px;
           font-weight: 600;
           text-align: left;
         }
 
         .table-modern td {
-          padding: 3.5px 9px !important;
-          border-bottom: 1px solid #f1eefb !important;
+          padding: 4px 10px !important;
+          border-bottom: 1px solid var(--rule) !important;
           vertical-align: middle;
           font-size: 11px;
         }
 
         .table-modern tbody tr:nth-child(odd) {
-          background: #faf9fe;
+          background: var(--paper-tint);
         }
 
-        /* ── Item card grid — shared by Menu / Sweets / Services ───── */
+        /* ── Item cards ─────────────────────────────────────────── */
         .item-card-grid {
           display: grid;
           grid-template-columns: repeat(3, 1fr);
-          gap: 5px;
-          padding: 8px 10px;
+          gap: 6px;
+          padding: 10px;
         }
 
         .item-card {
           display: flex;
           align-items: center;
-          gap: 6px;
+          gap: 8px;
+          background: var(--paper);
+          border: 1px solid var(--rule);
           border-radius: 8px;
-          padding: 5px 8px;
-        }
-
-        .item-card.purple {
-          background: #faf9fe;
-          border: 1px solid #ede9fe;
-        }
-
-        .item-card.amber {
-          background: #fffaf0;
-          border: 1px solid #fde8c8;
-        }
-
-        .item-card.blue {
-          background: #f5f9ff;
-          border: 1px solid #dbeafe;
-        }
-
-        .item-card.green {
-          background: #f5fdf7;
-          border: 1px solid #bbf7d0;
-        }
-
-        .item-card.rose {
-          background: #fff5f6;
-          border: 1px solid #fecdd3;
-        }
-
-        .item-card.teal {
-          background: #f0fdfa;
-          border: 1px solid #99f6e4;
+          padding: 6px 9px;
         }
 
         .item-card-index {
           flex-shrink: 0;
-          width: 16px;
-          height: 16px;
+          width: 18px;
+          height: 18px;
           border-radius: 50%;
           color: #fff;
-          font-size: 8.5px;
+          background: var(--accent, var(--ink));
+          font-size: 9px;
           font-weight: 700;
           display: flex;
           align-items: center;
           justify-content: center;
-        }
-
-        .item-card.purple .item-card-index {
-          background: #7c3aed;
-        }
-        .item-card.amber .item-card-index {
-          background: #d97706;
-        }
-        .item-card.blue .item-card-index {
-          background: #2563eb;
-        }
-        .item-card.green .item-card-index {
-          background: #16a34a;
-        }
-        .item-card.rose .item-card-index {
-          background: #e11d48;
-        }
-        .item-card.teal .item-card-index {
-          background: #0d9488;
         }
 
         .item-card-body {
@@ -452,7 +545,7 @@ const MenuPrint = ({ bookingId }: Props) => {
         .item-card-name {
           font-size: 11px;
           font-weight: 600;
-          color: #1e1b4b;
+          color: var(--ink);
           line-height: 1.2;
           overflow: hidden;
           text-overflow: ellipsis;
@@ -463,105 +556,78 @@ const MenuPrint = ({ bookingId }: Props) => {
           font-size: 8.5px;
           line-height: 1.3;
           margin-top: 1px;
+          color: var(--accent, var(--ink-soft));
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
-        }
-
-        .item-card.purple .item-card-sub {
-          color: #7c3aed;
-        }
-        .item-card.blue .item-card-sub {
-          color: #2563eb;
-        }
-        .item-card.green .item-card-sub {
-          color: #16a34a;
-        }
-        .item-card.rose .item-card-sub {
-          color: #e11d48;
-        }
-        .item-card.teal .item-card-sub {
-          color: #0d9488;
         }
 
         .item-card-chip {
           flex-shrink: 0;
           font-size: 9px;
           font-weight: 700;
-          padding: 1px 6px;
+          padding: 2px 7px;
           border-radius: 999px;
+          color: var(--accent, var(--ink));
+          background: var(--tint, var(--paper-tint));
         }
 
-        .item-card.purple .item-card-chip {
-          color: #7c3aed;
-          background: #ede9fe;
-        }
-        .item-card.amber .item-card-chip {
-          color: #d97706;
-          background: #fef3c7;
-        }
-        .item-card.blue .item-card-chip {
-          color: #2563eb;
-          background: #dbeafe;
-        }
-        .item-card.green .item-card-chip {
-          color: #16a34a;
-          background: #dcfce7;
-        }
-        .item-card.rose .item-card-chip {
-          color: #e11d48;
-          background: #ffe4e6;
-        }
-        .item-card.teal .item-card-chip {
-          color: #0d9488;
-          background: #ccfbf1;
+        .item-card-actions {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          gap: 3px;
         }
 
         .menu-empty {
-          padding: 10px;
+          padding: 12px;
           text-align: center;
           font-size: 11px;
-          color: #94a3b8;
+          color: var(--ink-soft);
         }
 
         .menu-note-box {
-          background: #fffbeb;
-          border: 1px dashed #f59e0b;
+          background: var(--gold-tint);
+          border: 1px solid var(--rule);
           border-radius: 8px;
-          padding: 5px 10px;
+          padding: 6px 12px;
           margin-bottom: 8px;
           font-size: 10.5px;
-          color: #92400e;
+          color: #6b4d1a;
         }
 
         .menu-note-box .note-label {
           font-size: 9px;
           font-weight: 700;
           text-transform: uppercase;
+          letter-spacing: 0.3px;
           margin-bottom: 1px;
           display: block;
+          color: var(--gold);
         }
 
         /* ── Payment + signature footer ───────────────────────────── */
         .footer-row {
           display: flex;
-          gap: 10px;
+          gap: 12px;
           margin-top: auto;
-          padding-top: 8px;
+          padding-top: 10px;
         }
 
         .payment-box {
           flex: 1.2;
-          background: linear-gradient(135deg, #f5f3ff, #ede9fe);
+          background: var(--paper-tint);
+          border: 1px solid var(--rule);
           border-radius: 10px;
-          padding: 8px 12px;
+          padding: 10px 14px;
         }
 
         .payment-box h6 {
-          font-size: 11.5px;
-          font-weight: 800;
-          color: #4c1d95;
-          margin-bottom: 5px;
+          font-family: 'Fraunces', Georgia, serif;
+          font-size: 12.5px;
+          font-weight: 700;
+          color: var(--ink);
+          margin-bottom: 6px;
         }
 
         .payment-box table {
@@ -569,45 +635,57 @@ const MenuPrint = ({ bookingId }: Props) => {
         }
 
         .payment-box td {
-          padding: 1.5px 0;
+          padding: 2px 0;
           font-size: 11px;
-          color: #4c1d95;
+          color: var(--ink-soft);
         }
 
         .payment-box .pending-row td {
-          border-top: 1px solid #ddd6fe;
-          padding-top: 4px;
+          border-top: 1px solid var(--rule);
+          padding-top: 5px;
           font-weight: 800;
-          font-size: 12px;
-          color: #b91c1c;
+          font-size: 12.5px;
+          color: var(--maroon);
         }
 
         .sig-box {
           flex: 0.9;
-          border: 1px solid #ede9fe;
+          border: 1px solid var(--rule);
           border-radius: 10px;
-          padding: 8px 12px;
+          padding: 10px 14px;
           display: flex;
           flex-direction: column;
           justify-content: flex-end;
         }
 
         .sig-line {
-          border-top: 1px solid #c4b5fd;
-          margin-bottom: 3px;
+          border-top: 1px solid var(--ink-soft);
+          margin-bottom: 4px;
         }
 
         .sig-box .sig-label {
           font-size: 10px;
-          color: #94a3b8;
+          color: var(--ink-soft);
           text-align: center;
+          letter-spacing: 0.3px;
+        }
+
+        .download-btn {
+          background: var(--ink) !important;
+          border: none !important;
+          font-weight: 600;
+          letter-spacing: 0.2px;
+        }
+
+        .download-btn:hover {
+          background: #3a3850 !important;
         }
       `}</style>
 
       <Row className="justify-content-center py-3">
         <Col xl={12}>
           <div className="text-end mb-3">
-            <Button className="rounded-pill px-4 border-0" style={{ background: 'linear-gradient(120deg,#4c1d95,#7c3aed)' }} onClick={downloadPDF}>
+            <Button className="download-btn rounded-pill px-4" onClick={downloadPDF}>
               <IconifyIcon icon="solar:download-bold" className="me-2" />
               Download PDF
             </Button>
@@ -619,17 +697,10 @@ const MenuPrint = ({ bookingId }: Props) => {
 
           <div ref={printRef} className="menu-page p-0">
             <div className="menu-card">
-              {/* HEADER — company info + logo restored */}
+              {/* HEADER */}
               <div className="msinfo-header">
                 <div className="msinfo-logo">
-                  <img
-                    src={company.logo}
-                    alt="Company Logo"
-                    width={90}
-                    height={32}
-                    crossOrigin="anonymous"
-                    style={{ display: 'block', objectFit: 'contain', maxWidth: '90px', height: '32px' }}
-                  />
+                  <img src={company.logo} alt="Company Logo" crossOrigin="anonymous" />
                 </div>
 
                 <div className="msinfo-center">
@@ -640,7 +711,7 @@ const MenuPrint = ({ bookingId }: Props) => {
                       {company.phone} {company.phone && company.email ? '|' : ''} {company.email}
                     </p>
                   )}
-                  <div className="small text-muted">GSTIN : {company.cateringGst}</div>
+                  {company.cateringGst && <div className="msinfo-gst">GSTIN : {company.cateringGst}</div>}
                   <p className="msinfo-subtitle">
                     {b.functionType?.functionName || '--'} — {functionDateStr}
                   </p>
@@ -648,16 +719,13 @@ const MenuPrint = ({ bookingId }: Props) => {
 
                 <div className="msinfo-side">
                   <div className="msinfo-booking-no">#{b.bookingNo || b._id}</div>
-                  <div
-                    className={`msinfo-status ${
-                      b.status === 'Confirmed' ? 'confirmed' : b.status === 'Cancelled' ? 'cancelled' : b.status === 'NB' ? 'nb' : 'pencil'
-                    }`}>
-                    {b.status || '--'}
-                  </div>
+                  <div className={`msinfo-status ${statusMeta.cls}`}>{statusMeta.label}</div>
                 </div>
               </div>
 
-              {/* DETAILS GRID — label / value pairs */}
+              <div className="ticket-divider" />
+
+              {/* DETAILS GRID */}
               <table className="msinfo-details">
                 <tbody>
                   <tr>
@@ -671,7 +739,7 @@ const MenuPrint = ({ bookingId }: Props) => {
                     <td className="msinfo-value">{functionDay}</td>
                     <td className="msinfo-label">हॉल</td>
                     <td className="msinfo-value">
-                      {b.hall?.hallName || '--'} | {b.hallType || '--'}{' '}
+                      {b.hall?.hallName || '--'} | {b.hallType || '--'}
                     </td>
                   </tr>
                   <tr>
@@ -704,20 +772,20 @@ const MenuPrint = ({ bookingId }: Props) => {
               <div className="menu-card-body">
                 {/* MENU ITEMS */}
                 <div className="menu-section">
-                  <Section icon="🍽️" title="मुख्य मेनू / Menu" count={menuItems.length} />
+                  <Section icon="🍽️" title="मुख्य मेनू / Menu" count={menuItems.length} accent={SECTION_ACCENTS.menu} />
                   {menuItems.length === 0 ? (
                     <div className="menu-empty">No menu items added yet</div>
                   ) : (
                     <div className="item-card-grid">
                       {menuItems.map((m, i) => (
-                        <div className="item-card purple" key={m._id || i}>
-                          <span className="item-card-index">{i + 1}</span>
-                          <div className="item-card-body">
-                            <div className="item-card-name">{m.menuId?.itemName || '--'}</div>
-                            {m.note && <div className="item-card-sub">{m.note}</div>}
-                          </div>
-                          {m.qty && m.qty > 1 && <span className="item-card-chip">×{m.qty}</span>}
-                        </div>
+                        <ItemCard
+                          key={m._id || i}
+                          index={i + 1}
+                          name={m.menuId?.itemName || '--'}
+                          sub={m.note}
+                          chip={m.qty && m.qty > 1 ? `×${m.qty}` : undefined}
+                          accent={SECTION_ACCENTS.menu}
+                        />
                       ))}
                     </div>
                   )}
@@ -730,29 +798,29 @@ const MenuPrint = ({ bookingId }: Props) => {
                   </div>
                 )}
 
-                {/* SWEETS */}
-                {renderCardSection('🍰', 'मिठाई / Sweets', sweets, 'amber')}
+                {renderCardSection('🍰', 'मिठाई / Sweets', sweets, 'sweets')}
+                {renderCardSection('🥗', 'स्टार्टर / Starters', starters, 'starters')}
+                {renderCardSection('🍜', 'चाट मेनू / Chat Menu', chatMenu, 'chat')}
+                {renderCardSection('➕', 'अतिरिक्त / Additional Items', additional, 'additional')}
 
-                {/* STARTERS / CHAT MENU / ADDITIONAL — same card UI as Sweets */}
-                {renderCardSection('🥗', 'स्टार्टर / Starters', starters, 'green')}
-                {renderCardSection('🍜', 'चाट मेनू / Chat Menu', chatMenu, 'rose')}
-                {renderCardSection('➕', 'अतिरिक्त / Additional Items', additional, 'teal')}
-
-                {/* OTHER SERVICES — redesigned as card grid to match Menu / Sweets */}
+                {/* OTHER SERVICES */}
                 {otherItems.length > 0 && (
                   <div className="menu-section">
-                    <Section icon="🧾" title="सेवा / Other Services" count={otherItems.length} />
+                    <Section icon="🧾" title="सेवा / Other Services" count={otherItems.length} accent={SECTION_ACCENTS.other} />
                     <div className="item-card-grid">
                       {otherItems.map((o, i) => {
                         const timeRange = o.startTime || o.endTime ? `${o.startTime || '--'} - ${o.endTime || '--'}` : ''
                         return (
-                          <div className="item-card blue" key={o.id?._id || i}>
+                          <div
+                            className="item-card"
+                            style={{ ['--accent' as any]: SECTION_ACCENTS.other.accent, ['--tint' as any]: SECTION_ACCENTS.other.tint }}
+                            key={o.id?._id || i}>
                             <span className="item-card-index">{i + 1}</span>
                             <div className="item-card-body">
                               <div className="item-card-name">{o.id?.itemName || '--'}</div>
                               {timeRange && <div className="item-card-sub">⏰ {timeRange}</div>}
                             </div>
-                            <div className="d-flex flex-column align-items-end gap-1">
+                            <div className="item-card-actions">
                               {o.qty > 1 && <span className="item-card-chip">×{o.qty}</span>}
                               {o.id?.price ? <span className="item-card-chip">₹{o.id.price}</span> : null}
                             </div>
@@ -766,7 +834,7 @@ const MenuPrint = ({ bookingId }: Props) => {
                 {/* PAYMENT + SIGNATURE */}
                 <div className="footer-row">
                   <div className="payment-box">
-                    <h6>💰 Payment Summary</h6>
+                    <h6>Payment Summary</h6>
                     <table>
                       <tbody>
                         <tr>
