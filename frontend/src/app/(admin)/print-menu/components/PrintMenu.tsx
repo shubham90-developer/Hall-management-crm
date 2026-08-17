@@ -29,6 +29,7 @@ const MenuPrint = ({ bookingId }: Props) => {
   const { data: booking, isLoading } = useGetBookingByIdQuery(bookingId!, { skip: !bookingId })
   const { data: currentUser } = useGetMeQuery()
   const printRef = useRef<HTMLDivElement>(null)
+  const [isKitchenCopy, setIsKitchenCopy] = React.useState(false)
 
   if (isLoading) {
     return (
@@ -102,7 +103,14 @@ const MenuPrint = ({ bookingId }: Props) => {
       renderedHeight += sliceHeight
     }
 
-    pdf.save(`menu-slip-${booking.bookingNo || booking._id}.pdf`)
+    pdf.save(`menu-slip-${booking.bookingNo || booking._id}${isKitchenCopy ? '-kitchen' : ''}.pdf`)
+  }
+
+  const downloadKitchenPDF = async () => {
+    setIsKitchenCopy(true)
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    await downloadPDF()
+    setIsKitchenCopy(false)
   }
 
   // ---- everything below reads straight off the booking, nothing guessed/hardcoded ----
@@ -129,6 +137,9 @@ const MenuPrint = ({ bookingId }: Props) => {
     ? new Date(b.bookingDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
     : '--'
 
+  const functionDateStr = b.functionDate
+    ? new Date(b.functionDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+    : bookingDateStr
   const menuItems: any[] = b.menu || []
   const sweets: any[] = b.sweets || []
   const additional: any[] = b.additional || []
@@ -600,6 +611,10 @@ const MenuPrint = ({ bookingId }: Props) => {
               <IconifyIcon icon="solar:download-bold" className="me-2" />
               Download PDF
             </Button>
+            <Button variant="outline-dark" className="rounded-pill px-4" onClick={downloadKitchenPDF}>
+              <IconifyIcon icon="solar:chef-hat-bold" className="me-2" />
+              Download for Kitchen
+            </Button>
           </div>
 
           <div ref={printRef} className="menu-page p-0">
@@ -627,7 +642,7 @@ const MenuPrint = ({ bookingId }: Props) => {
                   )}
                   <div className="small text-muted">GSTIN : {company.cateringGst}</div>
                   <p className="msinfo-subtitle">
-                    {b.functionType?.functionName || '--'} — {bookingDateStr}
+                    {b.functionType?.functionName || '--'} — {functionDateStr}
                   </p>
                 </div>
 
@@ -649,7 +664,7 @@ const MenuPrint = ({ bookingId }: Props) => {
                     <td className="msinfo-label">नाव</td>
                     <td className="msinfo-value">{b.enquiry?.customerName || '--'}</td>
                     <td className="msinfo-label">तारीख</td>
-                    <td className="msinfo-value">{bookingDateStr}</td>
+                    <td className="msinfo-value">{functionDateStr}</td>
                   </tr>
                   <tr>
                     <td className="msinfo-label">वार</td>
@@ -668,12 +683,12 @@ const MenuPrint = ({ bookingId }: Props) => {
                   <tr>
                     <td className="msinfo-label">मुहूर्त</td>
                     <td className="msinfo-value">{b.Muhurat || '--'}</td>
-                    <td className="msinfo-label">भोजन : मंडळी</td>
-                    <td className="msinfo-value">{guests}</td>
+                    <td className="msinfo-label">{!isKitchenCopy ? 'भोजन : मंडळी' : ''}</td>
+                    <td className="msinfo-value">{!isKitchenCopy ? guests : ''}</td>
                   </tr>
                   <tr>
-                    <td className="msinfo-label">दर</td>
-                    <td className="msinfo-value">₹{rate}</td>
+                    <td className="msinfo-label">{!isKitchenCopy ? 'दर' : ''}</td>
+                    <td className="msinfo-value">{!isKitchenCopy ? `₹${rate}` : ''}</td>
                     <td className="msinfo-label">भोजनाची वेळ</td>
                     <td className="msinfo-value">{mealTime}</td>
                   </tr>

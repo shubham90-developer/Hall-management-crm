@@ -177,8 +177,8 @@ const InvoicesDetails = ({ bookingId }: Props) => {
       : '--',
     issueDate: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
     functionName: booking?.functionType?.functionName || '--',
-    functionDate: booking?.bookingDate
-      ? new Date(booking.bookingDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+    functionDate: booking?.functionDate
+      ? new Date(booking.functionDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
       : '--',
     functionStartTime: booking?.startTime !== undefined ? minutesToTime(booking.startTime) : '--',
     functionEndTime: booking?.endTime !== undefined ? minutesToTime(booking.endTime) : '--',

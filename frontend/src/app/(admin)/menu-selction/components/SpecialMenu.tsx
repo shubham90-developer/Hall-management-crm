@@ -257,9 +257,9 @@ const SpecialMenu = ({
                             </span>
                           )}
 
-                          {item.itemImage ? (
+                          {item.menuImage || item.itemImage ? (
                             <Image
-                              src={item.itemImage}
+                              src={item.menuImage || item.itemImage}
                               alt={item.itemName}
                               width={200}
                               height={110}

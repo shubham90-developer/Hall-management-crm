@@ -72,17 +72,17 @@ const MenuSelectionDetails = ({ bookingId }: Props) => {
     {
       icon: '📆',
       label: 'Function Start Date',
-      value: booking.bookingDate
-        ? new Date(booking.bookingDate).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+      value: booking.functionDate
+        ? new Date(booking.functionDate).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
         : '--',
     },
-    {
-      icon: '📆',
-      label: 'Function End Date',
-      value: booking.bookingDate
-        ? new Date(booking.bookingDate).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-        : '--',
-    },
+    // {
+    //   icon: '📆',
+    //   label: 'Function End Date',
+    //   value: booking.bookingDate
+    //     ? new Date(booking.bookingDate).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+    //     : '--',
+    // },
     { icon: '🕖', label: 'Function Start Time', value: booking.startTime ? minutesToTime(Number(booking.startTime)) : '--' },
     { icon: '🕖', label: 'Function End Time', value: booking.endTime ? minutesToTime(Number(booking.endTime)) : '--' },
   ]

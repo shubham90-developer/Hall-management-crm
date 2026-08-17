@@ -89,7 +89,9 @@ const CrockeryPrint = () => {
   }
 
   const bookingDetails = {
-    date: booking?.bookingDate ? new Date(booking.bookingDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '--',
+    date: booking?.functionDate
+      ? new Date(booking.functionDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
+      : '--',
     startTime: booking?.startTime ? minutesToTime(Number(booking.startTime)) : '--',
     endTime: booking?.endTime ? minutesToTime(Number(booking.endTime)) : '--',
     event: booking?.functionType?.functionName || '--',
