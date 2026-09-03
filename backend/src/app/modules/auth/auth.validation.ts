@@ -39,4 +39,10 @@ export const UpdateCompanyDetailsValidation = z.object({
   companyAddress: z.string().optional(),
   companyGst: z.string().optional(),
   cateringGst: z.string().optional(),
+  cateringCompanyName: z.string().optional(),
+  cateringPhone: z.string().optional(),
+  cateringEmail: z.string().optional(),
+  cateringAddress: z.string().optional(),
+  companyHsn: z.string().optional(),
+  cateringHsn: z.string().optional(),
 });

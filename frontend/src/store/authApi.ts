@@ -18,6 +18,13 @@ interface IUpdateCompanyDetailsInput {
   companyEmail?: string
   companyAddress?: string
   companyGst?: string
+  companyHsn?: string
+  cateringGst?: string
+  cateringHsn?: string
+  cateringCompanyName?: string
+  cateringPhone?: string
+  cateringEmail?: string
+  cateringAddress?: string
 }
 
 export interface IUser {
@@ -27,7 +34,13 @@ export interface IUser {
   companyEmail?: string
   companyAddress?: string
   companyGst?: string
+  companyHsn?: string
   cateringGst?: string
+  cateringHsn?: string
+  cateringCompanyName?: string
+  cateringPhone?: string
+  cateringEmail?: string
+  cateringAddress?: string
   username: string
   email: string
   role: string

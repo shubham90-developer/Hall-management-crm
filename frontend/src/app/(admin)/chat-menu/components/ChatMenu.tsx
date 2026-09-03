@@ -89,7 +89,7 @@ const ChatMenu = () => {
                           {item.itemImage ? (
                             <img src={item.itemImage} alt={item.itemName} width={40} height={40} style={{ objectFit: 'cover', borderRadius: 6 }} />
                           ) : (
-                            '---'
+                            '--'
                           )}
                         </td>
                         <td>{item.categoryName?.categoryName || '-'}</td>

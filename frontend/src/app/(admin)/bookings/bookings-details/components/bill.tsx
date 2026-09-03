@@ -9,7 +9,6 @@ import html2canvas from 'html2canvas'
 import jsPDF from 'jspdf'
 import { useGetMeQuery } from '@/store/authApi'
 import { useGetTermsQuery } from '@/store/termsApi'
-import { useGetSettingsQuery } from '@/store/settingApi'
 
 interface Props {
   bookingId?: string
@@ -181,7 +180,7 @@ const Bill = ({ bookingId }: Props) => {
     functionEndTime: booking?.endTime !== undefined ? minutesToTime(booking.endTime) : '--',
     status: booking?.status || '--',
     gstNo: booking?.gstNo || '--',
-    hsnNo: booking?.hsnNo || '--',
+    hsnNo: currentUser?.companyHsn || booking?.hsnNo || '--',
     customer: {
       name: booking?.enquiry?.customerName || '--',
       mobile: booking?.enquiry?.mobileNo || '--',
@@ -476,6 +475,34 @@ const Bill = ({ bookingId }: Props) => {
           color: var(--slate);
           text-align: center;
         }
+
+        /* ── Terms & Conditions ───────────────────────── */
+        .terms-section {
+          margin-top: 20px;
+          margin-bottom: 4px;
+        }
+        .terms-title {
+          font-size: 12px;
+          font-weight: 700;
+          letter-spacing: 0.4px;
+          text-transform: uppercase;
+          color: var(--gold);
+          margin-bottom: 10px;
+        }
+        .terms-list {
+          list-style: none;
+          padding-left: 0;
+          margin-bottom: 0;
+        }
+        .terms-list li {
+          font-size: 11px;
+          color: var(--slate);
+          line-height: 1.6;
+          margin-bottom: 8px;
+        }
+        .terms-list li:last-child {
+          margin-bottom: 0;
+        }
       `}</style>
 
       <Row className="justify-content-center py-3">
@@ -607,6 +634,18 @@ const Bill = ({ bookingId }: Props) => {
                       <div className="amount-words">Amount in Words: {amountInWords(finalPayable)}</div>
                     </div>
                   </div>
+
+                  {/* TERMS & CONDITIONS */}
+                  {!!termsData?.length && (
+                    <div className="terms-section">
+                      <div className="terms-title">📋 Terms &amp; Conditions</div>
+                      <ol className="terms-list">
+                        {termsData.map((item, index) => (
+                          <li key={item._id || index} dangerouslySetInnerHTML={{ __html: item.content }} />
+                        ))}
+                      </ol>
+                    </div>
+                  )}
 
                   {/* FOOTER */}
                   <div className="bill-footer">
