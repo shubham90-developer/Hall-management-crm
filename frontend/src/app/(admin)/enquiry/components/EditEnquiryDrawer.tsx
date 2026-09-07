@@ -21,6 +21,7 @@ const initialFormState = {
   address: '',
   timeSlot: 'Morning',
   status: 'Pending',
+  isParcel: 'No',
 }
 
 // Mongo returns full ISO strings (2026-08-15T00:00:00.000Z),
@@ -57,6 +58,7 @@ const EditEnquiryDrawer = ({ item }: any) => {
         address: enquiryData.address || '',
         timeSlot: enquiryData.timeSlot || 'Morning',
         status: enquiryData.status || 'Pending',
+        isParcel: enquiryData.isParcel ? 'Yes' : 'No',
       })
     }
   }, [enquiryData])
@@ -81,6 +83,7 @@ const EditEnquiryDrawer = ({ item }: any) => {
         date1: formData.date1 || undefined,
         date2: formData.date2 || undefined,
         date3: formData.date3 || undefined,
+        isParcel: formData.isParcel === 'Yes',
       }
 
       await updateEnquiry({
@@ -242,15 +245,14 @@ const EditEnquiryDrawer = ({ item }: any) => {
               />
             </div>
 
-            {/* status */}
-            {/* <div className="col-md-6">
-              <label className="form-label">Status</label>
-              <select className="form-select" name="status" value={formData.status} onChange={handleChange}>
-                <option value="Pending">Pending</option>
-                <option value="Confirmed">Confirmed</option>
-                <option value="Hold">Hold</option>
+            {/* parcel */}
+            <div className="col-md-4">
+              <label className="form-label">Parcel</label>
+              <select className="form-select" name="isParcel" value={formData.isParcel} onChange={handleChange}>
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
               </select>
-            </div> */}
+            </div>
 
             {/* function */}
             <div className="col-md-4">

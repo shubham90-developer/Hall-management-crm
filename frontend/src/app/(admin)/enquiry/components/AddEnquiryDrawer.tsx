@@ -21,6 +21,7 @@ const initialFormState = {
   address: '',
   timeSlot: 'Morning',
   status: 'Pending',
+  isParcel: 'No',
 }
 
 const AddEnquiryDrawer = ({ onAdd }: any) => {
@@ -53,6 +54,7 @@ const AddEnquiryDrawer = ({ onAdd }: any) => {
         date1: formData.date1 || undefined,
         date2: formData.date2 || undefined,
         date3: formData.date3 || undefined,
+        isParcel: formData.isParcel === 'Yes',
       }
 
       await createEnquiry(payload as any).unwrap()
@@ -199,6 +201,15 @@ const AddEnquiryDrawer = ({ onAdd }: any) => {
                 value={formData.guestCount}
                 onChange={handleChange}
               />
+            </div>
+
+            {/* parcel */}
+            <div className="col-md-4">
+              <label className="form-label">Parcel</label>
+              <select className="form-select" name="isParcel" value={formData.isParcel} onChange={handleChange}>
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+              </select>
             </div>
 
             {/* status

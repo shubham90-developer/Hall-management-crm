@@ -14,6 +14,7 @@ export interface IEnquiry extends Document {
   status: "Pending" | "Confirmed" | "Hold";
   timeSlot: "Morning" | "Afternoon" | "Evening" | "Night";
   address: string;
+  isParcel: boolean;
   isDeleted: boolean;
   createdAt: Date;
   updatedAt: Date;

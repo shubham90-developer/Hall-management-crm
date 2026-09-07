@@ -5,12 +5,8 @@ export interface INumberSettings {
   prefix: string;
   separator: string;
   includeMonth: boolean;
-  includeYear: boolean;
-  yearFormat: "YY" | "YYYY";
-  counterDigits: number;
-  resetCounter: "never" | "monthly" | "yearly";
+  suffix: string;
   lastSeq: number;
-  lastPeriodKey: string;
 }
 
 export interface IUserDocument extends Document {
@@ -49,16 +45,8 @@ const NumberSettingsSchema = new Schema<INumberSettings>(
     prefix: { type: String, default: "B" },
     separator: { type: String, default: "" },
     includeMonth: { type: Boolean, default: true },
-    includeYear: { type: Boolean, default: true },
-    yearFormat: { type: String, enum: ["YY", "YYYY"], default: "YY" },
-    counterDigits: { type: Number, default: 4 },
-    resetCounter: {
-      type: String,
-      enum: ["never", "monthly", "yearly"],
-      default: "monthly",
-    },
+    suffix: { type: String, default: "" },
     lastSeq: { type: Number, default: 0 },
-    lastPeriodKey: { type: String, default: "" },
   },
   { _id: false },
 );
@@ -113,53 +101,46 @@ UserSchema.methods.comparePassword = function (
   return bcrypt.compare(candidatePassword, this.password);
 };
 
-// Shared generator for both booking numbers and invoice numbers
+const MONTH_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+// Shared generator for both booking numbers and invoice numbers.
+// Counter increases continuously by 1 on every call — it never
+// auto-resets. It only changes when someone edits lastSeq directly
+// via the number-settings update endpoint.
 UserSchema.statics.generateNumber = async function (
   adminId: string,
   field: "bookingNoSettings" | "invoiceNoSettings",
 ): Promise<string> {
   const now = new Date();
-  const user = await this.findById(adminId);
-  if (!user) throw new Error("User not found for number generation");
 
-  const s = user[field] as INumberSettings;
-  const periodKey =
-    s.resetCounter === "monthly"
-      ? `${now.getFullYear()}-${now.getMonth() + 1}`
-      : s.resetCounter === "yearly"
-        ? `${now.getFullYear()}`
-        : "all";
+  const updated = await this.findByIdAndUpdate(
+    adminId,
+    { $inc: { [`${field}.lastSeq`]: 1 } },
+    { new: true },
+  );
+  if (!updated) throw new Error("User not found for number generation");
 
-  const updated =
-    s.lastPeriodKey === periodKey
-      ? await this.findByIdAndUpdate(
-          adminId,
-          { $inc: { [`${field}.lastSeq`]: 1 } },
-          { new: true },
-        )
-      : await this.findByIdAndUpdate(
-          adminId,
-          {
-            $set: {
-              [`${field}.lastSeq`]: 1,
-              [`${field}.lastPeriodKey`]: periodKey,
-            },
-          },
-          { new: true },
-        );
-
-  const settings = updated![field] as INumberSettings;
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const year =
-    settings.yearFormat === "YY"
-      ? String(now.getFullYear()).slice(-2)
-      : String(now.getFullYear());
+  const settings = updated[field] as INumberSettings;
+  const month = MONTH_NAMES[now.getMonth()];
 
   return [
     settings.prefix,
     settings.includeMonth ? month : null,
-    String(settings.lastSeq).padStart(settings.counterDigits, "0"),
-    settings.includeYear ? year : null,
+    String(settings.lastSeq),
+    settings.suffix || null,
   ]
     .filter(Boolean)
     .join(settings.separator);

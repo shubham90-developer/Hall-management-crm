@@ -47,6 +47,7 @@ const EnquirySchema: Schema = new Schema(
     },
 
     address: { type: String, default: "" },
+    isParcel: { type: Boolean, default: false },
     isDeleted: {
       type: Boolean,
       default: false,

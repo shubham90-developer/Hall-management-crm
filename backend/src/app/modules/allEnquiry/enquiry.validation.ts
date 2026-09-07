@@ -12,6 +12,7 @@ export const enquirySchema = z.object({
   guestCount: z.coerce.number().optional(),
   notes: z.string().optional(),
   address: z.string().optional(), // 👈 add this
+  isParcel: z.boolean().optional(),
   status: z.enum(["Pending", "Confirmed", "Hold"]).optional(),
   timeSlot: z.enum(["Morning", "Afternoon", "Evening", "Night"]).optional(),
 });
@@ -31,6 +32,7 @@ export const enquiryUpdateValidation = z.object({
   guestCount: z.coerce.number().optional(),
   notes: z.string().optional(),
   address: z.string().optional(),
+  isParcel: z.boolean().optional(),
   status: z.enum(["Pending", "Confirmed", "Hold"]).optional(),
   timeSlot: z.enum(["Morning", "Afternoon", "Evening", "Night"]).optional(),
 });

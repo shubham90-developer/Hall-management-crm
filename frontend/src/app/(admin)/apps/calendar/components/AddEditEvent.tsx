@@ -191,6 +191,12 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
     setEnquiryList(list)
   }, [enquiryResult])
 
+  useEffect(() => {
+    if (open && !isEditable && selectedDate) {
+      setBasicForm((p) => ({ ...p, functionDate: selectedDate }))
+    }
+  }, [open, isEditable, selectedDate])
+
   // ── Prefill form when editing ────────────────────────────────────
   useEffect(() => {
     if (open && existingBooking && existingBooking.enquiry && isEditable && prefilledBookingIdRef.current !== existingBooking._id) {
@@ -398,8 +404,13 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
     }))
   }
 
-  // ── Save Step 1 ──────────────────────────────────────────────────
-  const handleSaveBooking = async () => {
+  // ── Step 1 (new bookings only) ──────────────────────────────────
+  // Validates the booking form, then either:
+  //  - creates the draft booking (first time) or updates it (if the user went
+  //    Back from the payment step and is Continuing again), and
+  //  - for a Booking-type, non-Pencil booking, gates finalization behind the
+  //    hall-payment step instead of saving as "done" right away.
+  const handleContinueBooking = async () => {
     try {
       if (!basicForm.enquiryId) {
         toast.error('Please search and select a customer')
@@ -440,30 +451,62 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
         }
       }
 
-      const result = await createBooking({
-        enquiry: basicForm.enquiryId,
-        address: basicForm.address,
-        gstNo: basicForm.gstNo,
-        hsnNo: basicForm.hsnNo,
-        functionDate: basicForm.functionDate,
-        functionType: basicForm.functionType,
-        bookingType: basicForm.bookingType,
-        hall: basicForm.bookingType === 'Booking' ? basicForm.hall : undefined,
-        hallType: basicForm.bookingType === 'Booking' ? (basicForm.hallType as 'Ac' | 'Non-Ac') : undefined,
-        startTime: basicForm.bookingType === 'Booking' ? basicForm.startTime : undefined,
-        endTime: basicForm.bookingType === 'Booking' ? basicForm.endTime : undefined,
-        advance: basicForm.advance,
-        paymentMethod: basicForm.paymentMethod,
-        status: basicForm.status,
-      }).unwrap()
+      let result: IBooking
+
+      if (bookingId) {
+        // Coming back from the payment step (draft already exists) — update it,
+        // don't create a duplicate booking.
+        result = await updateBasic({
+          id: bookingId,
+          data: {
+            address: basicForm.address,
+            gstNo: basicForm.gstNo,
+            hsnNo: basicForm.hsnNo,
+            functionType: basicForm.functionType,
+            functionDate: basicForm.functionDate,
+            hall: basicForm.bookingType === 'Booking' ? basicForm.hall : undefined,
+            hallType: basicForm.bookingType === 'Booking' ? (basicForm.hallType as 'Ac' | 'Non-Ac') : undefined,
+            startTime: basicForm.bookingType === 'Booking' ? basicForm.startTime : undefined,
+            endTime: basicForm.bookingType === 'Booking' ? basicForm.endTime : undefined,
+            advance: basicForm.advance,
+            paymentMethod: basicForm.paymentMethod,
+            paymentDetails: basicForm.paymentDetails,
+            status: basicForm.status,
+          },
+        }).unwrap()
+      } else {
+        result = await createBooking({
+          enquiry: basicForm.enquiryId,
+          address: basicForm.address,
+          gstNo: basicForm.gstNo,
+          hsnNo: basicForm.hsnNo,
+          functionDate: basicForm.functionDate,
+          functionType: basicForm.functionType,
+          bookingType: basicForm.bookingType,
+          hall: basicForm.bookingType === 'Booking' ? basicForm.hall : undefined,
+          hallType: basicForm.bookingType === 'Booking' ? (basicForm.hallType as 'Ac' | 'Non-Ac') : undefined,
+          startTime: basicForm.bookingType === 'Booking' ? basicForm.startTime : undefined,
+          endTime: basicForm.bookingType === 'Booking' ? basicForm.endTime : undefined,
+          advance: basicForm.advance,
+          paymentMethod: basicForm.paymentMethod,
+          status: basicForm.status,
+        }).unwrap()
+      }
 
       setBookingId(result._id)
       setCreatedBooking(result)
-      toast.success('Booking saved!')
-      setMainModalVisible(false)
 
-      if (basicForm.bookingType === 'Booking' && result.status !== 'Pencil') {
+      const needsHallPayment = basicForm.bookingType === 'Booking' && result.status !== 'Pencil'
+
+      if (needsHallPayment) {
+        // Gate: the booking isn't finalized until hall payment details are
+        // captured on the next step — don't show "Booking saved!" yet.
+        setMainModalVisible(false)
         setShowHallPricingModal(true)
+      } else {
+        // Parcel / Pencil bookings don't need hall payment details — done here.
+        toast.success('Booking saved!')
+        setMainModalVisible(false)
       }
     } catch (error: any) {
       toast.error(error?.data?.message || 'Something went wrong')
@@ -505,10 +548,6 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
   }
 
   const handleSaveMenu = async () => {
-    if (!menuForm.Muhurat) {
-      toast.error('Muhurat is required')
-      return
-    }
     if (!menuForm.guests || menuForm.guests < 1) {
       toast.error('Please enter number of guests')
       return
@@ -985,13 +1024,13 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                         </Button>
                         <Button
                           variant="primary"
-                          onClick={isEditable ? handleUpdateBooking : handleSaveBooking}
+                          onClick={isEditable ? handleUpdateBooking : handleContinueBooking}
                           disabled={creating || (isEditable && isManager)}>
                           {isEditable
                             ? `✏️ Update ${basicForm.bookingType === 'Parcel' ? 'Parcel' : 'Booking'}`
                             : creating
                               ? 'Saving...'
-                              : `💾 Save ${basicForm.bookingType === 'Parcel' ? 'Parcel' : 'Booking'}`}
+                              : `➡️ Continue`}
                         </Button>
                       </div>
                     </div>
@@ -1423,9 +1462,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                       <button
                         type="button"
                         className="btn btn-primary"
-                        disabled={
-                          (menuStep === 1 && (!menuForm.Muhurat || !menuForm.guests || !menuForm.mealTime)) || (menuStep === 2 && !selectedMenu)
-                        }
+                        disabled={(menuStep === 1 && (!menuForm.guests || !menuForm.mealTime)) || (menuStep === 2 && !selectedMenu)}
                         onClick={() => {
                           if (menuStep === 3 && buffetCategories.length > 0) {
                             const currentIndex = buffetCategories.indexOf(activeBuffetCategory)
@@ -1603,6 +1640,27 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
           show={showHallPricingModal}
           onHide={() => setShowHallPricingModal(false)}
           booking={(createdBooking || existingBooking) as IBooking}
+          mode={!isEditable ? 'newBooking' : 'edit'}
+          onBack={
+            !isEditable
+              ? () => {
+                  // "Cancel" on the payment step → go back to the booking form,
+                  // keeping the draft booking + everything the user typed.
+                  setShowHallPricingModal(false)
+                  setMainModalVisible(true)
+                }
+              : undefined
+          }
+          onSaved={
+            !isEditable
+              ? () => {
+                  // Payment details saved → the booking is now fully finalized.
+                  toast.success('Booking saved!')
+                  setShowHallPricingModal(false)
+                  toggle()
+                }
+              : undefined
+          }
         />
       )}
 

@@ -33,20 +33,16 @@ const DEFAULT_BOOKING_SETTINGS: INumberSettings = {
   prefix: 'B',
   separator: '',
   includeMonth: true,
-  includeYear: true,
-  yearFormat: 'YY',
-  counterDigits: 4,
-  resetCounter: 'monthly',
+  suffix: '',
+  lastSeq: 0,
 }
 
 const DEFAULT_INVOICE_SETTINGS: INumberSettings = {
   prefix: 'INV',
   separator: '-',
   includeMonth: true,
-  includeYear: true,
-  yearFormat: 'YY',
-  counterDigits: 4,
-  resetCounter: 'monthly',
+  suffix: '',
+  lastSeq: 0,
 }
 
 // NEW: default/local shape for company details form
@@ -80,12 +76,15 @@ const DEFAULT_COMPANY_DETAILS: ICompanyDetails = {
   cateringAddress: '',
 }
 
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
 // Builds a sample preview string from current form values (client-side only)
+// Shows what the NEXT generated number will look like (lastSeq + 1)
 const buildPreview = (s: INumberSettings) => {
   const now = new Date()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const year = s.yearFormat === 'YY' ? String(now.getFullYear()).slice(-2) : String(now.getFullYear())
-  return [s.prefix, s.includeMonth ? month : null, '1'.padStart(s.counterDigits, '0'), s.includeYear ? year : null].filter(Boolean).join(s.separator)
+  const month = MONTH_NAMES[now.getMonth()]
+  const nextSeq = s.lastSeq + 1
+  return [s.prefix, s.includeMonth ? month : null, String(nextSeq), s.suffix || null].filter(Boolean).join(s.separator)
 }
 
 const Settings = () => {
@@ -459,39 +458,26 @@ const Settings = () => {
               />
             </div>
             <div className="col-md-3 mb-3">
-              <label className="form-label">Year Format</label>
-              <select
-                className="form-control"
-                value={bookingSettings.yearFormat}
-                onChange={(e) => setBookingSettings({ ...bookingSettings, yearFormat: e.target.value as 'YY' | 'YYYY' })}>
-                <option value="YY">YY</option>
-                <option value="YYYY">YYYY</option>
-              </select>
-            </div>
-            <div className="col-md-3 mb-3">
-              <label className="form-label">Counter Digits</label>
+              <label className="form-label">Suffix</label>
               <input
-                type="number"
-                min={1}
-                max={10}
+                type="text"
                 className="form-control"
-                value={bookingSettings.counterDigits}
-                onChange={(e) => setBookingSettings({ ...bookingSettings, counterDigits: Number(e.target.value) })}
+                value={bookingSettings.suffix}
+                onChange={(e) => setBookingSettings({ ...bookingSettings, suffix: e.target.value })}
               />
             </div>
-            <div className="col-md-4 mb-3">
-              <label className="form-label">Reset Counter</label>
-              <select
+            <div className="col-md-3 mb-3">
+              <label className="form-label">Set Counter (next no. will be this + 1)</label>
+              <input
+                type="number"
+                min={0}
                 className="form-control"
-                value={bookingSettings.resetCounter}
-                onChange={(e) => setBookingSettings({ ...bookingSettings, resetCounter: e.target.value as INumberSettings['resetCounter'] })}>
-                <option value="never">Never</option>
-                <option value="monthly">Monthly</option>
-                <option value="yearly">Yearly</option>
-              </select>
+                value={bookingSettings.lastSeq}
+                onChange={(e) => setBookingSettings({ ...bookingSettings, lastSeq: Number(e.target.value) })}
+              />
             </div>
             <div className="col-md-4 mb-3 d-flex align-items-end">
-              <div className="form-check me-4">
+              <div className="form-check">
                 <input
                   type="checkbox"
                   className="form-check-input"
@@ -501,18 +487,6 @@ const Settings = () => {
                 />
                 <label className="form-check-label" htmlFor="bookingIncludeMonth">
                   Include Month
-                </label>
-              </div>
-              <div className="form-check">
-                <input
-                  type="checkbox"
-                  className="form-check-input"
-                  id="bookingIncludeYear"
-                  checked={bookingSettings.includeYear}
-                  onChange={(e) => setBookingSettings({ ...bookingSettings, includeYear: e.target.checked })}
-                />
-                <label className="form-check-label" htmlFor="bookingIncludeYear">
-                  Include Year
                 </label>
               </div>
             </div>
@@ -549,39 +523,26 @@ const Settings = () => {
               />
             </div>
             <div className="col-md-3 mb-3">
-              <label className="form-label">Year Format</label>
-              <select
-                className="form-control"
-                value={invoiceSettings.yearFormat}
-                onChange={(e) => setInvoiceSettings({ ...invoiceSettings, yearFormat: e.target.value as 'YY' | 'YYYY' })}>
-                <option value="YY">YY</option>
-                <option value="YYYY">YYYY</option>
-              </select>
-            </div>
-            <div className="col-md-3 mb-3">
-              <label className="form-label">Counter Digits</label>
+              <label className="form-label">Suffix</label>
               <input
-                type="number"
-                min={1}
-                max={10}
+                type="text"
                 className="form-control"
-                value={invoiceSettings.counterDigits}
-                onChange={(e) => setInvoiceSettings({ ...invoiceSettings, counterDigits: Number(e.target.value) })}
+                value={invoiceSettings.suffix}
+                onChange={(e) => setInvoiceSettings({ ...invoiceSettings, suffix: e.target.value })}
               />
             </div>
-            <div className="col-md-4 mb-3">
-              <label className="form-label">Reset Counter</label>
-              <select
+            <div className="col-md-3 mb-3">
+              <label className="form-label">Set Counter (next no. will be this + 1)</label>
+              <input
+                type="number"
+                min={0}
                 className="form-control"
-                value={invoiceSettings.resetCounter}
-                onChange={(e) => setInvoiceSettings({ ...invoiceSettings, resetCounter: e.target.value as INumberSettings['resetCounter'] })}>
-                <option value="never">Never</option>
-                <option value="monthly">Monthly</option>
-                <option value="yearly">Yearly</option>
-              </select>
+                value={invoiceSettings.lastSeq}
+                onChange={(e) => setInvoiceSettings({ ...invoiceSettings, lastSeq: Number(e.target.value) })}
+              />
             </div>
             <div className="col-md-4 mb-3 d-flex align-items-end">
-              <div className="form-check me-4">
+              <div className="form-check">
                 <input
                   type="checkbox"
                   className="form-check-input"
@@ -591,18 +552,6 @@ const Settings = () => {
                 />
                 <label className="form-check-label" htmlFor="invoiceIncludeMonth">
                   Include Month
-                </label>
-              </div>
-              <div className="form-check">
-                <input
-                  type="checkbox"
-                  className="form-check-input"
-                  id="invoiceIncludeYear"
-                  checked={invoiceSettings.includeYear}
-                  onChange={(e) => setInvoiceSettings({ ...invoiceSettings, includeYear: e.target.checked })}
-                />
-                <label className="form-check-label" htmlFor="invoiceIncludeYear">
-                  Include Year
                 </label>
               </div>
             </div>

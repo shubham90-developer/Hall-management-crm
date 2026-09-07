@@ -23,6 +23,7 @@ export interface IEnquiry {
   status: string
   timeSlot: string
   address: string
+  isParcel: boolean
   isDeleted: boolean
   createdAt: string
   updatedAt: string
@@ -49,6 +50,7 @@ interface ICreateEnquiry {
   notes?: string
   timeSlot: string
   status?: string
+  isParcel?: boolean
 }
 
 interface ISearchEnquiry {

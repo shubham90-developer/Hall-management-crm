@@ -6,10 +6,8 @@ export interface INumberSettings {
   prefix: string
   separator: string
   includeMonth: boolean
-  includeYear: boolean
-  yearFormat: 'YY' | 'YYYY'
-  counterDigits: number
-  resetCounter: 'never' | 'monthly' | 'yearly'
+  suffix: string
+  lastSeq: number
 }
 
 interface IUpdateCompanyDetailsInput {
