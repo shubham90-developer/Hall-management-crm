@@ -442,7 +442,7 @@ const InvoicesDetails = ({ bookingId }: Props) => {
                 </div>
 
                 <div className="ps-header-center">
-                  <p className="ps-company-name">Tax Invoice</p>
+                  <p className="ps-company-name">Quotation</p>
                   <p className="ps-company-line">{invoice.company.address}</p>
                   <p className="ps-company-line">
                     📞 {invoice.company.phone}

@@ -83,6 +83,15 @@ export const menuCategoryApi = createApi({
       transformResponse: (response: IMenuCategoryResponse) => response.data as IMenuCategory,
       invalidatesTags: ['MenuCategory'],
     }),
+
+    reorderMenuCategory: builder.mutation<{ success: boolean }, { items: { id: string; order: number }[] }>({
+      query: (body) => ({
+        url: '/menu-category/reorder',
+        method: 'PUT',
+        body,
+      }),
+      invalidatesTags: ['MenuCategory'],
+    }),
   }),
 })
 
@@ -92,4 +101,5 @@ export const {
   useCreateMenuCategoryMutation,
   useUpdateMenuCategoryMutation,
   useDeleteMenuCategoryMutation,
+  useReorderMenuCategoryMutation,
 } = menuCategoryApi

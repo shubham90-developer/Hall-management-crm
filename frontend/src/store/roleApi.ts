@@ -1,27 +1,41 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 import { RootState as IRootState } from '@/store'
 
+export interface IModulePermission {
+  create: boolean
+  read: boolean
+  update: boolean
+  delete: boolean
+}
+
+export interface IPermissions {
+  bookings: IModulePermission
+  invoices: IModulePermission
+  enquiry: IModulePermission
+  menuCategory: IModulePermission
+  menuList: IModulePermission
+  gst: IModulePermission
+  users: IModulePermission
+}
+
 export interface IRole {
   _id: string
-  employeeId: string
-  employeeName: string
-  role: string
-  email: string
-  password: string
-  permissions: string[]
+  roleName: string
+  permissions: IPermissions
+  isDeleted: boolean
 }
 
 interface IRoleResponse {
+  message: string
   success: boolean
   statusCode: number
-  message: string
-  data: IRole
+  data: IRole | IRole[]
 }
 
 export const roleApi = createApi({
   reducerPath: 'roleApi',
   baseQuery: fetchBaseQuery({
-    baseUrl: 'http://31.97.207.6:8090/v1/api',
+    baseUrl: process.env.NEXT_PUBLIC_API_URL,
     prepareHeaders: (headers, { getState }) => {
       const token = (getState() as IRootState)?.auth?.token
       if (token) {
@@ -33,56 +47,49 @@ export const roleApi = createApi({
   }),
   tagTypes: ['Role'],
   endpoints: (builder) => ({
-    // get all api
-    getRole: builder.query<IRole[], void>({
+    getAllRoles: builder.query<IRole[], void>({
       query: () => ({
-        url: '/roles',
+        url: '/role',
         method: 'GET',
       }),
-      transformResponse: (response: IRoleResponse): IRole[] => {
+      transformResponse: (response: IRoleResponse) => {
         return Array.isArray(response.data) ? response.data : [response.data]
       },
       providesTags: ['Role'],
     }),
 
-    // get by id
     getRoleById: builder.query<IRole, string>({
       query: (id) => ({
-        url: `/roles/${id}`,
+        url: `/role/${id}`,
         method: 'GET',
       }),
       transformResponse: (response: IRoleResponse) => response.data as IRole,
       providesTags: (result, error, id) => [{ type: 'Role', id }],
     }),
 
-    // create api
-    createRole: builder.mutation<IRole, FormData>({
-      query: (formData) => ({
-        url: '/roles',
+    createRole: builder.mutation<IRole, { roleName: string; permissions: IPermissions }>({
+      query: (data) => ({
+        url: '/role',
         method: 'POST',
-        body: formData,
+        body: data,
       }),
       transformResponse: (response: IRoleResponse) => response.data as IRole,
       invalidatesTags: ['Role'],
     }),
 
-    // update api
-    updateRole: builder.mutation<IRole, { id: string; data: IRole }>({
+    updateRole: builder.mutation<IRole, { id: string; data: { roleName: string; permissions: IPermissions } }>({
       query: ({ id, data }) => ({
-        url: `/roles/${id}`,
+        url: `/role/${id}`,
         method: 'PUT',
         body: data,
       }),
-
       transformResponse: (response: IRoleResponse) => response.data as IRole,
-
       invalidatesTags: ['Role'],
     }),
 
-    // delete api
     deleteRole: builder.mutation<IRole, string>({
       query: (id) => ({
-        url: `/roles/${id}`,
+        url: `/role/${id}`,
         method: 'DELETE',
       }),
       transformResponse: (response: IRoleResponse) => response.data as IRole,
@@ -91,4 +98,4 @@ export const roleApi = createApi({
   }),
 })
 
-export const { useGetRoleQuery, useGetRoleByIdQuery, useCreateRoleMutation, useUpdateRoleMutation, useDeleteRoleMutation } = roleApi
+export const { useGetAllRolesQuery, useGetRoleByIdQuery, useCreateRoleMutation, useUpdateRoleMutation, useDeleteRoleMutation } = roleApi

@@ -302,9 +302,6 @@ const ViewInvoice = ({ invoiceId }: Props) => {
                           <span className="fw-bold" style={{ color: '#1a4fa0', fontSize: '14px' }}>
                             Invoice #{invoice.invoiceNo} — {functionDate}
                           </span>{' '}
-                          <Badge bg={getStatusBadge(invoice.status)} className="ms-2">
-                            {invoice.status}
-                          </Badge>
                         </td>
                       </tr>
                     </tbody>
@@ -411,12 +408,12 @@ const ViewInvoice = ({ invoiceId }: Props) => {
                                 </td>
                                 <td className="amount-cell">₹{(invoice.advance || 0).toLocaleString()}</td>
                               </tr>
-                              <tr>
+                              {/* <tr>
                                 <td className="label-cell">Status</td>
                                 <td className="amount-cell">
                                   <Badge bg={getStatusBadge(invoice.status)}>{invoice.status}</Badge>
                                 </td>
-                              </tr>
+                              </tr> */}
                               <tr>
                                 <td className="label-cell">&nbsp;</td>
                                 <td className="amount-cell">&nbsp;</td>
@@ -445,7 +442,7 @@ const ViewInvoice = ({ invoiceId }: Props) => {
                   </table>
 
                   {/* TERMS & CONDITIONS */}
-                  <div className="section-title mt-3">📋 Terms & Conditions</div>
+                  {/* <div className="section-title mt-3">📋 Terms & Conditions</div>
                   <div style={{ border: '1px solid #c9d3dd', padding: '12px 14px' }}>
                     {termsData && termsData.length > 0 ? (
                       <ol className="ps-3 mb-0" style={{ listStyle: 'none' }}>
@@ -458,7 +455,7 @@ const ViewInvoice = ({ invoiceId }: Props) => {
                     ) : (
                       <p className="small text-muted mb-0">No terms added.</p>
                     )}
-                  </div>
+                  </div> */}
 
                   {/* SIGNATURES */}
                   <table className="mt-0" style={{ tableLayout: 'fixed' }}>

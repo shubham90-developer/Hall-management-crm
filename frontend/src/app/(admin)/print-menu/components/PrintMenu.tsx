@@ -155,7 +155,9 @@ const MenuPrint = ({ bookingId }: Props) => {
   const starters: any[] = b.starters || []
   const chatMenu: any[] = b.chatMenu || []
   const otherItems: any[] = b.other || []
-
+  const sweetsAdditionalTotal =
+    (sweets.reduce((sum, s) => sum + (Number(s.price) || 0), 0) + additional.reduce((sum, a) => sum + (Number(a.price) || 0), 0)) *
+    Number(b.guests || 1)
   const statusMeta =
     b.status === 'Confirmed'
       ? { cls: 'confirmed', label: b.status }
@@ -843,6 +845,12 @@ const MenuPrint = ({ bookingId }: Props) => {
                             ₹{b.advance?.toLocaleString() || 0} ({b.paymentMethod || '--'})
                           </td>
                         </tr>
+                        {sweetsAdditionalTotal > 0 && (
+                          <tr>
+                            <td>मिठाई + अतिरिक्त</td>
+                            <td className="text-end">₹{sweetsAdditionalTotal.toLocaleString()}</td>
+                          </tr>
+                        )}
                         <tr>
                           <td>एकूण रक्कम</td>
                           <td className="text-end">₹{b.finalAmount?.toLocaleString() || 0}</td>

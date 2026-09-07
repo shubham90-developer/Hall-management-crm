@@ -4,7 +4,9 @@ import { RootState as IRootState } from '@/store'
 export interface IGst {
   _id: string
   gst: number
+  gstType: 'Regular' | 'Composition'
   hallGst: number
+  hallGstType: 'Regular' | 'Composition'
   createdAt?: string
   updatedAt?: string
 }
@@ -51,7 +53,7 @@ export const gstApi = createApi({
       providesTags: ['Gst'],
     }),
 
-    updateGst: builder.mutation<IGst, { gst: number; hallGst: number }>({
+    updateGst: builder.mutation<IGst, { gst: number; gstType: string; hallGst: number; hallGstType: string }>({
       query: (data) => ({
         url: '/gst',
         method: 'PATCH',

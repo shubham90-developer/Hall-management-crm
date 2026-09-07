@@ -194,17 +194,18 @@ export const MENU_ITEMS: MenuItemType[] = [
     icon: 'solar:bill-list-bold-duotone',
     url: '/invoice',
   },
-  // {
-  //   key: 'permission',
-  //   label: 'Permission',
-  //   isTitle: true,
-  // },
-  // {
-  //   key: 'role',
-  //   label: 'Roles',
-  //   icon: 'solar:user-speak-rounded-bold-duotone',
-  //   url: '/role',
-  // },
+
+  {
+    key: 'permission',
+    label: 'Permission',
+    isTitle: true,
+  },
+  {
+    key: 'role',
+    label: 'Roles',
+    icon: 'solar:user-speak-rounded-bold-duotone',
+    url: '/roles',
+  },
 
   {
     key: 'Settings',

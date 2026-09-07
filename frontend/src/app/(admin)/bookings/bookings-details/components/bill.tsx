@@ -9,7 +9,7 @@ import html2canvas from 'html2canvas'
 import jsPDF from 'jspdf'
 import { useGetMeQuery } from '@/store/authApi'
 import { useGetTermsQuery } from '@/store/termsApi'
-
+import { useGetGstQuery } from '@/store/gstApi'
 interface Props {
   bookingId?: string
 }
@@ -98,6 +98,11 @@ const Bill = ({ bookingId }: Props) => {
   const { data: booking, isLoading } = useGetBookingByIdQuery(bookingId!, { skip: !bookingId })
   const { data: termsData } = useGetTermsQuery()
   const { data: currentUser } = useGetMeQuery()
+  const { data: gstSettings } = useGetGstQuery()
+
+  // Hall billing uses the Hall GST scheme specifically. Defaults to 'Regular'
+  // so nothing changes for bookings/settings created before this feature existed.
+  const isHallComposition = gstSettings?.hallGstType === 'Composition'
 
   if (isLoading) {
     return (
@@ -299,6 +304,14 @@ const Bill = ({ bookingId }: Props) => {
           color: #cbd3e1;
           line-height: 1.7;
           margin: 0;
+        }
+        .composition-note {
+          font-size: 10.5px;
+          font-weight: 700;
+          color: #fca5a5;
+          margin-top: 6px;
+          text-transform: uppercase;
+          letter-spacing: 0.3px;
         }
         .bill-title {
           font-size: 26px;
@@ -530,6 +543,7 @@ const Bill = ({ bookingId }: Props) => {
                         <br />
                         🧾 GSTIN: {bill.company.gst}
                       </p>
+                      {isHallComposition && <p className="composition-note">Composition Taxable Person — Not eligible to collect tax on supplies</p>}
                     </div>
                   </div>
                   <div>
@@ -617,14 +631,18 @@ const Bill = ({ bookingId }: Props) => {
                             <td>Payment Method</td>
                             <td className="val">{hallAmountMethod}</td>
                           </tr>
-                          <tr>
-                            <td>CGST (9%)</td>
-                            <td className="val">₹{cgst.toLocaleString()}</td>
-                          </tr>
-                          <tr>
-                            <td>SGST (9%)</td>
-                            <td className="val">₹{sgst.toLocaleString()}</td>
-                          </tr>
+                          {!isHallComposition && (
+                            <>
+                              <tr>
+                                <td>CGST (9%)</td>
+                                <td className="val">₹{cgst.toLocaleString()}</td>
+                              </tr>
+                              <tr>
+                                <td>SGST (9%)</td>
+                                <td className="val">₹{sgst.toLocaleString()}</td>
+                              </tr>
+                            </>
+                          )}
                         </tbody>
                       </table>
                       <div className="totals-final">
