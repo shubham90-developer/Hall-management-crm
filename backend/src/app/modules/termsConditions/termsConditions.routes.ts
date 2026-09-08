@@ -6,26 +6,44 @@ import {
   getTermsConditionsById,
   updateTermsConditionsById,
 } from "./termsConditions.controller";
+import { protect } from "../../middlewares/authMiddleware"; // ← added
+import { checkPermission } from "../../middlewares/checkPermission"; // ← added
 
 const router = express.Router();
 
-// create
-router.post("/", createTermsConditions);
+router.post(
+  "/",
+  protect,
+  checkPermission("termsConditions", "create"),
+  createTermsConditions,
+);
 
-// get
+router.get(
+  "/",
+  protect,
+  checkPermission("termsConditions", "read"),
+  getAllTermsConditions,
+);
 
-router.get("/", getAllTermsConditions);
+router.get(
+  "/:id",
+  protect,
+  checkPermission("termsConditions", "read"),
+  getTermsConditionsById,
+);
 
-// get by id
+router.put(
+  "/:id",
+  protect,
+  checkPermission("termsConditions", "update"),
+  updateTermsConditionsById,
+);
 
-router.get("/:id", getTermsConditionsById);
-
-// update
-
-router.put("/:id", updateTermsConditionsById);
-
-// delete
-
-router.delete("/:id", deleteTermsConditionsById);
+router.delete(
+  "/:id",
+  protect,
+  checkPermission("termsConditions", "delete"),
+  deleteTermsConditionsById,
+);
 
 export const termsConditionsRouter = router;

@@ -6,26 +6,44 @@ import {
   getCrockeryListById,
   updateCrockeryList,
 } from "./crockeryList.controller";
+import { protect } from "../../middlewares/authMiddleware"; // ← added
+import { checkPermission } from "../../middlewares/checkPermission"; // ← added
 
 const router = express.Router();
 
-// create
+router.post(
+  "/",
+  protect,
+  checkPermission("crockeryList", "create"),
+  createCrockeryList,
+);
 
-router.post("/", createCrockeryList);
+router.get(
+  "/",
+  protect,
+  checkPermission("crockeryList", "read"),
+  getAllCrockeryList,
+);
 
-// get
+router.get(
+  "/:id",
+  protect,
+  checkPermission("crockeryList", "read"),
+  getCrockeryListById,
+);
 
-router.get("/", getAllCrockeryList);
+router.put(
+  "/:id",
+  protect,
+  checkPermission("crockeryList", "update"),
+  updateCrockeryList,
+);
 
-// get by id
-
-router.get("/:id", getCrockeryListById);
-
-// update
-
-router.put("/:id", updateCrockeryList);
-
-// delete
-router.delete("/:id", deleteCrockeryList);
+router.delete(
+  "/:id",
+  protect,
+  checkPermission("crockeryList", "delete"),
+  deleteCrockeryList,
+);
 
 export const crockeryListRouter = router;

@@ -6,26 +6,44 @@ import {
   externalItemsUpdateById,
   getAllExternalItems,
 } from "./externalItems.controller";
+import { protect } from "../../middlewares/authMiddleware"; // ← added
+import { checkPermission } from "../../middlewares/checkPermission"; // ← added
 
 const router = express.Router();
 
-// create
+router.post(
+  "/",
+  protect,
+  checkPermission("externalItems", "create"),
+  createExternalItems,
+);
 
-router.post("/", createExternalItems);
+router.get(
+  "/",
+  protect,
+  checkPermission("externalItems", "read"),
+  getAllExternalItems,
+);
 
-// get
+router.get(
+  "/:id",
+  protect,
+  checkPermission("externalItems", "read"),
+  externalItemsById,
+);
 
-router.get("/", getAllExternalItems);
+router.put(
+  "/:id",
+  protect,
+  checkPermission("externalItems", "update"),
+  externalItemsUpdateById,
+);
 
-// get by id
-
-router.get("/:id", externalItemsById);
-
-// update
-router.put("/:id", externalItemsUpdateById);
-
-// delete
-
-router.delete("/:id", externalItemsDeleteById);
+router.delete(
+  "/:id",
+  protect,
+  checkPermission("externalItems", "delete"),
+  externalItemsDeleteById,
+);
 
 export const externalItemsRouter = router;

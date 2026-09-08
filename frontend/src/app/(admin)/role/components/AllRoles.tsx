@@ -1,22 +1,20 @@
 'use client'
 
 import IconifyIcon from '@/components/wrappers/IconifyIcon'
-import Image from 'next/image'
-import userImg from '@/assets/images/users/avatar-1.jpg'
 import Link from 'next/link'
 import React from 'react'
-import { Card, CardFooter, CardTitle, Col, Dropdown, DropdownItem, DropdownMenu, DropdownToggle, Row } from 'react-bootstrap'
+import { Card, CardTitle, Col, Row } from 'react-bootstrap'
 import AddRole from './AddRole'
 import { useDeleteRoleMutation, useGetRoleQuery } from '@/store/roleApi'
 import EditRole from './EditRole'
 import { toast } from 'react-toastify'
 import Swal from 'sweetalert2'
+import { PERMISSION_ACTIONS } from '@/store/permissionModules'
 
 const AllRoles = () => {
   const { data: allRole = [], isLoading, isError } = useGetRoleQuery()
   const [deleteRole] = useDeleteRoleMutation()
 
-  // handle delete
   const handleDelete = async (_id: string) => {
     const result = await Swal.fire({
       title: 'Are you sure?',
@@ -36,6 +34,13 @@ const AllRoles = () => {
     }
   }
 
+  // count how many module x action permissions are switched on, for a quick glance
+  const countGranted = (permissions: Record<string, Record<string, boolean>> = {}) =>
+    Object.values(permissions).reduce(
+      (sum, modulePerm) => sum + PERMISSION_ACTIONS.filter((a) => modulePerm?.[a]).length,
+      0,
+    )
+
   if (isLoading) {
     return <div>Loading....</div>
   }
@@ -54,7 +59,6 @@ const AllRoles = () => {
               </div>
 
               <div className="d-flex align-items-center gap-2 flex-wrap">
-                {/* Add Button */}
                 <AddRole />
               </div>
             </div>
@@ -67,8 +71,8 @@ const AllRoles = () => {
                       <th className="text-nowrap">Employee Name</th>
                       <th className="text-nowrap">Role</th>
                       <th className="text-nowrap">Email</th>
-                      <th className="text-nowrap">Password</th>
-                      <th className="text-nowrap">Permission</th>
+                      <th className="text-nowrap">Status</th>
+                      <th className="text-nowrap">Permissions</th>
                       <th className="text-nowrap">Action </th>
                     </tr>
                   </thead>
@@ -88,20 +92,18 @@ const AllRoles = () => {
 
                           <td className="text-nowrap">
                             <Link href="#" className="fw-medium">
-                              {role.role}
+                              {role.roleName}
                             </Link>
                           </td>
 
                           <td className="text-nowrap">{role.email}</td>
 
-                          <td className="text-nowrap">{role.password}</td>
+                          <td className="text-nowrap">
+                            <span className={`badge bg-${role.status === 'active' ? 'success' : 'secondary'}`}>{role.status}</span>
+                          </td>
 
                           <td>
-                            {role.permissions?.map((item, index) => (
-                              <span key={index} className="fw-medium badge bg-info mx-1">
-                                {item}
-                              </span>
-                            ))}
+                            <span className="fw-medium badge bg-info mx-1">{countGranted(role.permissions)} permissions granted</span>
                           </td>
 
                           <td>
@@ -117,7 +119,7 @@ const AllRoles = () => {
                       ))
                     ) : (
                       <tr>
-                        <td colSpan={16} className="text-center py-4">
+                        <td colSpan={7} className="text-center py-4">
                           No Roles found
                         </td>
                       </tr>

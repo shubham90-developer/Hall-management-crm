@@ -42,12 +42,15 @@ export interface IUser {
   username: string
   email: string
   role: string
-  logo: string
-  secondaryLogo: string
-  bookingNoSettings: INumberSettings
-  invoiceNoSettings: INumberSettings
+  logo?: string
+  secondaryLogo?: string
+  bookingNoSettings?: INumberSettings
+  invoiceNoSettings?: INumberSettings
   createdAt: string
   updatedAt: string
+  // Present only for staff logins created via the Role module
+  roleName?: string
+  permissions?: import('./permissionModules').IPermissions
 }
 
 interface IAuthResponse {

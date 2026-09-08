@@ -6,6 +6,7 @@ const MenuCategorySchema: Schema = new Schema(
     categoryName: {
       type: String,
     },
+    order: { type: Number, default: 0 },
     status: {
       type: String,
       enum: ["Active", "Inactive"],

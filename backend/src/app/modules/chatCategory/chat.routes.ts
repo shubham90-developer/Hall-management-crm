@@ -6,27 +6,44 @@ import {
   getChatCategoryById,
   updateChatCategoryById,
 } from "./chat.controlle";
+import { protect } from "../../middlewares/authMiddleware"; // ← added
+import { checkPermission } from "../../middlewares/checkPermission"; // ← added
 
 const router = express.Router();
 
-// create
+router.post(
+  "/",
+  protect,
+  checkPermission("chatCategory", "create"),
+  createChatCategory,
+);
 
-router.post("/", createChatCategory);
+router.get(
+  "/",
+  protect,
+  checkPermission("chatCategory", "read"),
+  getAllChatCategory,
+);
 
-// get all
+router.get(
+  "/:id",
+  protect,
+  checkPermission("chatCategory", "read"),
+  getChatCategoryById,
+);
 
-router.get("/", getAllChatCategory);
+router.put(
+  "/:id",
+  protect,
+  checkPermission("chatCategory", "update"),
+  updateChatCategoryById,
+);
 
-// get by id
-
-router.get("/:id", getChatCategoryById);
-
-// update
-
-router.put("/:id", updateChatCategoryById);
-
-// delete
-
-router.delete("/:id", deleteChatCategoryById);
+router.delete(
+  "/:id",
+  protect,
+  checkPermission("chatCategory", "delete"),
+  deleteChatCategoryById,
+);
 
 export const chatCategoryRouter = router;

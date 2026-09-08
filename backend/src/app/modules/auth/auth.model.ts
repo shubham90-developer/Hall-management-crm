@@ -13,6 +13,7 @@ export interface IUserDocument extends Document {
   companyName: string;
   companyPhone: string;
   companyEmail: string;
+  roleId?: mongoose.Types.ObjectId;
   companyAddress: string;
   companyGst: string;
   cateringGst: string;
@@ -28,6 +29,7 @@ export interface IUserDocument extends Document {
   logo: string;
   secondaryLogo: string;
   role: "admin" | "manager";
+
   bookingNoSettings: INumberSettings;
   invoiceNoSettings: INumberSettings;
   comparePassword(candidatePassword: string): Promise<boolean>;
@@ -74,6 +76,11 @@ const UserSchema = new Schema<IUserDocument>(
       lowercase: true,
     },
     role: { type: String, enum: ["admin", "manager"], default: "admin" },
+    roleId: {
+      type: Schema.Types.ObjectId,
+      ref: "Role",
+      default: null,
+    },
     password: { type: String, required: true, select: false },
     logo: { type: String, default: "" },
     secondaryLogo: { type: String, default: "" },

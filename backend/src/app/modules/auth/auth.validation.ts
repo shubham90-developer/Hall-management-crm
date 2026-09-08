@@ -5,6 +5,7 @@ export const RegisterValidation = z.object({
   email: z.string().email().trim(),
   password: z.string().min(6),
   role: z.enum(["admin", "manager"]).optional().default("admin"),
+  roleId: z.string().optional(),
 });
 
 export const LoginValidation = z.object({

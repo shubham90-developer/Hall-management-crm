@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import User from "./auth.model";
+import { Role } from "../role/role.model";
 import { appError } from "../../errors/appError";
 import { cloudinary } from "../../config/cloudinary";
 import {
@@ -16,10 +17,11 @@ const generateToken = (
   id: string,
   username: string,
   email: string,
-  role: string, // ← added
+  role: string,
+  roleId?: string,
 ): string => {
   return jwt.sign(
-    { id, username, email, role }, // ← added
+    { id, username, email, role, roleId },
     process.env.JWT_SECRET as string,
     { expiresIn: process.env.JWT_EXPIRES_IN || "7d" } as jwt.SignOptions,
   );
@@ -33,7 +35,7 @@ export const register = async (
   try {
     const { username, email, password, role } = RegisterValidation.parse(
       req.body,
-    ); // ← role added
+    );
 
     const existingUser = await User.findOne({ $or: [{ email }, { username }] });
     if (existingUser) {
@@ -43,14 +45,14 @@ export const register = async (
       return;
     }
 
-    const newUser = new User({ username, email, password, role }); // ← role added
+    const newUser = new User({ username, email, password, role });
     await newUser.save();
 
     const token = generateToken(
       newUser._id.toString(),
       newUser.username,
       newUser.email,
-      newUser.role, // ← added
+      newUser.role,
     );
 
     res.json({
@@ -73,32 +75,77 @@ export const login = async (
   try {
     const { email, password } = LoginValidation.parse(req.body);
 
+    // 1) Try the tenant/admin User collection first (unchanged behaviour).
     const user = await User.findOne({ email }).select("+password");
-    if (!user) {
+    if (user) {
+      const isMatch = await user.comparePassword(password);
+      if (!isMatch) {
+        next(new appError("Invalid email or password", 401));
+        return;
+      }
+
+      const token = generateToken(
+        user._id.toString(),
+        user.username,
+        user.email,
+        user.role,
+      );
+      const safeUser = await User.findById(user._id);
+
+      res.json({
+        success: true,
+        statusCode: 200,
+        message: "Login successful",
+        data: { user: safeUser, token },
+      });
+      return;
+    }
+
+    // 2) Fall back to a staff login created via the Role module.
+    const roleAccount = await Role.findOne({ email }).select("+password");
+    if (!roleAccount) {
       next(new appError("Invalid email or password", 401));
       return;
     }
 
-    const isMatch = await user.comparePassword(password);
-    if (!isMatch) {
+    if (roleAccount.status !== "active") {
+      next(new appError("This account has been deactivated", 403));
+      return;
+    }
+
+    const isRoleMatch = await roleAccount.comparePassword(password);
+    if (!isRoleMatch) {
       next(new appError("Invalid email or password", 401));
       return;
     }
 
     const token = generateToken(
-      user._id.toString(),
-      user.username,
-      user.email,
-      user.role, // ← added
+      roleAccount._id.toString(),
+      roleAccount.employeeName,
+      roleAccount.email,
+      "manager", // staff logins are never "admin"
+      roleAccount._id.toString(),
     );
-
-    const safeUser = await User.findById(user._id);
 
     res.json({
       success: true,
       statusCode: 200,
       message: "Login successful",
-      data: { user: safeUser, token },
+      data: {
+        // Shaped like IUser on the frontend, plus role-specific fields,
+        // so the existing login flow/UI doesn't need special-casing.
+        user: {
+          _id: roleAccount._id,
+          username: roleAccount.employeeName,
+          email: roleAccount.email,
+          role: "manager",
+          roleName: roleAccount.roleName,
+          permissions: roleAccount.permissions,
+          createdAt: (roleAccount as any).createdAt,
+          updatedAt: (roleAccount as any).updatedAt,
+        },
+        token,
+      },
     });
     return;
   } catch (error) {
@@ -112,7 +159,33 @@ export const getMe = async (
   next: NextFunction,
 ) => {
   try {
-    const user = await User.findById((req.user as { id: string }).id);
+    const payload = req.user as IUserPayload;
+
+    // Staff login → read from the Role collection.
+    if (payload.roleId) {
+      const roleAccount = await Role.findById(payload.roleId);
+      if (!roleAccount) {
+        next(new appError("Account not found", 404));
+        return;
+      }
+      res.json({
+        success: true,
+        statusCode: 200,
+        message: "User retrieved successfully",
+        data: {
+          _id: roleAccount._id,
+          username: roleAccount.employeeName,
+          email: roleAccount.email,
+          role: "manager",
+          roleName: roleAccount.roleName,
+          permissions: roleAccount.permissions,
+        },
+      });
+      return;
+    }
+
+    // Regular admin/tenant User.
+    const user = await User.findById(payload.id);
     if (!user) {
       next(new appError("User not found", 404));
       return;
@@ -223,7 +296,6 @@ export const updateSecondaryLogo = async (
   }
 };
 
-// ← added: update booking/invoice number format settings
 export const updateNumberSettings = async (
   req: Request,
   res: Response,

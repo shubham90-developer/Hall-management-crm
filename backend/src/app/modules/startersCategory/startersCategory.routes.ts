@@ -6,27 +6,44 @@ import {
   getStartersCategoryById,
   updateStartersCategoryById,
 } from "./startersCategory.controller";
+import { protect } from "../../middlewares/authMiddleware"; // ← added
+import { checkPermission } from "../../middlewares/checkPermission"; // ← added
 
 const router = express.Router();
 
-// create
+router.post(
+  "/",
+  protect,
+  checkPermission("startersCategory", "create"),
+  createStartersCategory,
+);
 
-router.post("/", createStartersCategory);
+router.get(
+  "/",
+  protect,
+  checkPermission("startersCategory", "read"),
+  getAllStartersCategory,
+);
 
-// get all
+router.get(
+  "/:id",
+  protect,
+  checkPermission("startersCategory", "read"),
+  getStartersCategoryById,
+);
 
-router.get("/", getAllStartersCategory);
+router.put(
+  "/:id",
+  protect,
+  checkPermission("startersCategory", "update"),
+  updateStartersCategoryById,
+);
 
-// get by id
-
-router.get("/:id", getStartersCategoryById);
-
-// update
-
-router.put("/:id", updateStartersCategoryById);
-
-// delete
-
-router.delete("/:id", deleteStartersCategoryById);
+router.delete(
+  "/:id",
+  protect,
+  checkPermission("startersCategory", "delete"),
+  deleteStartersCategoryById,
+);
 
 export const startersCategoryRouter = router;

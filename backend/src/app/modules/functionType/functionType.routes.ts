@@ -6,26 +6,44 @@ import {
   functionTypeUpdateById,
   getAllFunctionType,
 } from "./functionType.controller";
+import { protect } from "../../middlewares/authMiddleware"; // ← added
+import { checkPermission } from "../../middlewares/checkPermission"; // ← added
 
 const router = express.Router();
 
-// create
+router.post(
+  "/",
+  protect,
+  checkPermission("functionType", "create"),
+  createFunctionType,
+);
 
-router.post("/", createFunctionType);
+router.get(
+  "/",
+  protect,
+  checkPermission("functionType", "read"),
+  getAllFunctionType,
+);
 
-// get
+router.get(
+  "/:id",
+  protect,
+  checkPermission("functionType", "read"),
+  functionTypeById,
+);
 
-router.get("/", getAllFunctionType);
+router.put(
+  "/:id",
+  protect,
+  checkPermission("functionType", "update"),
+  functionTypeUpdateById,
+);
 
-// get by id
-
-router.get("/:id", functionTypeById);
-
-// update
-router.put("/:id", functionTypeUpdateById);
-
-// delete
-
-router.delete("/:id", functionTypeDeleteById);
+router.delete(
+  "/:id",
+  protect,
+  checkPermission("functionType", "delete"),
+  functionTypeDeleteById,
+);
 
 export const functionTypeRouter = router;

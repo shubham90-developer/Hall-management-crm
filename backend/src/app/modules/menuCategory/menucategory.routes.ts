@@ -6,27 +6,44 @@ import {
   getMenuCategoryById,
   updateMenuCategoryById,
 } from "./menuCategory.controller";
+import { protect } from "../../middlewares/authMiddleware"; // ← added
+import { checkPermission } from "../../middlewares/checkPermission"; // ← added
 
 const router = express.Router();
 
-// create
+router.post(
+  "/",
+  protect,
+  checkPermission("menuCategory", "create"),
+  createMenucategory,
+);
 
-router.post("/", createMenucategory);
+router.get(
+  "/",
+  protect,
+  checkPermission("menuCategory", "read"),
+  getAllMenuCategory,
+);
 
-// get all
+router.get(
+  "/:id",
+  protect,
+  checkPermission("menuCategory", "read"),
+  getMenuCategoryById,
+);
 
-router.get("/", getAllMenuCategory);
+router.put(
+  "/:id",
+  protect,
+  checkPermission("menuCategory", "update"),
+  updateMenuCategoryById,
+);
 
-// get by id
-
-router.get("/:id", getMenuCategoryById);
-
-// update
-
-router.put("/:id", updateMenuCategoryById);
-
-// delete
-
-router.delete("/:id", deleteMenuCategoryById);
+router.delete(
+  "/:id",
+  protect,
+  checkPermission("menuCategory", "delete"),
+  deleteMenuCategoryById,
+);
 
 export const menuCategoryRouter = router;

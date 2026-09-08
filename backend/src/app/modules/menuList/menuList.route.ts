@@ -7,21 +7,41 @@ import {
   getMenuListById,
   updateMenuListById,
 } from "./menuList.controller";
+import { protect } from "../../middlewares/authMiddleware"; // ← added
+import { checkPermission } from "../../middlewares/checkPermission"; // ← added
 
 const router = express.Router();
 
-router.post("/", upload.single("menuImage"), createMenuList);
+router.post(
+  "/",
+  protect,
+  checkPermission("menuList", "create"),
+  upload.single("menuImage"),
+  createMenuList,
+);
 
-// get
-router.get("/", getAllMenuList);
+router.get("/", protect, checkPermission("menuList", "read"), getAllMenuList);
 
-// get by id
-router.get("/:id", getMenuListById);
+router.get(
+  "/:id",
+  protect,
+  checkPermission("menuList", "read"),
+  getMenuListById,
+);
 
-// update (multipart/form-data, image file field name: "menuImage")
-router.put("/:id", upload.single("menuImage"), updateMenuListById);
+router.put(
+  "/:id",
+  protect,
+  checkPermission("menuList", "update"),
+  upload.single("menuImage"),
+  updateMenuListById,
+);
 
-// delete
-router.delete("/:id", deleteMenuListById);
+router.delete(
+  "/:id",
+  protect,
+  checkPermission("menuList", "delete"),
+  deleteMenuListById,
+);
 
 export const menuListRouter = router;

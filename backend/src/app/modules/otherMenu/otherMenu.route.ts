@@ -6,27 +6,39 @@ import {
   getOtherMenuById,
   updateOtherMenuById,
 } from "./otherMenu.controller";
+import { protect } from "../../middlewares/authMiddleware"; // ← added
+import { checkPermission } from "../../middlewares/checkPermission"; // ← added
 
 const router = express.Router();
 
-// create
+router.post(
+  "/",
+  protect,
+  checkPermission("otherMenu", "create"),
+  createOtherMenu,
+);
 
-router.post("/", createOtherMenu);
+router.get("/", protect, checkPermission("otherMenu", "read"), getAllOtherMenu);
 
-// get all
+router.get(
+  "/:id",
+  protect,
+  checkPermission("otherMenu", "read"),
+  getOtherMenuById,
+);
 
-router.get("/", getAllOtherMenu);
+router.put(
+  "/:id",
+  protect,
+  checkPermission("otherMenu", "update"),
+  updateOtherMenuById,
+);
 
-// get by id
-
-router.get("/:id", getOtherMenuById);
-
-// update
-
-router.put("/:id", updateOtherMenuById);
-
-// delete
-
-router.delete("/:id", deleteOtherMenuById);
+router.delete(
+  "/:id",
+  protect,
+  checkPermission("otherMenu", "delete"),
+  deleteOtherMenuById,
+);
 
 export const otherMenuRouter = router;

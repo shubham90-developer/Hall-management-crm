@@ -6,22 +6,39 @@ import {
   getDairyListById,
   updateDairyList,
 } from "./dairy.controller";
+import { protect } from "../../middlewares/authMiddleware"; // ← added
+import { checkPermission } from "../../middlewares/checkPermission"; // ← added
 
 const router = express.Router();
 
-// create
-router.post("/", createDairyList);
+router.post(
+  "/",
+  protect,
+  checkPermission("dairyList", "create"),
+  createDairyList,
+);
 
-// get
-router.get("/", getAllDairyList);
+router.get("/", protect, checkPermission("dairyList", "read"), getAllDairyList);
 
-// get by id
-router.get("/:id", getDairyListById);
+router.get(
+  "/:id",
+  protect,
+  checkPermission("dairyList", "read"),
+  getDairyListById,
+);
 
-// update
-router.put("/:id", updateDairyList);
+router.put(
+  "/:id",
+  protect,
+  checkPermission("dairyList", "update"),
+  updateDairyList,
+);
 
-// delete
-router.delete("/:id", deleteDairyList);
+router.delete(
+  "/:id",
+  protect,
+  checkPermission("dairyList", "delete"),
+  deleteDairyList,
+);
 
 export const dairyListRouter = router;

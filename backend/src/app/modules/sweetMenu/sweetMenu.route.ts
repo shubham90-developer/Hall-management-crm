@@ -6,27 +6,39 @@ import {
   getSweetMenuById,
   updateSweetMenuById,
 } from "./sweetMenu.controller";
+import { protect } from "../../middlewares/authMiddleware"; // ← added
+import { checkPermission } from "../../middlewares/checkPermission"; // ← added
 
 const router = express.Router();
 
-// create
+router.post(
+  "/",
+  protect,
+  checkPermission("sweetMenu", "create"),
+  createSweetMenu,
+);
 
-router.post("/", createSweetMenu);
+router.get("/", protect, checkPermission("sweetMenu", "read"), getAllSweetMenu);
 
-// get all
+router.get(
+  "/:id",
+  protect,
+  checkPermission("sweetMenu", "read"),
+  getSweetMenuById,
+);
 
-router.get("/", getAllSweetMenu);
+router.put(
+  "/:id",
+  protect,
+  checkPermission("sweetMenu", "update"),
+  updateSweetMenuById,
+);
 
-// get by id
-
-router.get("/:id", getSweetMenuById);
-
-// update
-
-router.put("/:id", updateSweetMenuById);
-
-// delete
-
-router.delete("/:id", deleteSweetMenuById);
+router.delete(
+  "/:id",
+  protect,
+  checkPermission("sweetMenu", "delete"),
+  deleteSweetMenuById,
+);
 
 export const sweetMenuRouter = router;

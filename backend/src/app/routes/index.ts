@@ -1,6 +1,5 @@
 import { vegitablesListRouter } from "./../modules/vegitablesList/vegitablesList.route";
 import { Router } from "express";
-// import { authRouter } from "../modules/auth/auth.routes";
 
 import { hallTypeRouter } from "../modules/hallType/hallType.routes";
 import { functionTypeRouter } from "../modules/functionType/functionType.routes";
@@ -24,11 +23,16 @@ import { gstRouter } from "../modules/gst/gst.routes";
 import { invoiceRouter } from "../modules/invoice/invoice.routes";
 import { chatCategoryRouter } from "../modules/chatCategory/chat.routes";
 import { dairyListRouter } from "../modules/dairy/dairy.routes";
+import { roleRouter } from "../modules/role/role.routes"; // ← added
 const router = Router();
 const moduleRoutes = [
   {
     path: "/auth",
     route: authRouter,
+  },
+  {
+    path: "/role", // ← added
+    route: roleRouter,
   },
 
   {

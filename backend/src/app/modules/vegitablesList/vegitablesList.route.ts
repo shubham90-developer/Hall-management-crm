@@ -6,26 +6,44 @@ import {
   getVegitablesListById,
   updateVegitablesList,
 } from "./vegitablesList.controller";
+import { protect } from "../../middlewares/authMiddleware"; // ← added
+import { checkPermission } from "../../middlewares/checkPermission"; // ← added
 
 const router = express.Router();
 
-// create
+router.post(
+  "/",
+  protect,
+  checkPermission("vegitablesList", "create"),
+  createVegitablesList,
+);
 
-router.post("/", createVegitablesList);
+router.get(
+  "/",
+  protect,
+  checkPermission("vegitablesList", "read"),
+  getAllVegitablesList,
+);
 
-// get
+router.get(
+  "/:id",
+  protect,
+  checkPermission("vegitablesList", "read"),
+  getVegitablesListById,
+);
 
-router.get("/", getAllVegitablesList);
+router.put(
+  "/:id",
+  protect,
+  checkPermission("vegitablesList", "update"),
+  updateVegitablesList,
+);
 
-// get by id
-
-router.get("/:id", getVegitablesListById);
-
-// update
-
-router.put("/:id", updateVegitablesList);
-
-// delete
-router.delete("/:id", deleteVegitablesList);
+router.delete(
+  "/:id",
+  protect,
+  checkPermission("vegitablesList", "delete"),
+  deleteVegitablesList,
+);
 
 export const vegitablesListRouter = router;

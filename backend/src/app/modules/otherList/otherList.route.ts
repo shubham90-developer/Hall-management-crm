@@ -6,26 +6,39 @@ import {
   getOtherListById,
   updateOtherList,
 } from "./otherList.controller";
+import { protect } from "../../middlewares/authMiddleware"; // ← added
+import { checkPermission } from "../../middlewares/checkPermission"; // ← added
 
 const router = express.Router();
 
-// create
+router.post(
+  "/",
+  protect,
+  checkPermission("otherList", "create"),
+  createOtherList,
+);
 
-router.post("/", createOtherList);
+router.get("/", protect, checkPermission("otherList", "read"), getAllOtherList);
 
-// get
+router.get(
+  "/:id",
+  protect,
+  checkPermission("otherList", "read"),
+  getOtherListById,
+);
 
-router.get("/", getAllOtherList);
+router.put(
+  "/:id",
+  protect,
+  checkPermission("otherList", "update"),
+  updateOtherList,
+);
 
-// get by id
-
-router.get("/:id", getOtherListById);
-
-// update
-
-router.put("/:id", updateOtherList);
-
-// delete
-router.delete("/:id", deleteOtherList);
+router.delete(
+  "/:id",
+  protect,
+  checkPermission("otherList", "delete"),
+  deleteOtherList,
+);
 
 export const otherListRouter = router;

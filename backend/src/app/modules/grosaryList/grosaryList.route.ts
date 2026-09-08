@@ -6,26 +6,44 @@ import {
   getGrosaryListById,
   updateGrosaryList,
 } from "./grosaryList.controller";
+import { protect } from "../../middlewares/authMiddleware"; // ← added
+import { checkPermission } from "../../middlewares/checkPermission"; // ← added
 
 const router = express.Router();
 
-// create
+router.post(
+  "/",
+  protect,
+  checkPermission("grosaryList", "create"),
+  createGrosaryList,
+);
 
-router.post("/", createGrosaryList);
+router.get(
+  "/",
+  protect,
+  checkPermission("grosaryList", "read"),
+  getAllGrosaryList,
+);
 
-// get
+router.get(
+  "/:id",
+  protect,
+  checkPermission("grosaryList", "read"),
+  getGrosaryListById,
+);
 
-router.get("/", getAllGrosaryList);
+router.put(
+  "/:id",
+  protect,
+  checkPermission("grosaryList", "update"),
+  updateGrosaryList,
+);
 
-// get by id
-
-router.get("/:id", getGrosaryListById);
-
-// update
-
-router.put("/:id", updateGrosaryList);
-
-// delete
-router.delete("/:id", deleteGrosaryList);
+router.delete(
+  "/:id",
+  protect,
+  checkPermission("grosaryList", "delete"),
+  deleteGrosaryList,
+);
 
 export const grosaryListRouter = router;

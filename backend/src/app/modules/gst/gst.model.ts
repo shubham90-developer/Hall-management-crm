@@ -7,10 +7,20 @@ const gstSchema = new Schema<IGst>(
       type: Number,
       required: true,
     },
+    gstType: {
+      type: String,
+      enum: ["Regular", "Composition"],
+      default: "Regular",
+    },
     hallGst: {
       type: Number,
       required: true,
       default: 18,
+    },
+    hallGstType: {
+      type: String,
+      enum: ["Regular", "Composition"],
+      default: "Regular",
     },
   },
   {

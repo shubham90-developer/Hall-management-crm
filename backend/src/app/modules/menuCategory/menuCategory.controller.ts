@@ -54,9 +54,7 @@ export const getAllMenuCategory = async (
   next: NextFunction,
 ) => {
   try {
-    const menuCategory = await MenuCategory.find().sort({
-      createdAt: 1,
-    });
+    const menuCategory = await MenuCategory.find().sort({ order: 1 });
 
     return res.status(200).json({
       success: true,
@@ -161,6 +159,37 @@ export const deleteMenuCategoryById = async (
       data: menuCategoryDelete,
     });
 
+    return;
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const reorderMenuCategory = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { items } = req.body; // [{ id: "...", order: 0 }, { id: "...", order: 1 }, ...]
+
+    if (!Array.isArray(items) || items.length === 0) {
+      next(new appError("Items array is required", 400));
+      return;
+    }
+
+    await Promise.all(
+      items.map((item: { id: string; order: number }) =>
+        MenuCategory.findByIdAndUpdate(item.id, { order: item.order }),
+      ),
+    );
+
+    res.status(200).json({
+      success: true,
+      statusCode: 200,
+      message: "Menu Category order updated successfully",
+      data: items,
+    });
     return;
   } catch (error) {
     next(error);

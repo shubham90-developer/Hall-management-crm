@@ -32,11 +32,11 @@ export const updateGst = async (
   next: NextFunction,
 ) => {
   try {
-    const { gst, hallGst } = req.body; // ← pull hallGst too
+    const { gst, gstType, hallGst, hallGstType } = req.body; // ← pull gstType/hallGstType too
 
     const updateGst = await Gst.findOneAndUpdate(
       {},
-      { gst, hallGst },
+      { gst, gstType, hallGst, hallGstType },
       { new: true },
     );
 

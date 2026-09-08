@@ -7,27 +7,46 @@ import {
   getStartersMenuById,
   updateStartersMenuById,
 } from "./startersCategory.controller";
+import { protect } from "../../middlewares/authMiddleware"; // ← added
+import { checkPermission } from "../../middlewares/checkPermission"; // ← added
 
 const router = express.Router();
 
-// create
+router.post(
+  "/",
+  protect,
+  checkPermission("startersMenu", "create"),
+  upload.single("itemImage"),
+  createStartersMenu,
+);
 
-router.post("/", upload.single("itemImage"), createStartersMenu);
+router.get(
+  "/",
+  protect,
+  checkPermission("startersMenu", "read"),
+  getAllStartersMenu,
+);
 
-// get all
+router.get(
+  "/:id",
+  protect,
+  checkPermission("startersMenu", "read"),
+  getStartersMenuById,
+);
 
-router.get("/", getAllStartersMenu);
+router.put(
+  "/:id",
+  protect,
+  checkPermission("startersMenu", "update"),
+  upload.single("itemImage"),
+  updateStartersMenuById,
+);
 
-// get by id
-
-router.get("/:id", getStartersMenuById);
-
-// update
-
-router.put("/:id", upload.single("itemImage"), updateStartersMenuById);
-
-// delete
-
-router.delete("/:id", deleteStartersMenuById);
+router.delete(
+  "/:id",
+  protect,
+  checkPermission("startersMenu", "delete"),
+  deleteStartersMenuById,
+);
 
 export const startersMenuRouter = router;

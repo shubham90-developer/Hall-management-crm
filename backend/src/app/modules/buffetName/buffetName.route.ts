@@ -6,26 +6,44 @@ import {
   getBuffetNameById,
   updateBuffetNameById,
 } from "./buffetName.controller";
+import { protect } from "../../middlewares/authMiddleware"; // ← added
+import { checkPermission } from "../../middlewares/checkPermission"; // ← added
 
 const router = express.Router();
 
-// create
+router.post(
+  "/",
+  protect,
+  checkPermission("buffetName", "create"),
+  createBuffetName,
+);
 
-router.post("/", createBuffetName);
+router.get(
+  "/",
+  protect,
+  checkPermission("buffetName", "read"),
+  getAllBuffetNames,
+);
 
-// get all
+router.get(
+  "/:id",
+  protect,
+  checkPermission("buffetName", "read"),
+  getBuffetNameById,
+);
 
-router.get("/", getAllBuffetNames);
+router.put(
+  "/:id",
+  protect,
+  checkPermission("buffetName", "update"),
+  updateBuffetNameById,
+);
 
-// get one
-
-router.get("/:id", getBuffetNameById);
-
-// update
-
-router.put("/:id", updateBuffetNameById);
-
-// delete
-router.delete("/:id", deleteBuffetNameById);
+router.delete(
+  "/:id",
+  protect,
+  checkPermission("buffetName", "delete"),
+  deleteBuffetNameById,
+);
 
 export const buffetNameRouter = router;
