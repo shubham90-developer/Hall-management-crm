@@ -16,7 +16,7 @@ const router = express.Router();
 router.post("/", protect, checkPermission("enquiry", "create"), createEnquiry);
 
 // get all
-router.get("/", protect, checkPermission("enquiry", "read"), getAllEnquiry);
+router.get("/", protect, getAllEnquiry);
 
 // search (MUST COME BEFORE :id)
 router.get(

@@ -21,14 +21,14 @@ router.post(
 router.get(
   "/",
   protect,
-  checkPermission("termsConditions", "read"),
+
   getAllTermsConditions,
 );
 
 router.get(
   "/:id",
   protect,
-  checkPermission("termsConditions", "read"),
+
   getTermsConditionsById,
 );
 

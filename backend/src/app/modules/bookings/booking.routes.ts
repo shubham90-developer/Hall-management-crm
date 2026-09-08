@@ -24,13 +24,13 @@ router.get("/", protect, checkPermission("booking", "read"), getAllBookings);
 router.get(
   "/upcoming-external",
   protect,
-  checkPermission("booking", "read"),
+
   getUpcomingExternalBookings,
 );
 router.get(
   "/day-requirements",
   protect,
-  checkPermission("booking", "read"),
+
   getDayRequirements,
 );
 router.delete(
@@ -60,7 +60,7 @@ router.post(
   checkPermission("booking", "update"),
   addHallPayment,
 );
-router.get("/:id", protect, checkPermission("booking", "read"), getBookingById);
+router.get("/:id", protect, getBookingById);
 router.patch(
   "/:id",
   protect,

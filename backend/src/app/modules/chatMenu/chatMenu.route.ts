@@ -20,12 +20,12 @@ router.post(
   CreateChatMenu,
 );
 
-router.get("/", protect, checkPermission("chatMenu", "read"), getAllChatMenu);
+router.get("/", protect, getAllChatMenu);
 
 router.get(
   "/:id",
   protect,
-  checkPermission("chatMenu", "read"),
+
   getChatMenuById,
 );
 

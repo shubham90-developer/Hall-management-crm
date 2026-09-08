@@ -21,14 +21,14 @@ router.post(
 router.get(
   "/",
   protect,
-  checkPermission("buffetName", "read"),
+
   getAllBuffetNames,
 );
 
 router.get(
   "/:id",
   protect,
-  checkPermission("buffetName", "read"),
+
   getBuffetNameById,
 );
 

@@ -21,14 +21,14 @@ router.post(
 router.get(
   "/",
   protect,
-  checkPermission("vegitablesList", "read"),
+
   getAllVegitablesList,
 );
 
 router.get(
   "/:id",
   protect,
-  checkPermission("vegitablesList", "read"),
+
   getVegitablesListById,
 );
 

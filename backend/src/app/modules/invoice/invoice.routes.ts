@@ -13,14 +13,14 @@ import { checkPermission } from "../../middlewares/checkPermission"; // ← adde
 const router = Router();
 
 router.post("/", protect, checkPermission("invoice", "create"), createInvoice);
-router.get("/", protect, checkPermission("invoice", "read"), getAllInvoices);
+router.get("/", protect, getAllInvoices);
 router.get(
   "/booking/:bookingId",
   protect,
-  checkPermission("invoice", "read"),
+
   getInvoiceByBooking,
 );
-router.get("/:id", protect, checkPermission("invoice", "read"), getInvoiceById);
+router.get("/:id", protect, getInvoiceById);
 router.patch(
   "/:id",
   protect,

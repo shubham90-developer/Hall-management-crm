@@ -18,12 +18,12 @@ router.post(
   createOtherList,
 );
 
-router.get("/", protect, checkPermission("otherList", "read"), getAllOtherList);
+router.get("/", protect, getAllOtherList);
 
 router.get(
   "/:id",
   protect,
-  checkPermission("otherList", "read"),
+
   getOtherListById,
 );
 

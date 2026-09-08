@@ -21,14 +21,14 @@ router.post(
 router.get(
   "/",
   protect,
-  checkPermission("crockeryList", "read"),
+
   getAllCrockeryList,
 );
 
 router.get(
   "/:id",
   protect,
-  checkPermission("crockeryList", "read"),
+
   getCrockeryListById,
 );
 

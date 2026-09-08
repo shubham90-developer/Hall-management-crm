@@ -21,13 +21,13 @@ router.post(
 );
 
 // Get all categories
-router.get("/", protect, checkPermission("hallType", "read"), getAllHallType);
+router.get("/", protect, getAllHallType);
 
 // Get a single category by ID
 router.get(
   "/:id",
   protect,
-  checkPermission("hallType", "read"),
+
   getHallTypeById,
 );
 

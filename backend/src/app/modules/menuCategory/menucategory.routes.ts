@@ -21,14 +21,14 @@ router.post(
 router.get(
   "/",
   protect,
-  checkPermission("menuCategory", "read"),
+
   getAllMenuCategory,
 );
 
 router.get(
   "/:id",
   protect,
-  checkPermission("menuCategory", "read"),
+
   getMenuCategoryById,
 );
 

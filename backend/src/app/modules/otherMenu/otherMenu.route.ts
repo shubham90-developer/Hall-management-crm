@@ -18,12 +18,12 @@ router.post(
   createOtherMenu,
 );
 
-router.get("/", protect, checkPermission("otherMenu", "read"), getAllOtherMenu);
+router.get("/", protect, getAllOtherMenu);
 
 router.get(
   "/:id",
   protect,
-  checkPermission("otherMenu", "read"),
+
   getOtherMenuById,
 );
 

@@ -23,14 +23,14 @@ router.post(
 router.get(
   "/",
   protect,
-  checkPermission("startersMenu", "read"),
+
   getAllStartersMenu,
 );
 
 router.get(
   "/:id",
   protect,
-  checkPermission("startersMenu", "read"),
+
   getStartersMenuById,
 );
 

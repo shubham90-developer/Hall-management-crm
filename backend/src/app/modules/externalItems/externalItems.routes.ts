@@ -21,14 +21,14 @@ router.post(
 router.get(
   "/",
   protect,
-  checkPermission("externalItems", "read"),
+
   getAllExternalItems,
 );
 
 router.get(
   "/:id",
   protect,
-  checkPermission("externalItems", "read"),
+
   externalItemsById,
 );
 

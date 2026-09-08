@@ -21,14 +21,14 @@ router.post(
 router.get(
   "/",
   protect,
-  checkPermission("chatCategory", "read"),
+
   getAllChatCategory,
 );
 
 router.get(
   "/:id",
   protect,
-  checkPermission("chatCategory", "read"),
+
   getChatCategoryById,
 );
 

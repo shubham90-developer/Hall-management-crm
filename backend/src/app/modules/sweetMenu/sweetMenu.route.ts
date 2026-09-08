@@ -18,12 +18,12 @@ router.post(
   createSweetMenu,
 );
 
-router.get("/", protect, checkPermission("sweetMenu", "read"), getAllSweetMenu);
+router.get("/", protect, getAllSweetMenu);
 
 router.get(
   "/:id",
   protect,
-  checkPermission("sweetMenu", "read"),
+
   getSweetMenuById,
 );
 

@@ -18,12 +18,12 @@ router.post(
   createDairyList,
 );
 
-router.get("/", protect, checkPermission("dairyList", "read"), getAllDairyList);
+router.get("/", protect, getAllDairyList);
 
 router.get(
   "/:id",
   protect,
-  checkPermission("dairyList", "read"),
+
   getDairyListById,
 );
 

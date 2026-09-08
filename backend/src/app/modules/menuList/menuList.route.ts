@@ -20,12 +20,12 @@ router.post(
   createMenuList,
 );
 
-router.get("/", protect, checkPermission("menuList", "read"), getAllMenuList);
+router.get("/", protect, getAllMenuList);
 
 router.get(
   "/:id",
   protect,
-  checkPermission("menuList", "read"),
+
   getMenuListById,
 );
 

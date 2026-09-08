@@ -21,14 +21,14 @@ router.post(
 router.get(
   "/",
   protect,
-  checkPermission("startersCategory", "read"),
+
   getAllStartersCategory,
 );
 
 router.get(
   "/:id",
   protect,
-  checkPermission("startersCategory", "read"),
+
   getStartersCategoryById,
 );
 

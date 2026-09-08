@@ -5,7 +5,7 @@ import { checkPermission } from "../../middlewares/checkPermission"; // ← adde
 
 const router = express.Router();
 
-router.get("/", protect, checkPermission("gst", "read"), getGst);
+router.get("/", protect, getGst);
 router.patch("/", protect, checkPermission("gst", "update"), updateGst);
 
 export const gstRouter = router;

@@ -21,14 +21,14 @@ router.post(
 router.get(
   "/",
   protect,
-  checkPermission("functionType", "read"),
+
   getAllFunctionType,
 );
 
 router.get(
   "/:id",
   protect,
-  checkPermission("functionType", "read"),
+
   functionTypeById,
 );
 

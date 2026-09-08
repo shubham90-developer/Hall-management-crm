@@ -25,11 +25,20 @@ export const PERMISSION_MODULES = [
   { key: "invoice", label: "Invoice" },
   { key: "dairyList", label: "Dairy List" },
   { key: "role", label: "Roles & Permissions" },
+  { key: "calendar", label: "Calendar" },
+  { key: "enquiry", label: "Enquiry" },
+  { key: "role", label: "Roles & Permissions" },
+  { key: "settings", label: "Settings" },
 ] as const;
 
 export type PermissionModuleKey = (typeof PERMISSION_MODULES)[number]["key"];
 
-export const PERMISSION_ACTIONS = ["create", "read", "update", "delete"] as const;
+export const PERMISSION_ACTIONS = [
+  "create",
+  "read",
+  "update",
+  "delete",
+] as const;
 export type PermissionAction = (typeof PERMISSION_ACTIONS)[number];
 
 export const PERMISSION_MODULE_KEYS = PERMISSION_MODULES.map((m) => m.key);
