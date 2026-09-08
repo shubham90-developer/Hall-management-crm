@@ -1,14 +1,10 @@
 import { MENU_ITEMS } from '@/assets/data/menu-items'
 import type { MenuItemType } from '@/types/menu'
-import { IPermissions, PermissionModuleKey } from '@/store/permissionModules'
-
+import { IPermissions, PermissionModuleKey } from '../store/permissionModules'
 export const getMenuItems = (): MenuItemType[] => {
   return MENU_ITEMS
 }
 
-// Maps a sidebar menu item's `key` (from assets/data/menu-items.ts) to the
-// permission module key it should be gated by. Menu keys with no entry here
-// (dashboard, calendar, section titles, settings, etc.) are always shown.
 const MENU_KEY_TO_MODULE: Partial<Record<string, PermissionModuleKey>> = {
   enquiry: 'enquiry',
   mynote: 'termsConditions',
@@ -31,9 +27,6 @@ const MENU_KEY_TO_MODULE: Partial<Record<string, PermissionModuleKey>> = {
   role: 'role',
 }
 
-// ← added: admin sees everything; a staff login only sees items it has at
-// least "read" access to. Section titles (isTitle) are kept only if at
-// least one of their children remains visible.
 export const filterMenuByPermission = (items: MenuItemType[], isAdmin: boolean, permissions: IPermissions | undefined): MenuItemType[] => {
   if (isAdmin) return items
 

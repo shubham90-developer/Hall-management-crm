@@ -1,6 +1,6 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 import { RootState as IRootState } from '@/store'
-
+import Cookies from 'js-cookie'
 export interface IChatMenuCategory {
   _id: string
   categoryName: string
@@ -21,7 +21,7 @@ export const chatMenuCategoryApi = createApi({
     baseUrl: process.env.NEXT_PUBLIC_API_URL,
     fetchFn: (input, init) => fetch(input, { ...init, cache: 'no-store' }),
     prepareHeaders: (headers, { getState }) => {
-      const token = (getState() as IRootState)?.auth?.token
+      const token = (getState() as IRootState)?.auth?.token || Cookies.get('token')
       if (token) {
         headers.set('Authorization', `Bearer ${token}`)
       }

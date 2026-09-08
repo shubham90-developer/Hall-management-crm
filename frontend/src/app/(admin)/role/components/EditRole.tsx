@@ -86,14 +86,7 @@ const EditRole = ({ role }: { role: IRole }) => {
             <div className="row g-3">
               <div className="col-md-3">
                 <label className="form-label">Employee Name</label>
-                <input
-                  type="text"
-                  className="form-control"
-                  name="employeeName"
-                  onChange={handleFormChange}
-                  value={formData.employeeName}
-                  required
-                />
+                <input type="text" className="form-control" name="employeeName" onChange={handleFormChange} value={formData.employeeName} required />
               </div>
 
               <div className="col-md-3">

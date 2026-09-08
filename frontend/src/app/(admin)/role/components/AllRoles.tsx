@@ -36,10 +36,7 @@ const AllRoles = () => {
 
   // count how many module x action permissions are switched on, for a quick glance
   const countGranted = (permissions: Record<string, Record<string, boolean>> = {}) =>
-    Object.values(permissions).reduce(
-      (sum, modulePerm) => sum + PERMISSION_ACTIONS.filter((a) => modulePerm?.[a]).length,
-      0,
-    )
+    Object.values(permissions).reduce((sum, modulePerm) => sum + PERMISSION_ACTIONS.filter((a) => modulePerm?.[a]).length, 0)
 
   if (isLoading) {
     return <div>Loading....</div>

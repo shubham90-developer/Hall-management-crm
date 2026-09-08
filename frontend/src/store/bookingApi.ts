@@ -190,7 +190,7 @@ export const bookingApi = createApi({
     baseUrl: process.env.NEXT_PUBLIC_API_URL,
     fetchFn: (input, init) => fetch(input, { ...init, cache: 'no-store' }),
     prepareHeaders: (headers, { getState, endpoint }) => {
-      const token = (getState() as IRootState)?.auth?.token || Cookies.get('token') || ''
+      const token = (getState() as IRootState)?.auth?.token || Cookies.get('token') || Cookies.get('token') || ''
 
       if (token) {
         headers.set('Authorization', `Bearer ${token}`)

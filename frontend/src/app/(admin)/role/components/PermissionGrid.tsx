@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { PERMISSION_MODULES, PERMISSION_ACTIONS, IPermissions } from '@/store/permissionModules'
+import { PERMISSION_MODULES, PERMISSION_ACTIONS, PermissionModuleKey, IPermissions } from '@/store/permissionModules'
 
 interface Props {
   value: IPermissions
@@ -9,22 +9,22 @@ interface Props {
 }
 
 const PermissionGrid = ({ value, onChange }: Props) => {
-  const toggle = (moduleKey: string, action: (typeof PERMISSION_ACTIONS)[number]) => {
-    const current = value[moduleKey] || { create: false, read: false, update: false, delete: false }
+  const toggle = (moduleKey: PermissionModuleKey, action: (typeof PERMISSION_ACTIONS)[number]) => {
+    const current = value[moduleKey] ?? { create: false, read: false, update: false, delete: false }
     onChange({
       ...value,
       [moduleKey]: { ...current, [action]: !current[action] },
     })
   }
 
-  const toggleAllForModule = (moduleKey: string, checked: boolean) => {
+  const toggleAllForModule = (moduleKey: PermissionModuleKey, checked: boolean) => {
     onChange({
       ...value,
       [moduleKey]: { create: checked, read: checked, update: checked, delete: checked },
     })
   }
 
-  const isModuleFullyChecked = (moduleKey: string) => {
+  const isModuleFullyChecked = (moduleKey: PermissionModuleKey) => {
     const perm = value[moduleKey]
     return !!perm && PERMISSION_ACTIONS.every((a) => perm[a])
   }
@@ -49,12 +49,7 @@ const PermissionGrid = ({ value, onChange }: Props) => {
               <td>{mod.label}</td>
               {PERMISSION_ACTIONS.map((action) => (
                 <td key={action} className="text-center">
-                  <input
-                    type="checkbox"
-                    className="form-check-input"
-                    checked={!!value[mod.key]?.[action]}
-                    onChange={() => toggle(mod.key, action)}
-                  />
+                  <input type="checkbox" className="form-check-input" checked={!!value[mod.key]?.[action]} onChange={() => toggle(mod.key, action)} />
                 </td>
               ))}
               <td className="text-center">

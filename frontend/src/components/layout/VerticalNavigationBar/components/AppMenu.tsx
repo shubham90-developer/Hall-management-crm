@@ -1,11 +1,12 @@
 'use client'
 import IconifyIcon from '@/components/wrappers/IconifyIcon'
-import { findAllParent, findMenuItem, getMenuItemFromURL } from '@/helpers/Manu'
+import { findAllParent, findMenuItem, filterMenuByPermission, getMenuItemFromURL } from '@/helpers/Manu'
+import { useAppSelector } from '@/hooks/useAppSelector'
 import { MenuItemType, SubMenus } from '@/types/menu'
 import clsx from 'clsx'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Fragment, MouseEvent, useCallback, useEffect, useState } from 'react'
+import { Fragment, MouseEvent, useCallback, useEffect, useMemo, useState } from 'react'
 import { Collapse } from 'react-bootstrap'
 
 const MenuItemWithChildren = ({ item, className, linkClassName, subMenuClassName, activeMenuItems, toggleMenu }: SubMenus) => {
@@ -103,9 +104,12 @@ type AppMenuProps = {
 const AppMenu = ({ menuItems }: AppMenuProps) => {
   const pathname = usePathname()
 
+  const user = useAppSelector((state) => state.auth.user)
+  const visibleMenuItems = useMemo(() => filterMenuByPermission(menuItems, user?.role === 'admin', user?.permissions), [menuItems, user])
+
   const [activeMenuItems, setActiveMenuItems] = useState<Array<string>>([])
   const toggleMenu = (menuItem: MenuItemType, show: boolean) => {
-    if (show) setActiveMenuItems([menuItem.key, ...findAllParent(menuItems, menuItem)])
+    if (show) setActiveMenuItems([menuItem.key, ...findAllParent(visibleMenuItems, menuItem)])
   }
 
   const getActiveClass = useCallback(
@@ -117,12 +121,12 @@ const AppMenu = ({ menuItems }: AppMenuProps) => {
 
   const activeMenu = useCallback(() => {
     const trimmedURL = pathname?.replaceAll('', '')
-    const matchingMenuItem = getMenuItemFromURL(menuItems, trimmedURL)
+    const matchingMenuItem = getMenuItemFromURL(visibleMenuItems, trimmedURL)
 
     if (matchingMenuItem) {
-      const activeMt = findMenuItem(menuItems, matchingMenuItem.key)
+      const activeMt = findMenuItem(visibleMenuItems, matchingMenuItem.key)
       if (activeMt) {
-        setActiveMenuItems([activeMt.key, ...findAllParent(menuItems, activeMt)])
+        setActiveMenuItems([activeMt.key, ...findAllParent(visibleMenuItems, activeMt)])
       }
 
       setTimeout(() => {
@@ -160,15 +164,15 @@ const AppMenu = ({ menuItems }: AppMenuProps) => {
         animateScroll()
       }
     }
-  }, [pathname, menuItems])
+  }, [pathname, visibleMenuItems])
 
   useEffect(() => {
-    if (menuItems && menuItems.length > 0) activeMenu()
-  }, [activeMenu, menuItems])
+    if (visibleMenuItems && visibleMenuItems.length > 0) activeMenu()
+  }, [activeMenu, visibleMenuItems])
 
   return (
     <ul className="navbar-nav" id="navbar-nav">
-      {(menuItems || []).map((item, idx) => {
+      {(visibleMenuItems || []).map((item, idx) => {
         return (
           <Fragment key={item.key + idx}>
             {item.isTitle ? (

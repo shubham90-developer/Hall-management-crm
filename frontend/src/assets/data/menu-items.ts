@@ -204,7 +204,7 @@ export const MENU_ITEMS: MenuItemType[] = [
     key: 'role',
     label: 'Roles',
     icon: 'solar:user-speak-rounded-bold-duotone',
-    url: '/roles',
+    url: '/role',
   },
 
   {

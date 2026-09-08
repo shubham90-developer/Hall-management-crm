@@ -1,7 +1,7 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 import { RootState as IRootState } from '@/store'
 import { IPermissions } from './permissionModules'
-
+import Cookies from 'js-cookie'
 export interface IRole {
   _id: string
   employeeName: string
@@ -41,7 +41,7 @@ export const roleApi = createApi({
     baseUrl: process.env.NEXT_PUBLIC_API_URL,
 
     prepareHeaders: (headers, { getState }) => {
-      const token = (getState() as IRootState)?.auth?.token
+      const token = (getState() as IRootState)?.auth?.token || Cookies.get('token')
       if (token) {
         headers.set('Authorization', `Bearer ${token}`)
       }

@@ -95,7 +95,7 @@ export const authApi = createApi({
     baseUrl: process.env.NEXT_PUBLIC_API_URL,
 
     prepareHeaders: (headers, { getState }) => {
-      const token = (getState() as IRootState)?.auth?.token || Cookies.get('token') || ''
+      const token = (getState() as IRootState)?.auth?.token || Cookies.get('token') || Cookies.get('token') || ''
 
       if (token) {
         headers.set('Authorization', `Bearer ${token}`)

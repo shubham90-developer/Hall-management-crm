@@ -1,6 +1,6 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 import { RootState as IRootState } from '@/store'
-
+import Cookies from 'js-cookie'
 export interface ISetting {
   _id?: string
   currentPassword: string
@@ -21,7 +21,7 @@ export const settingApi = createApi({
     baseUrl: 'http://31.97.207.6:8090/v1/api',
 
     prepareHeaders: (headers, { getState }) => {
-      const token = (getState() as IRootState)?.auth?.token
+      const token = (getState() as IRootState)?.auth?.token || Cookies.get('token')
 
       if (token) {
         headers.set('Authorization', `Bearer ${token}`)
