@@ -1,7 +1,7 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 import { RootState as IRootState } from '@/store'
 import Cookies from 'js-cookie'
-
+import { setCredentials } from './authSlice'
 export interface INumberSettings {
   prefix: string
   separator: string
@@ -131,6 +131,15 @@ export const authApi = createApi({
         method: 'GET',
       }),
       transformResponse: (response: { data: IUser }) => response.data,
+      async onQueryStarted(_, { dispatch, queryFulfilled, getState }) {
+        try {
+          const { data: user } = await queryFulfilled
+          const token = (getState() as IRootState)?.auth?.token || Cookies.get('token') || ''
+          dispatch(setCredentials({ user, token }))
+        } catch {
+          // invalid/expired token — leave state as-is
+        }
+      },
     }),
     updateLogo: builder.mutation<IUser, FormData>({
       query: (formData) => ({

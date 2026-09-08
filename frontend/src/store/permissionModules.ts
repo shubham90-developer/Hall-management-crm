@@ -1,5 +1,5 @@
-// Keep this in sync with backend/src/app/modules/role/role.constants.ts
 export const PERMISSION_MODULES = [
+  { key: 'calendar', label: 'Calendar' },
   { key: 'enquiry', label: 'Enquiry' },
   { key: 'booking', label: 'Bookings' },
   { key: 'termsConditions', label: 'Terms & Conditions' },
@@ -23,6 +23,7 @@ export const PERMISSION_MODULES = [
   { key: 'invoice', label: 'Invoice' },
   { key: 'dairyList', label: 'Dairy List' },
   { key: 'role', label: 'Roles & Permissions' },
+  { key: 'settings', label: 'Settings' },
 ] as const
 
 export type PermissionModuleKey = (typeof PERMISSION_MODULES)[number]['key']

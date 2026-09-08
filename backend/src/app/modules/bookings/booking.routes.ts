@@ -20,7 +20,7 @@ const router = Router();
 
 // ← every route now goes through protect + checkPermission("booking", <action>)
 router.post("/", protect, checkPermission("booking", "create"), createBooking);
-router.get("/", protect, checkPermission("booking", "read"), getAllBookings);
+router.get("/", protect, getAllBookings);
 router.get(
   "/upcoming-external",
   protect,

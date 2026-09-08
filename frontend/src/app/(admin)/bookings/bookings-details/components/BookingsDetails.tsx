@@ -7,6 +7,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { useGetBookingByIdQuery, useDeleteBookingMutation } from '@/store/bookingApi'
 import Swal from 'sweetalert2'
 import PricingModal from '@/app/(admin)/apps/calendar/components/PricingModal'
+import { toast } from 'react-toastify'
 
 const minutesToTime = (minutes: number): string => {
   const h = Math.floor(minutes / 60)
@@ -46,9 +47,10 @@ const BookingsDetails = () => {
     if (!result.isConfirmed) return
     try {
       await deleteBooking(id as string).unwrap()
+      toast.success(`${isParcel ? 'Parcel' : 'Booking'} deleted successfully`)
       router.push(isParcel ? '/parcels' : '/bookings')
-    } catch (error) {
-      console.error('Delete failed:', error)
+    } catch (error: any) {
+      toast.error(error?.data?.message || 'Something went wrong')
     }
   }
 

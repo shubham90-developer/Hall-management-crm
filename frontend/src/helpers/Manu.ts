@@ -6,11 +6,15 @@ export const getMenuItems = (): MenuItemType[] => {
 }
 
 const MENU_KEY_TO_MODULE: Partial<Record<string, PermissionModuleKey>> = {
+  calendar: 'calendar',
   enquiry: 'enquiry',
   mynote: 'termsConditions',
   'function-name': 'functionType',
   'hall-type': 'hallType',
   'buffet-name': 'buffetName',
+  'vegetables-requirements': 'vegitablesList',
+  'grocery-requirements': 'grosaryList',
+  'dairy-requirements': 'dairyList',
   'menu-category': 'menuCategory',
   'menu-list': 'menuList',
   'sweet-menu': 'sweetMenu',
@@ -18,13 +22,11 @@ const MENU_KEY_TO_MODULE: Partial<Record<string, PermissionModuleKey>> = {
   'startes-menu': 'startersMenu',
   'chat-menu': 'chatMenu',
   'crockery-list': 'crockeryList',
-  'grocery-list': 'grosaryList',
-  'vegetables-list': 'vegitablesList',
-  'dairy-list': 'dairyList',
   'other-list': 'otherList',
   GST: 'gst',
   Invoices: 'invoice',
   role: 'role',
+  'general-settings': 'settings',
 }
 
 export const filterMenuByPermission = (items: MenuItemType[], isAdmin: boolean, permissions: IPermissions | undefined): MenuItemType[] => {
