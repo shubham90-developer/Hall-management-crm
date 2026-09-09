@@ -19,6 +19,10 @@ const HallTypeSchema: Schema = new Schema(
       type: Boolean,
       default: false,
     },
+    isFullHall: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,

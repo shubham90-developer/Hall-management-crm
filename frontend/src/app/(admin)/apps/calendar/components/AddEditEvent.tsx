@@ -515,7 +515,6 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
     }
   }
 
-  // ── Update Step 1 ────────────────────────────────────────────────
   const handleUpdateBooking = async () => {
     try {
       if (!bookingId) return
@@ -540,10 +539,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
       setCreatedBooking(result)
       toast.success('Booking updated!')
       toggle()
-
-      if (basicForm.bookingType === 'Booking' && result.status !== 'Pencil') {
-        setShowHallPricingModal(true)
-      }
+      // ✅ removed the auto-opening of the Hall Pricing modal on update
     } catch (error: any) {
       toast.error(error?.data?.message || 'Something went wrong')
     }
