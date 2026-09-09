@@ -20,7 +20,7 @@ const NOTIFY_ITEMS = ["ढोकळा", "सुरळीवाडी", "मो�
 
 const checkHallConflict = async (
   hall: string,
-  bookingDate: Date,
+  functionDate: Date,
   startTime: number,
   endTime: number,
   excludeBookingId?: string,
@@ -28,12 +28,18 @@ const checkHallConflict = async (
   const hallData = await HallType.findById(hall);
   if (!hallData) throw new appError("Hall not found", 404);
 
+  const dayStart = new Date(functionDate);
+  dayStart.setHours(0, 0, 0, 0);
+  const dayEnd = new Date(dayStart);
+  dayEnd.setHours(23, 59, 59, 999);
+
   const baseQuery: any = {
-    bookingDate,
+    functionDate: { $gte: dayStart, $lte: dayEnd },
     status: { $ne: "Cancelled" },
     ...(excludeBookingId && { _id: { $ne: excludeBookingId } }),
   };
-  if (hallData.hallName === "Full Hall") {
+
+  if (hallData.isFullHall) {
     const anyBooking = await Booking.findOne(baseQuery);
     if (anyBooking)
       throw new appError(
@@ -42,7 +48,7 @@ const checkHallConflict = async (
       );
   }
 
-  const fullHall = await HallType.findOne({ hallName: "Full Hall" });
+  const fullHall = await HallType.findOne({ isFullHall: true });
   if (fullHall) {
     const fullHallBooked = await Booking.findOne({
       ...baseQuery,
@@ -95,7 +101,6 @@ export const createBooking = async (
   try {
     const { hall, startTime, endTime, bookingType, ...rest } =
       BasicBookingValidation.parse(req.body);
-    const bookingDate = new Date();
 
     let bookingNo: string;
 
@@ -118,7 +123,7 @@ export const createBooking = async (
         );
         return;
       }
-      await checkHallConflict(hall, bookingDate, startTime, endTime);
+      await checkHallConflict(hall, rest.functionDate, startTime, endTime);
       bookingNo = await User.generateNumber(
         (req.user as IUserPayload).id,
         "bookingNoSettings",
@@ -126,13 +131,12 @@ export const createBooking = async (
     }
 
     const newBooking = new Booking({
+      ...rest,
       hall: bookingType === "Parcel" ? undefined : hall,
-      bookingDate,
       startTime: bookingType === "Parcel" ? undefined : startTime,
       endTime: bookingType === "Parcel" ? undefined : endTime,
       bookingType,
       bookingNo,
-      ...rest,
     });
     await newBooking.save();
 
@@ -283,14 +287,14 @@ export const updateBooking = async (
 
       if (effectiveType === "Booking") {
         const hall = validateData.hall ?? existingBooking.hall?.toString();
-        const bookingDate =
-          validateData.bookingDate ?? existingBooking.bookingDate;
+        const functionDate =
+          validateData.functionDate ?? existingBooking.functionDate;
         const startTime = validateData.startTime ?? existingBooking.startTime;
         const endTime = validateData.endTime ?? existingBooking.endTime;
 
         await checkHallConflict(
           hall as string,
-          bookingDate,
+          functionDate as Date,
           startTime as number,
           endTime as number,
           bookingId,
