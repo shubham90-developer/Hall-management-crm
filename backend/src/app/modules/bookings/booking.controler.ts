@@ -8,6 +8,7 @@ import {
   PricingBookingValidation,
   CrockeryBookingValidation,
   HallPaymentValidation,
+  CateringPaymentValidation,
 } from "./booking.validation";
 
 import { HallType } from "../hallType/hallType.model";

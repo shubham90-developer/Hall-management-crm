@@ -16,6 +16,22 @@ export interface IHallPayment {
   paidOn: Date;
 }
 
+export interface ICateringPayment {
+  receiptNo: string;
+  amount: number;
+  paymentMethod: string;
+  paymentDetails?: {
+    chequeBankName?: string;
+    chequeNo?: string;
+    chequeDate?: Date;
+    chequeBranch?: string;
+    upiId?: string;
+    upiDate?: Date;
+    screenshotUrl?: string;
+  };
+  paidOn: Date;
+}
+
 export interface IBooking extends Document {
   bookingNo: string;
   bookingType: "Booking" | "Parcel";
@@ -67,6 +83,8 @@ export interface IBooking extends Document {
   gst: number;
   hallPayments: IHallPayment[];
   hallAmountPaid: number;
+  cateringPayments: ICateringPayment[];
+  cateringAmountPaid: number;
   mealTime: string | null;
   grandTotal: number;
   discount: number;
