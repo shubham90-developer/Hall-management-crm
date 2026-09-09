@@ -12,6 +12,9 @@ import {
   uploadHallPaymentScreenshot,
   addHallPayment,
   deleteHallPayment,
+  addCateringPayment,
+  deleteCateringPayment,
+  uploadCateringPaymentScreenshot,
 } from "./booking.controler";
 import { upload } from "../../config/cloudinary";
 import { protect } from "../../middlewares/authMiddleware";
@@ -78,6 +81,26 @@ router.delete(
   protect,
   checkPermission("booking", "delete"),
   deleteBooking,
+);
+
+router.delete(
+  "/:id/catering-payment/:paymentId",
+  protect,
+  checkPermission("booking", "delete"),
+  deleteCateringPayment,
+);
+router.patch(
+  "/:id/catering-payment-screenshot",
+  protect,
+  checkPermission("booking", "update"),
+  upload.single("screenshot"),
+  uploadCateringPaymentScreenshot,
+);
+router.post(
+  "/:id/catering-payment",
+  protect,
+  checkPermission("booking", "update"),
+  addCateringPayment,
 );
 
 export const bookingRouter = router;

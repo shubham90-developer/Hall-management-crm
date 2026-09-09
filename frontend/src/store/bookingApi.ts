@@ -17,6 +17,15 @@ export interface IHallPayment {
   paidOn: string
 }
 
+export interface ICateringPayment {
+  _id?: string
+  receiptNo: string
+  amount: number
+  paymentMethod: string
+  paymentDetails?: IPaymentDetails
+  paidOn: string
+}
+
 export interface IPaymentDetails {
   chequeBankName?: string
   chequeNo?: string
@@ -89,6 +98,9 @@ export interface IBooking {
   gst?: number
   hallPayments?: IHallPayment[]
   hallAmountPaid?: number
+  cateringPayments?: ICateringPayment[]
+  cateringAmountPaid?: number
+  cateringPaymentDetails?: IPaymentDetails
   grandTotal?: number
   discount?: number
   finalAmount?: number
@@ -196,7 +208,7 @@ export const bookingApi = createApi({
         headers.set('Authorization', `Bearer ${token}`)
       }
 
-      if (endpoint !== 'uploadPaymentScreenshot' && endpoint !== 'uploadHallPaymentScreenshot') {
+      if (endpoint !== 'uploadPaymentScreenshot' && endpoint !== 'uploadHallPaymentScreenshot' && endpoint !== 'uploadCateringPaymentScreenshot') {
         headers.set('Content-Type', 'application/json')
       }
       return headers
@@ -365,6 +377,44 @@ export const bookingApi = createApi({
       transformResponse: (response: any) => response.data,
       invalidatesTags: ['Booking'],
     }),
+    uploadCateringPaymentScreenshot: builder.mutation<IBooking, { id: string; file: File }>({
+      query: ({ id, file }) => {
+        const formData = new FormData()
+        formData.append('screenshot', file)
+        return {
+          url: `/booking/${id}/catering-payment-screenshot`,
+          method: 'PATCH',
+          body: formData,
+        }
+      },
+      transformResponse: (response: IBookingResponse) => response.data as IBooking,
+      invalidatesTags: ['Booking'],
+    }),
+    addCateringPayment: builder.mutation<
+      { booking: IBooking; payment: ICateringPayment },
+      {
+        id: string
+        amount: number
+        paymentMethod: string
+        paymentDetails?: IPaymentDetails
+      }
+    >({
+      query: ({ id, ...body }) => ({
+        url: `/booking/${id}/catering-payment`,
+        method: 'POST',
+        body,
+      }),
+      transformResponse: (response: any) => response.data,
+      invalidatesTags: ['Booking'],
+    }),
+    deleteCateringPayment: builder.mutation<IBooking, { id: string; paymentId: string }>({
+      query: ({ id, paymentId }) => ({
+        url: `/booking/${id}/catering-payment/${paymentId}`,
+        method: 'DELETE',
+      }),
+      transformResponse: (response: any) => response.data,
+      invalidatesTags: ['Booking'],
+    }),
   }),
 })
 
@@ -385,4 +435,7 @@ export const {
   useUploadHallPaymentScreenshotMutation,
   useAddHallPaymentMutation,
   useDeleteHallPaymentMutation,
+  useUploadCateringPaymentScreenshotMutation,
+  useAddCateringPaymentMutation,
+  useDeleteCateringPaymentMutation,
 } = bookingApi

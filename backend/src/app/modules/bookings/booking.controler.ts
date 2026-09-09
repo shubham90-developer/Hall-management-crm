@@ -888,3 +888,147 @@ export const deleteHallPayment = async (
     next(error);
   }
 };
+
+export const uploadCateringPaymentScreenshot = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const bookingId = req.params.id as string;
+
+    if (!req.file) {
+      next(new appError("No screenshot file provided", 400));
+      return;
+    }
+
+    const screenshotUrl = (req.file as any).path;
+
+    const updated = await Booking.findByIdAndUpdate(
+      bookingId,
+      { $set: { "cateringPaymentDetails.screenshotUrl": screenshotUrl } },
+      { new: true },
+    );
+
+    if (!updated) {
+      next(new appError("Booking not found", 404));
+      return;
+    }
+
+    res.json({
+      success: true,
+      statusCode: 200,
+      message: "Catering payment screenshot uploaded",
+      data: updated,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const addCateringPayment = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const bookingId = req.params.id as string;
+    const { amount, paymentMethod, paymentDetails } =
+      CateringPaymentValidation.parse(req.body);
+
+    const booking = await Booking.findById(bookingId);
+    if (!booking) {
+      next(new appError("Booking not found", 404));
+      return;
+    }
+
+    const alreadyPaid = Number(booking.cateringAmountPaid || 0);
+    const totalDue = Number(booking.finalAmount || 0);
+    const pending = totalDue - alreadyPaid;
+
+    if (amount > pending) {
+      next(
+        new appError(
+          `Amount exceeds pending catering amount (₹${pending})`,
+          400,
+        ),
+      );
+      return;
+    }
+
+    const counter = await Counter.findOneAndUpdate(
+      { name: "cateringReceipt" },
+      { $inc: { seq: 1 } },
+      { new: true, upsert: true },
+    );
+    const receiptNo = `CR-${String(counter!.seq).padStart(4, "0")}`;
+
+    const payment = {
+      receiptNo,
+      amount,
+      paymentMethod,
+      paymentDetails,
+      paidOn: new Date(),
+    };
+
+    booking.cateringPayments.push(payment as any);
+    booking.cateringAmountPaid = alreadyPaid + amount;
+    await booking.save();
+
+    res.status(201).json({
+      success: true,
+      statusCode: 201,
+      message: "Payment recorded successfully",
+      data: {
+        booking,
+        payment: booking.cateringPayments[booking.cateringPayments.length - 1],
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const deleteCateringPayment = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { id, paymentId } = req.params;
+
+    const booking = await Booking.findById(id);
+    if (!booking) {
+      next(new appError("Booking not found", 404));
+      return;
+    }
+
+    const exists = booking.cateringPayments.some(
+      (p: any) => p._id.toString() === paymentId,
+    );
+    if (!exists) {
+      next(new appError("Payment record not found", 404));
+      return;
+    }
+
+    booking.cateringPayments = booking.cateringPayments.filter(
+      (p: any) => p._id.toString() !== paymentId,
+    ) as any;
+
+    booking.cateringAmountPaid = booking.cateringPayments.reduce(
+      (sum: number, p: any) => sum + Number(p.amount || 0),
+      0,
+    );
+
+    await booking.save();
+
+    res.json({
+      success: true,
+      statusCode: 200,
+      message: "Payment deleted successfully",
+      data: booking,
+    });
+  } catch (error) {
+    next(error);
+  }
+};

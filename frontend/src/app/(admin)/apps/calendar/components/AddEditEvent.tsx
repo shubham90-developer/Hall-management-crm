@@ -32,7 +32,7 @@ import { useRouter } from 'next/navigation'
 import { useCreateInvoiceMutation } from '@/store/invoiceApi'
 import InvoiceAmountDetails from '@/app/(admin)/invoice/amountDetails'
 import { useGetMeQuery } from '@/store/authApi'
-type TabType = 'booking' | 'menu' | 'view' | 'pricing' | 'invoice' | 'hallBill'
+type TabType = 'booking' | 'menu' | 'view' | 'pricing' | 'invoice' | 'hallBill' | 'cateringBill'
 
 interface Props {
   open: boolean
@@ -684,6 +684,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
     { id: 'view' as TabType, icon: '📋', title: `View ${entityLabel}`, desc: `Review ${entityLabel} Summary` },
     { id: 'invoice' as TabType, icon: '🧾', title: 'Create Invoice', desc: `Generate Invoice for this ${entityLabel}` },
     { id: 'hallBill' as TabType, icon: '🧾', title: 'Hall Bill', desc: 'View & Update Hall Pricing' },
+    { id: 'cateringBill' as TabType, icon: '🍽️', title: 'Catering Bill', desc: 'View & Update Catering Pricing' },
   ]
 
   return (
@@ -1587,6 +1588,46 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                 </button>
                 <button type="button" className="btn btn-warning" onClick={() => setShowHallPricingModal(true)}>
                   ✏️ Update Hall Pricing
+                </button>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'cateringBill' && existingBooking && (
+            <div className="card border-0 shadow-sm">
+              <div className="card-header bg-info-subtle">
+                <h5 className="mb-0">🍽️ Catering Bill</h5>
+              </div>
+              <div className="card-body">
+                <Row className="g-3">
+                  <Col md={4}>
+                    <div className="text-muted small">Final Amount</div>
+                    <div className="fw-semibold">₹{existingBooking.finalAmount || 0}</div>
+                  </Col>
+                  <Col md={4}>
+                    <div className="text-muted small">GST</div>
+                    <div className="fw-semibold">₹{existingBooking.gst || 0}</div>
+                  </Col>
+                  <Col md={4}>
+                    <div className="text-muted small">Advance Paid</div>
+                    <div className="fw-semibold">₹{existingBooking.cateringAmountPaid || 0}</div>
+                  </Col>
+                  <Col md={4}>
+                    <div className="text-muted small">Pending Amount</div>
+                    <div className="fw-semibold">₹{Math.max((existingBooking.finalAmount || 0) - (existingBooking.cateringAmountPaid || 0), 0)}</div>
+                  </Col>
+                  <Col md={4}>
+                    <div className="text-muted small">Discount</div>
+                    <div className="fw-semibold">₹{existingBooking.discount || 0}</div>
+                  </Col>
+                </Row>
+              </div>
+              <div className="card-footer d-flex justify-content-end gap-2">
+                <button type="button" className="btn btn-outline-primary" onClick={() => router.push(`/cateringPayments/${existingBooking._id}`)}>
+                  📄 View All Payments
+                </button>
+                <button type="button" className="btn btn-outline-secondary" onClick={() => setActiveTab('pricing')}>
+                  ✏️ Update Pricing
                 </button>
               </div>
             </div>
