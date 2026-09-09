@@ -172,6 +172,8 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
     const m = (minutes % 60).toString().padStart(2, '0')
     return `${h}:${m}`
   }
+  const hallPending = Math.max((existingBooking?.hallFinalAmount || 0) - (existingBooking?.hallAmountPaid || 0), 0)
+  const cateringPending = Math.max((existingBooking?.finalAmount || 0) - (existingBooking?.cateringAmountPaid || 0), 0)
   const sanitizeIds = (ids: any[]): string[] => ids.map((id) => (typeof id === 'object' ? id._id || id.menuId?._id || id.menuId : id)).filter(Boolean)
   const extractMenuIds = (menuArr: any[]): string[] => menuArr.map((m) => (typeof m.menuId === 'object' ? m.menuId?._id : m.menuId)).filter(Boolean)
   // ── Phone search ─────────────────────────────────────────────────
@@ -691,11 +693,19 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
     <>
       <Modal show={open && mainModalVisible} onHide={toggle} size="xl" centered>
         <ModalHeader closeButton>
-          <ModalTitle>
-            {isEditable
-              ? `✏️ Edit ${basicForm.bookingType === 'Parcel' ? 'Parcel' : 'Booking'}`
-              : `📅 Add ${basicForm.bookingType === 'Parcel' ? 'Parcel' : 'Booking'}`}
-          </ModalTitle>
+          <div className="d-flex align-items-center justify-content-between w-100 me-2">
+            <ModalTitle>
+              {isEditable
+                ? `✏️ Edit ${basicForm.bookingType === 'Parcel' ? 'Parcel' : 'Booking'}`
+                : `📅 Add ${basicForm.bookingType === 'Parcel' ? 'Parcel' : 'Booking'}`}
+            </ModalTitle>
+            {isEditable && existingBooking && (
+              <div className="d-flex gap-2">
+                {hallPending > 0 && <span className="badge bg-danger-subtle text-danger">Hall Due: ₹{hallPending}</span>}
+                {cateringPending > 0 && <span className="badge bg-warning-subtle text-warning">Catering Due: ₹{cateringPending}</span>}
+              </div>
+            )}
+          </div>
         </ModalHeader>
 
         <ModalBody>

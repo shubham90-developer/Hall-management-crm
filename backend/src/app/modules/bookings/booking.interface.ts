@@ -105,6 +105,15 @@ export interface IBooking extends Document {
     upiDate?: Date;
     screenshotUrl?: string;
   };
+  cateringPaymentDetails?: {
+    chequeBankName?: string;
+    chequeNo?: string;
+    chequeDate?: Date;
+    chequeBranch?: string;
+    upiId?: string;
+    upiDate?: Date;
+    screenshotUrl?: string;
+  };
   noOfBuffets: number;
   crockeryList: {
     name: string;

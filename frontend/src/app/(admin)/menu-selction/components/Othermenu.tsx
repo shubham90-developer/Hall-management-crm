@@ -2,7 +2,9 @@ import CustomFlatpickr from '@/components/CustomFlatpickr'
 import React, { useState } from 'react'
 import { Card, CardBody, CardHeader } from 'react-bootstrap'
 import { IOtherList } from '@/store/otherListApi'
-
+import { useUpdateOtherListMutation } from '@/store/otherListApi'
+import { toast } from 'react-toastify'
+import Swal from 'sweetalert2'
 export const SEATING_PRICES: Record<string, number> = {
   Basic: 0,
   Standard: 15,
@@ -18,6 +20,8 @@ interface Props {
 }
 
 const OtherMenu = ({ otherList, selectedOther, onOtherChange, seatingArrangement, onSeatingChange }: Props) => {
+  const [updateOtherList, { isLoading: updatingPrice }] = useUpdateOtherListMutation()
+
   const isSelected = (id: string) => selectedOther.some((o) => o.id === id)
 
   const toggleItem = (id: string) => {
@@ -39,6 +43,30 @@ const OtherMenu = ({ otherList, selectedOther, onOtherChange, seatingArrangement
   const getQty = (id: string) => selectedOther.find((o) => o.id === id)?.qty ?? 1
   const getTime = (id: string, field: 'startTime' | 'endTime') => selectedOther.find((o) => o.id === id)?.[field] || ''
 
+  const handlePriceUpdate = async (item: IOtherList, newPrice: string) => {
+    if (newPrice === '' || Number(newPrice) < 0 || isNaN(Number(newPrice))) {
+      toast.error('Please enter a valid price')
+      return
+    }
+    if (newPrice === String(item.price)) return // nothing changed, skip the call
+
+    const confirm = await Swal.fire({
+      title: 'Update master price?',
+      text: `This will change "${item.itemName}" price to ₹${newPrice} everywhere it's used.`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, update',
+    })
+    if (!confirm.isConfirmed) return
+
+    try {
+      await updateOtherList({ id: item._id, data: { price: newPrice } as any }).unwrap()
+      toast.success(`Price updated to ₹${newPrice}`)
+    } catch (err: any) {
+      toast.error(err?.data?.message || 'Failed to update price')
+    }
+  }
+
   return (
     <Card>
       <CardHeader as="h4" className="text-dark">
@@ -59,7 +87,6 @@ const OtherMenu = ({ otherList, selectedOther, onOtherChange, seatingArrangement
             </thead>
             <tbody>
               {otherList.map((item) => {
-                console.log('otherList item:', item) // ← add this
                 return (
                   <tr key={item._id}>
                     <td>
@@ -68,7 +95,19 @@ const OtherMenu = ({ otherList, selectedOther, onOtherChange, seatingArrangement
                       </div>
                     </td>
                     <td className="fw-bold text-dark">{item.itemName}</td>
-                    <td>₹{item.price}/-</td>
+                    <td>
+                      <div className="input-group" style={{ width: 130 }}>
+                        <span className="input-group-text">₹</span>
+                        <input
+                          type="number"
+                          min={0}
+                          className="form-control"
+                          disabled={updatingPrice}
+                          defaultValue={item.price}
+                          onBlur={(e) => handlePriceUpdate(item, e.target.value)}
+                        />
+                      </div>
+                    </td>
                     <td>
                       <input
                         type="number"

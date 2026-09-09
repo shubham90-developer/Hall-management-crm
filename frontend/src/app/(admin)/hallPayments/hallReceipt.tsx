@@ -198,8 +198,7 @@ const HallReceipt = ({ booking, payment, services, guests, gstAmount = 0, discou
   // Fall back to the bundled logo if the company hasn't uploaded one —
   // an empty/'--' src renders as a broken image icon.
   const logoSrc = currentUser?.logo || logoDark.src
-
-  const grandTotal = booking?.hallFinalAmount || 0
+  const grandTotal = Number(payment?.amount || 0)
   const advancePaid = booking?.hallAmountPaid || 0
   const pending = Math.max(grandTotal - advancePaid, 0)
   const subtotal = Math.max(grandTotal - gstAmount + discountAmount, 0)
