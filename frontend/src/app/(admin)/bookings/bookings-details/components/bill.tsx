@@ -197,9 +197,9 @@ const Bill = ({ bookingId }: Props) => {
       email: currentUser?.companyEmail || '--',
       address: currentUser?.companyAddress || '--',
       gst: currentUser?.companyGst || '--',
-      logo: currentUser?.secondaryLogo || '',
+      logo: currentUser?.logo || '',
     },
-    items: [{ id: 1, item: 'Hall Charges', qty: 1, price: booking?.hallAmount || 0 }],
+    items: [{ id: 1, item: 'Hall Rent', qty: 1, price: booking?.hallAmount || 0 }],
   }
 
   const hallAmount = booking?.hallAmount || 0
@@ -534,11 +534,16 @@ const Bill = ({ bookingId }: Props) => {
                 <div className="bill-header">
                   <div className="bill-header-left">
                     <div>
-                      <img src={bill.company.logo} alt="Hall logo" className="bill-logo" />
+                      <img src={bill.company.logo} alt="Hall logo" className="bill-logo mb-2" />
+
                       {/* <div className="bill-company-name">{bill.company.name}</div> */}
                       <p className="bill-company-meta">
-                        {bill.company.address}
-                        <br />
+                        {bill.company.address?.match(/.{1,50}/g)?.map((part, index) => (
+                          <React.Fragment key={index}>
+                            {part}
+                            <br />
+                          </React.Fragment>
+                        ))}
                         📞 {bill.company.phone} {bill.company.email ? `· ✉️ ${bill.company.email}` : ''}
                         <br />
                         🧾 GSTIN: {bill.company.gst}
@@ -547,7 +552,7 @@ const Bill = ({ bookingId }: Props) => {
                     </div>
                   </div>
                   <div>
-                    <div className="bill-title">HALL BILL</div>
+                    <div className="bill-title">Tax Invoice</div>
                     <div className="text-end mb-2">
                       <span className="status-chip" style={{ background: statusStyle.bg, color: statusStyle.fg }}>
                         {statusStyle.label}
@@ -600,6 +605,7 @@ const Bill = ({ bookingId }: Props) => {
                       <tr>
                         <th>#</th>
                         <th>Service</th>
+                        <th>HSN/SAC</th>
                         <th className="text-center">Qty</th>
                         <th className="text-end">Price</th>
                         <th className="text-end">Total</th>
@@ -610,6 +616,7 @@ const Bill = ({ bookingId }: Props) => {
                         <tr key={item.id}>
                           <td>{item.id}</td>
                           <td className="fw-semibold">{item.item}</td>
+                          <td className="text-center">{item.qty}</td>
                           <td className="text-center">{item.qty}</td>
                           <td className="text-end">₹{item.price.toLocaleString()}</td>
                           <td className="text-end fw-bold">₹{(item.qty * item.price).toLocaleString()}</td>
@@ -627,10 +634,7 @@ const Bill = ({ bookingId }: Props) => {
                             <td>Hall Amount</td>
                             <td className="val">₹{hallAmount.toLocaleString()}</td>
                           </tr>
-                          <tr>
-                            <td>Payment Method</td>
-                            <td className="val">{hallAmountMethod}</td>
-                          </tr>
+
                           {!isHallComposition && (
                             <>
                               <tr>
@@ -646,7 +650,7 @@ const Bill = ({ bookingId }: Props) => {
                         </tbody>
                       </table>
                       <div className="totals-final">
-                        <span className="label">💰 Final Payable</span>
+                        <span className="label">💰 Final Amount</span>
                         <span className="amount">₹{finalPayable.toLocaleString()}</span>
                       </div>
                       <div className="amount-words">Amount in Words: {amountInWords(finalPayable)}</div>
@@ -669,9 +673,12 @@ const Bill = ({ bookingId }: Props) => {
                   <div className="bill-footer">
                     <div>
                       <p className="thanks">🙏 Thank you for your business</p>
-                      <div className="co">{bill.company.name}</div>
                     </div>
-                    <div className="sig-line">✍️ Authorized Signature</div>
+                    <div>
+                      <div className="co">For {bill.company.name}</div>
+                      <br></br>
+                      <div className="sig-line">✍️ Authorized Signature</div>
+                    </div>
                   </div>
                 </div>
               </CardBody>

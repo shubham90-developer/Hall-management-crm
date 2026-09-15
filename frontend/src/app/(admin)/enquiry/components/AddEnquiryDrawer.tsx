@@ -28,7 +28,7 @@ const AddEnquiryDrawer = ({ onAdd }: any) => {
   const [open, setOpen] = useState(false)
 
   const [formData, setFormData] = useState(initialFormState)
-
+  const [isParcel, setIsParcel] = useState<boolean>(true)
   // api
   const { data: functionData } = useGetAllFunctionsQuery()
   const [createEnquiry, { isLoading }] = useCreateEnquiryMutation()
@@ -150,7 +150,7 @@ const AddEnquiryDrawer = ({ onAdd }: any) => {
 
             {/* dates */}
             <div className="col-md-4">
-              <label className="form-label">Expected Function Date</label>
+              <label className="form-label">Preferred Date 1</label>
               <CustomFlatpickr
                 className="form-control"
                 placeholder="Select Date"
@@ -160,27 +160,31 @@ const AddEnquiryDrawer = ({ onAdd }: any) => {
               />
             </div>
 
-            <div className="col-md-4">
-              <label className="form-label">Approximate Function Date</label>
-              <CustomFlatpickr
-                className="form-control"
-                placeholder="Select Date"
-                options={{ enableTime: false }}
-                value={formData.date2}
-                onChange={(_, dateStr) => setFormData((prev) => ({ ...prev, date2: dateStr }))}
-              />
-            </div>
-
-            <div className="col-md-4">
-              <label className="form-label">Tentative Function Date</label>
-              <CustomFlatpickr
-                className="form-control"
-                placeholder="Select Date"
-                options={{ enableTime: false }}
-                value={formData.date3}
-                onChange={(_, dateStr) => setFormData((prev) => ({ ...prev, date3: dateStr }))}
-              />
-            </div>
+            {isParcel && (
+              <div>
+                {' '}
+                <div className="col-md-4">
+                  <label className="form-label">Preferred Date 2</label>
+                  <CustomFlatpickr
+                    className="form-control"
+                    placeholder="Select Date"
+                    options={{ enableTime: false }}
+                    value={formData.date2}
+                    onChange={(_, dateStr) => setFormData((prev) => ({ ...prev, date2: dateStr }))}
+                  />
+                </div>
+                <div className="col-md-4">
+                  <label className="form-label">Preferred Date 3</label>
+                  <CustomFlatpickr
+                    className="form-control"
+                    placeholder="Select Date"
+                    options={{ enableTime: false }}
+                    value={formData.date3}
+                    onChange={(_, dateStr) => setFormData((prev) => ({ ...prev, date3: dateStr }))}
+                  />
+                </div>
+              </div>
+            )}
 
             <div className="col-md-4">
               <label className="form-label">Time Slot</label>
@@ -206,7 +210,8 @@ const AddEnquiryDrawer = ({ onAdd }: any) => {
             {/* parcel */}
             <div className="col-md-4">
               <label className="form-label">Parcel</label>
-              <select className="form-select" name="isParcel" value={formData.isParcel} onChange={handleChange}>
+
+              <select className="form-select" value={isParcel ? 'Yes' : 'No'} onChange={(e) => setIsParcel(e.target.value === 'true')}>
                 <option value="No">No</option>
                 <option value="Yes">Yes</option>
               </select>
@@ -223,17 +228,19 @@ const AddEnquiryDrawer = ({ onAdd }: any) => {
             </div> */}
 
             {/* function */}
-            <div className="col-md-4">
-              <label className="form-label">Function Type</label>
-              <select className="form-select" name="functionName" value={formData.functionName} onChange={handleChange}>
-                <option value="">Select Function Type</option>
-                {functionData?.map((item: any) => (
-                  <option key={item._id} value={item._id}>
-                    {item.functionName}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {isParcel && (
+              <div className="col-md-4">
+                <label className="form-label">Function Type</label>
+                <select className="form-select" name="functionName" value={formData.functionName} onChange={handleChange}>
+                  <option value="">Select Function Type</option>
+                  {functionData?.map((item: any) => (
+                    <option key={item._id} value={item._id}>
+                      {item.functionName}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             {/* notes */}
             <div className="col-md-12">

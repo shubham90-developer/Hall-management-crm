@@ -435,7 +435,7 @@ const Settings = () => {
       {/* Booking Number Format */}
       <Card className="mt-4">
         <CardHeader>
-          <CardTitle as={'h4'}>Booking Number Format</CardTitle>
+          <CardTitle as={'h4'}>Hall Booking Invoice Format</CardTitle>
         </CardHeader>
         <CardBody>
           <div className="row">
@@ -500,7 +500,7 @@ const Settings = () => {
       {/* Invoice Number Format */}
       <Card className="mt-4">
         <CardHeader>
-          <CardTitle as={'h4'}>Invoice Number Format</CardTitle>
+          <CardTitle as={'h4'}>Catering Booking Invoice Format</CardTitle>
         </CardHeader>
         <CardBody>
           <div className="row">
