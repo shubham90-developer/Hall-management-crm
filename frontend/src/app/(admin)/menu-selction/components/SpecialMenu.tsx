@@ -107,6 +107,10 @@ const SpecialMenu = ({
 
   const specialSourceList: any[] = isStartersTab ? startersMenuList : isChatMenuTab ? chatMenuList : []
 
+  const filteredSweetList = selectedBuffetId === 'customize' ? sweetMenuList : sweetMenuList.filter((item) => matchesBuffet(item.buffetName))
+
+  const filteredOtherList = selectedBuffetId === 'customize' ? otherMenuList : otherMenuList.filter((item) => matchesBuffet(item.buffetName))
+
   // Each item is tagged with `_kind` so the row renderer knows whether to
   // route its selection to selectedMenu (single-pick-per-category) or to
   // selectedStarters/selectedChatMenu (multi-select), regardless of which
@@ -129,14 +133,15 @@ const SpecialMenu = ({
     if (chatMenuList.length > 0) {
       groupedMenu['🍜 Chat Menu'] = chatMenuList.map((item) => ({ ...item, _kind: 'chatmenu' }))
     }
+    if (filteredSweetList.length > 0) {
+      groupedMenu['🍨 Sweet Items'] = filteredSweetList.map((item) => ({ ...item, _kind: 'sweets' }))
+    }
+    if (filteredOtherList.length > 0) {
+      groupedMenu['🍽️ Additional Items'] = filteredOtherList.map((item) => ({ ...item, _kind: 'additional' }))
+    }
   }
 
   const toOptions = (items: IMenuList[]) => items.map((i) => ({ value: i._id, label: i.itemName }))
-
-  const filteredSweetList = selectedBuffetId === 'customize' ? sweetMenuList : sweetMenuList.filter((item) => matchesBuffet(item.buffetName))
-
-  const filteredOtherList = selectedBuffetId === 'customize' ? otherMenuList : otherMenuList.filter((item) => matchesBuffet(item.buffetName))
-
   const filteredExternalList =
     selectedBuffetId === 'customize'
       ? externalItemsList
@@ -172,6 +177,8 @@ const SpecialMenu = ({
     const kind = item._kind || 'menu'
     if (kind === 'starters') return selectedStarters.includes(item._id)
     if (kind === 'chatmenu') return selectedChatMenu.includes(item._id)
+    if (kind === 'sweets') return selectedSweets.includes(item._id)
+    if (kind === 'additional') return selectedAdditional.includes(item._id)
     return selectedMenu.some((id) => (typeof id === 'object' ? (id as any)._id : id) === item._id)
   }
 
@@ -189,9 +196,27 @@ const SpecialMenu = ({
       else onChatMenuChange(selectedChatMenu.filter((id) => id !== item._id))
       return
     }
+    if (kind === 'sweets') {
+      if (checked) onSweetsChange([...new Set([...selectedSweets, item._id])])
+      else onSweetsChange(selectedSweets.filter((id) => id !== item._id))
+      return
+    }
+    if (kind === 'additional') {
+      if (checked) onAdditionalChange([...new Set([...selectedAdditional, item._id])])
+      else onAdditionalChange(selectedAdditional.filter((id) => id !== item._id))
+      return
+    }
+    if (isCustomizeTab) {
+      const currentIds = selectedMenu.map((id) => (typeof id === 'object' ? (id as any)._id : id))
+      if (checked) {
+        onMenuChange([...new Set([...currentIds, item._id])])
+      } else {
+        onMenuChange(currentIds.filter((id) => id !== item._id))
+      }
+      return
+    }
     handleMenuChange(category, checked ? { value: item._id } : null)
   }
-
   return (
     <div className="p-0 pt-0 overflow-hidden" style={{ height: 'calc(100% - 60px)' }}>
       <div className="row g-3">
@@ -326,22 +351,7 @@ const SpecialMenu = ({
               <table className="table align-middle mb-0 table-hover table-centered table-bordered">
                 <thead className="bg-light-subtle">
                   <tr>
-                    <th style={{ width: 20 }}>
-                      <div className="form-check">
-                        <input
-                          type="checkbox"
-                          className="form-check-input"
-                          onChange={(e) => {
-                            if (e.target.checked) {
-                              onSweetsChange([...new Set(filteredSweetList.map((s) => s._id))])
-                            } else {
-                              onSweetsChange([])
-                            }
-                          }}
-                          checked={filteredSweetList.length > 0 && selectedSweets.length === filteredSweetList.length}
-                        />
-                      </div>
-                    </th>
+                    <th style={{ width: 20 }}></th>
                     <th className="text-nowrap">Item Name</th>
                     <th className="text-nowrap">Price</th>
                   </tr>
@@ -352,16 +362,11 @@ const SpecialMenu = ({
                       <td>
                         <div className="form-check">
                           <input
-                            type="checkbox"
+                            type="radio"
+                            name="sweetItem"
                             className="form-check-input"
                             checked={selectedSweets.includes(item._id)}
-                            onChange={(e) => {
-                              if (e.target.checked) {
-                                onSweetsChange([...new Set([...selectedSweets, item._id])])
-                              } else {
-                                onSweetsChange(selectedSweets.filter((id) => id !== item._id))
-                              }
-                            }}
+                            onChange={() => onSweetsChange([item._id])}
                           />
                           <label className="form-check-label">&nbsp;</label>
                         </div>
@@ -384,22 +389,7 @@ const SpecialMenu = ({
               <table className="table align-middle mb-0 table-hover table-centered table-bordered">
                 <thead className="bg-light-subtle">
                   <tr>
-                    <th style={{ width: 20 }}>
-                      <div className="form-check">
-                        <input
-                          type="checkbox"
-                          className="form-check-input"
-                          onChange={(e) => {
-                            if (e.target.checked) {
-                              onAdditionalChange(filteredOtherList.map((s) => s._id))
-                            } else {
-                              onAdditionalChange([])
-                            }
-                          }}
-                          checked={filteredOtherList.length > 0 && selectedAdditional.length === filteredOtherList.length}
-                        />
-                      </div>
-                    </th>
+                    <th style={{ width: 20 }}></th>
                     <th className="text-nowrap">Item Name</th>
                     <th className="text-nowrap">Price</th>
                   </tr>
@@ -410,16 +400,11 @@ const SpecialMenu = ({
                       <td>
                         <div className="form-check">
                           <input
-                            type="checkbox"
+                            type="radio"
+                            name="additionalItem"
                             className="form-check-input"
                             checked={selectedAdditional.includes(item._id)}
-                            onChange={(e) => {
-                              if (e.target.checked) {
-                                onAdditionalChange([...new Set([...selectedAdditional, item._id])])
-                              } else {
-                                onAdditionalChange(selectedAdditional.filter((id) => id !== item._id))
-                              }
-                            }}
+                            onChange={() => onAdditionalChange([item._id])}
                           />
                           <label className="form-check-label">&nbsp;</label>
                         </div>

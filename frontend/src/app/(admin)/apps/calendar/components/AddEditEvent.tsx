@@ -1171,7 +1171,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                     />
                   )}
 
-                  {menuStep === 4 && !isSpecialMenuTab && (
+                  {menuStep === 4 && !isSpecialMenuTab && selectedMenu !== 'customize' && (
                     <SpecialMenu
                       step="sweets"
                       menuList={menuList}
@@ -1192,7 +1192,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                   )}
 
                   {/* Menu Step 5 — Additional Items */}
-                  {menuStep === 5 && !isSpecialMenuTab && (
+                  {menuStep === 5 && !isSpecialMenuTab && selectedMenu !== 'customize' && (
                     <SpecialMenu
                       step="additional"
                       menuList={menuList}
@@ -1455,7 +1455,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                           return
                         }
                       }
-                      if (menuStep === 6 && isSpecialMenuTab) {
+                      if (menuStep === 6 && (isSpecialMenuTab || selectedMenu === 'customize')) {
                         setMenuStep(3)
                         return
                       }
@@ -1478,7 +1478,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                               return
                             }
                           }
-                          if (menuStep === 3 && isSpecialMenuTab) {
+                          if (menuStep === 3 && (isSpecialMenuTab || selectedMenu === 'customize')) {
                             setMenuStep(6)
                             return
                           }

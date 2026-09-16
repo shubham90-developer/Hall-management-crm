@@ -98,6 +98,8 @@ const EditEnquiryDrawer = ({ item }: any) => {
     }
   }
 
+  const isParcel = formData.isParcel === 'Yes'
+
   return (
     <>
       {/* OPEN BUTTON */}
@@ -190,7 +192,7 @@ const EditEnquiryDrawer = ({ item }: any) => {
 
             {/* dates */}
             <div className="col-md-4">
-              <label className="form-label">Expected Function Date</label>
+              <label className="form-label">Preferred Date 1</label>
               <CustomFlatpickr
                 className="form-control"
                 placeholder="Select Date"
@@ -200,27 +202,32 @@ const EditEnquiryDrawer = ({ item }: any) => {
               />
             </div>
 
-            <div className="col-md-4">
-              <label className="form-label">Approximate Function Date</label>
-              <CustomFlatpickr
-                className="form-control"
-                placeholder="Select Date"
-                options={{ enableTime: false }}
-                value={formData.date2}
-                onChange={(_, dateStr) => setFormData((prev) => ({ ...prev, date2: dateStr }))}
-              />
-            </div>
+            {/* Date 2 & 3: only shown when NOT a parcel booking */}
+            {!isParcel && (
+              <>
+                <div className="col-md-4">
+                  <label className="form-label">Preferred Date 2</label>
+                  <CustomFlatpickr
+                    className="form-control"
+                    placeholder="Select Date"
+                    options={{ enableTime: false }}
+                    value={formData.date2}
+                    onChange={(_, dateStr) => setFormData((prev) => ({ ...prev, date2: dateStr }))}
+                  />
+                </div>
 
-            <div className="col-md-4">
-              <label className="form-label">Tentative Function Date</label>
-              <CustomFlatpickr
-                className="form-control"
-                placeholder="Select Date"
-                options={{ enableTime: false }}
-                value={formData.date3}
-                onChange={(_, dateStr) => setFormData((prev) => ({ ...prev, date3: dateStr }))}
-              />
-            </div>
+                <div className="col-md-4">
+                  <label className="form-label">Preferred Date 3</label>
+                  <CustomFlatpickr
+                    className="form-control"
+                    placeholder="Select Date"
+                    options={{ enableTime: false }}
+                    value={formData.date3}
+                    onChange={(_, dateStr) => setFormData((prev) => ({ ...prev, date3: dateStr }))}
+                  />
+                </div>
+              </>
+            )}
 
             <div className="col-md-4">
               <label className="form-label">Time Slot</label>

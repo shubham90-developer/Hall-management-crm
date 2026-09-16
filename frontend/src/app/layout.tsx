@@ -6,6 +6,8 @@ import Image from 'next/image'
 import NextTopLoader from 'nextjs-toploader'
 // @ts-ignore
 import '@/assets/scss/app.scss'
+// @ts-ignore
+import 'flatpickr/dist/flatpickr.css'
 import { DEFAULT_PAGE_TITLE } from '@/context/constants'
 import { ReduxProviders } from '@/providers/ReduxProviders'
 import ToastProvider from '@/providers/ToastProvider'

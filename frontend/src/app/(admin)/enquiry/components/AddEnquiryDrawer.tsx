@@ -28,7 +28,7 @@ const AddEnquiryDrawer = ({ onAdd }: any) => {
   const [open, setOpen] = useState(false)
 
   const [formData, setFormData] = useState(initialFormState)
-  const [isParcel, setIsParcel] = useState<boolean>(true)
+  const [isParcel, setIsParcel] = useState<boolean>(false)
   // api
   const { data: functionData } = useGetAllFunctionsQuery()
   const [createEnquiry, { isLoading }] = useCreateEnquiryMutation()
@@ -160,9 +160,9 @@ const AddEnquiryDrawer = ({ onAdd }: any) => {
               />
             </div>
 
-            {isParcel && (
-              <div>
-                {' '}
+            {/* Date 2 & 3: only shown when NOT a parcel booking */}
+            {!isParcel && (
+              <>
                 <div className="col-md-4">
                   <label className="form-label">Preferred Date 2</label>
                   <CustomFlatpickr
@@ -183,7 +183,7 @@ const AddEnquiryDrawer = ({ onAdd }: any) => {
                     onChange={(_, dateStr) => setFormData((prev) => ({ ...prev, date3: dateStr }))}
                   />
                 </div>
-              </div>
+              </>
             )}
 
             <div className="col-md-4">
@@ -211,7 +211,14 @@ const AddEnquiryDrawer = ({ onAdd }: any) => {
             <div className="col-md-4">
               <label className="form-label">Parcel</label>
 
-              <select className="form-select" value={isParcel ? 'Yes' : 'No'} onChange={(e) => setIsParcel(e.target.value === 'true')}>
+              <select
+                className="form-select"
+                value={isParcel ? 'Yes' : 'No'}
+                onChange={(e) => {
+                  const value = e.target.value
+                  setIsParcel(value === 'Yes')
+                  setFormData((prev) => ({ ...prev, isParcel: value }))
+                }}>
                 <option value="No">No</option>
                 <option value="Yes">Yes</option>
               </select>
