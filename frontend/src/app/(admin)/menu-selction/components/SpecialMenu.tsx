@@ -8,6 +8,10 @@ import { IExternalItems } from '@/store/externalItemsApi'
 import { IStartersMenu } from '@/store/startersMenuApi'
 import { IChatMenu } from '@/store/chatMenuApi'
 import Image from 'next/image'
+import { useUpdatesweetMenuMutation } from '@/store/sweetMenuApi'
+import { useUpdateotherMenuMutation } from '@/store/otherMenuApi'
+import { toast } from 'react-toastify'
+
 interface Props {
   step: 'buffet' | 'sweets' | 'additional'
   selectedBuffetId: string
@@ -39,6 +43,68 @@ interface Props {
 
 const selectStyles = {
   menu: (base: any) => ({ ...base, zIndex: 9999 }),
+}
+
+// Inline master-price editor shown on Sweet / Additional cards in the Customize tab.
+// Updates the MASTER price through the existing sweet-menu / other-menu update APIs.
+// The item lists are refetched automatically (invalidatesTags), so totals recalculate.
+const PriceEditor = ({ item }: { item: any }) => {
+  const [value, setValue] = React.useState<string>(String(item.price ?? ''))
+  const [updateSweet, { isLoading: savingSweet }] = useUpdatesweetMenuMutation()
+  const [updateOther, { isLoading: savingOther }] = useUpdateotherMenuMutation()
+
+  // keep the input in sync when the list refetches with a new price
+  React.useEffect(() => {
+    setValue(String(item.price ?? ''))
+  }, [item.price])
+
+  const numeric = Number(value)
+  const isValid = value !== '' && Number.isFinite(numeric) && numeric >= 0
+  const changed = isValid && numeric !== Number(item.price)
+  const saving = savingSweet || savingOther
+
+  const save = async () => {
+    if (!changed) return
+    if (!window.confirm(`Update master price of "${item.itemName}" to ₹${numeric}?\nThis will affect all bookings.`)) return
+    try {
+      // sweet-menu API expects price as a string, other-menu API expects a number
+      if (item._kind === 'sweets') {
+        await updateSweet({ id: item._id, data: { price: String(numeric) } as any }).unwrap()
+      } else {
+        await updateOther({ id: item._id, data: { price: numeric } as any }).unwrap()
+      }
+      toast.success('Price updated')
+    } catch (error: any) {
+      toast.error(error?.data?.message || 'Could not update price')
+      setValue(String(item.price ?? ''))
+    }
+  }
+
+  return (
+    // stopPropagation so clicking/typing here doesn't toggle the card's checkbox
+    <div className="input-group input-group-sm mt-1" onClick={(e) => e.stopPropagation()}>
+      <span className="input-group-text">₹</span>
+      <input
+        type="number"
+        min={0}
+        className="form-control"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        onKeyDown={(e) => {
+          e.stopPropagation()
+          if (e.key === 'Enter') {
+            e.preventDefault()
+            save()
+          }
+        }}
+      />
+      {changed && (
+        <button type="button" className="btn btn-success" disabled={saving} onClick={save} title="Update master price">
+          {saving ? '…' : '✓'}
+        </button>
+      )}
+    </div>
+  )
 }
 
 const SpecialMenu = ({
@@ -307,7 +373,11 @@ const SpecialMenu = ({
                               </p>
                             )}
 
-                            {item._kind !== 'menu' && <span className="badge bg-warning-subtle text-dark">₹{item.price}/-</span>}
+                            {isCustomizeTab && (item._kind === 'sweets' || item._kind === 'additional') ? (
+                              <PriceEditor item={item} />
+                            ) : (
+                              item._kind !== 'menu' && <span className="badge bg-warning-subtle text-dark">₹{item.price}/-</span>
+                            )}
 
                             {item._kind === 'menu' && (
                               <textarea
