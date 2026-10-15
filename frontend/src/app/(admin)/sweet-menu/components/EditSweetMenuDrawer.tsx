@@ -16,7 +16,7 @@ const EditSweetMenuDrawer = ({ item }: any) => {
     price: '',
     status: 'Active',
   })
-
+                                                   
   // api
   const { data: buffetName = [] } = useGetAllBuggetNameQuery()
   const { data: sweetMenuData, isLoading } = useGetsweetMenuByIdQuery(item._id)
