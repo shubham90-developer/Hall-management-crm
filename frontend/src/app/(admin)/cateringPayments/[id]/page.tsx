@@ -17,7 +17,8 @@ const CateringPaymentsPage = () => {
 
   const paid = booking.cateringAmountPaid || 0
   const total = booking.finalAmount || 0
-  const pending = Math.max(total - paid, 0)
+  const advance = booking.advance || 0
+  const pending = Math.max(total - advance - paid, 0)
 
   const handleDelete = async (paymentId?: string) => {
     if (!paymentId) return
@@ -53,7 +54,7 @@ const CateringPaymentsPage = () => {
           <CardBody>
             <div className="row g-3 mb-4">
               {/* Catering Final Amount */}
-              <div className="col-md-4">
+              <div className="col-md-3">
                 <div className="card border-0 shadow-sm h-100">
                   <div className="card-body d-flex align-items-center justify-content-between">
                     <div>
@@ -67,9 +68,23 @@ const CateringPaymentsPage = () => {
                   </div>
                 </div>
               </div>
+              {/* Advance */}
+              <div className="col-md-3">
+                <div className="card border-0 shadow-sm h-100">
+                  <div className="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                      <div className="text-muted small fw-medium mb-1">Advance Deducted</div>
+                      <div className="fs-5 fw-bold text-primary">₹{advance}</div>
+                    </div>
+                    <div className="bg-primary-subtle text-primary rounded-circle p-3">
+                      <i className="bi bi-wallet2 fs-5"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
 
               {/* Paid */}
-              <div className="col-md-4">
+              <div className="col-md-3">
                 <div className="card border-0 shadow-sm h-100">
                   <div className="card-body d-flex align-items-center justify-content-between">
                     <div>
@@ -85,7 +100,7 @@ const CateringPaymentsPage = () => {
               </div>
 
               {/* Pending */}
-              <div className="col-md-4">
+              <div className="col-md-3">
                 <div className="card border-0 shadow-sm h-100">
                   <div className="card-body d-flex align-items-center justify-content-between">
                     <div>

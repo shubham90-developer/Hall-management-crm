@@ -819,7 +819,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                       </Col>
 
                       <Col md={3}>
-                        <label className="form-label">📞 Alternate Mobile Number</label>
+                        <label className="form-label">📞 Alternate Number</label>
                         <input type="text" className="form-control" value={basicForm.alternateMobileNo} readOnly />
                       </Col>
 
@@ -885,14 +885,14 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                       <Col md={3}>
                         <label className="form-label">📅 Function Date</label>
                         <CustomFlatpickr
-                          key={basicForm.functionDate}
-                          className="form-control"
+                          className="d-none"
                           placeholder="Select Function Date"
                           value={basicForm.functionDate}
                           onChange={(_, dateStr) => setBasicForm((p) => ({ ...p, functionDate: dateStr }))}
                           options={{
                             dateFormat: 'Y-m-d',
                             altInput: true,
+                            altInputClass: 'form-control',
                             altFormat: 'd-m-Y',
                             minDate: 'today',
                           }}
@@ -1616,11 +1616,13 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                   </Col>
                   <Col md={4}>
                     <div className="text-muted small">Advance Paid</div>
-                    <div className="fw-semibold">₹{existingBooking.cateringAmountPaid || 0}</div>
+                    <div className="fw-semibold">₹{existingBooking.advance || 0}</div>
                   </Col>
                   <Col md={4}>
                     <div className="text-muted small">Pending Amount</div>
-                    <div className="fw-semibold">₹{Math.max((existingBooking.finalAmount || 0) - (existingBooking.cateringAmountPaid || 0), 0)}</div>
+                    <div className="fw-semibold">
+                      ₹{Math.max((existingBooking.finalAmount || 0) - (existingBooking.advance || 0) - (existingBooking.cateringAmountPaid || 0), 0)}
+                    </div>
                   </Col>
                   <Col md={4}>
                     <div className="text-muted small">Discount</div>

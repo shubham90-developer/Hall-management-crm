@@ -7,7 +7,7 @@ const Footer = () => {
       <Container fluid>
         <Row>
           <Col xs={12} className="text-center">
-            © Copyrights {new Date().getFullYear()}. All rights reserved. Design & Development by&nbsp;
+            © Copyrights {new Date().getFullYear()}. All rights reserved. Design & Development by Flymore IT Solutions
             <IconifyIcon icon="iconamoon:heart-duotone" className="fs-18 align-middle text-danger" />{' '}
             <a className="fw-bold footer-text" target="_blank"></a>
           </Col>

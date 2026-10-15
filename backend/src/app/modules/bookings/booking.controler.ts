@@ -40,7 +40,11 @@ const checkHallConflict = async (
   };
 
   if (hallData.isFullHall) {
-    const anyBooking = await Booking.findOne(baseQuery);
+    const anyBooking = await Booking.findOne({
+      ...baseQuery,
+      startTime: { $lt: endTime },
+      endTime: { $gt: startTime },
+    });
     if (anyBooking)
       throw new appError(
         "Full Hall cannot be booked as another booking exists on this date",
@@ -53,6 +57,8 @@ const checkHallConflict = async (
     const fullHallBooked = await Booking.findOne({
       ...baseQuery,
       hall: fullHall._id,
+      startTime: { $lt: endTime },
+      endTime: { $gt: startTime },
     });
     if (fullHallBooked)
       throw new appError(
@@ -947,8 +953,10 @@ export const addCateringPayment = async (
     }
 
     const alreadyPaid = Number(booking.cateringAmountPaid || 0);
+    const advance = Number(booking.advance || 0);
     const totalDue = Number(booking.finalAmount || 0);
-    const pending = totalDue - alreadyPaid;
+
+    const pending = totalDue - advance - alreadyPaid;
 
     if (amount > pending) {
       next(

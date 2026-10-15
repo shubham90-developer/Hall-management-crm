@@ -196,10 +196,12 @@ const CateringReceipt = ({ booking, payment, services, guests, gstAmount = 0, di
   }
 
   const logoSrc = currentUser?.logo || logoDark.src
-  const grandTotal = Number(payment?.amount || 0)
-  const advancePaid = booking?.cateringAmountPaid || 0
-  const pending = Math.max(grandTotal - advancePaid, 0)
+  const grandTotal = Number(booking?.finalAmount || 0)
+  const advancePaid = Number(booking?.advance || 0)
+  const cateringPaid = Number(booking?.cateringAmountPaid || 0)
+  const pending = Math.max(grandTotal - advancePaid - cateringPaid, 0)
   const subtotal = Math.max(grandTotal - gstAmount + discountAmount, 0)
+
   const netPayable = pending
 
   const guestCount = guests ?? '--'
@@ -466,9 +468,21 @@ const CateringReceipt = ({ booking, payment, services, guests, gstAmount = 0, di
                                 <td className="label-cell">Discount</td>
                                 <td className="amount-cell text-danger">- ₹{discountAmount.toLocaleString()}</td>
                               </tr>
+                              <tr>
+                                <td className="label-cell">Advance Deducted</td>
+                                <td className="amount-cell text-success">- ₹{advancePaid.toLocaleString()}</td>
+                              </tr>
+                              <tr>
+                                <td className="label-cell">Catering Amount Paid</td>
+                                <td className="amount-cell text-success">₹{cateringPaid.toLocaleString()}</td>
+                              </tr>
                               <tr className="total-row">
                                 <td>Grand Total</td>
                                 <td className="amount-cell">₹{grandTotal.toLocaleString()}</td>
+                              </tr>
+                              <tr className="total-row">
+                                <td>Balance Due</td>
+                                <td className="amount-cell text-danger">₹{pending.toLocaleString()}</td>
                               </tr>
                             </tbody>
                           </table>

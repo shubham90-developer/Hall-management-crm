@@ -30,8 +30,9 @@ const emptyPaymentDetails: IPaymentDetails = {
 
 const CateringPaymentModal = ({ show, onHide, booking, onReceiptCreated }: Props) => {
   const totalDue = Number(booking.finalAmount || 0)
+  const advance = Number(booking.advance || 0)
   const alreadyPaid = Number(booking.cateringAmountPaid || 0)
-  const pending = Math.max(totalDue - alreadyPaid, 0)
+  const pending = Math.max(totalDue - advance - alreadyPaid, 0)
 
   const [amount, setAmount] = useState<number>(pending)
   const [paymentMethod, setPaymentMethod] = useState<string>('Cash')
@@ -77,6 +78,10 @@ const CateringPaymentModal = ({ show, onHide, booking, onReceiptCreated }: Props
         <div className="d-flex justify-content-between mb-1">
           <span className="text-muted">Catering Final Amount</span>
           <span className="fw-semibold">₹{totalDue}</span>
+        </div>
+        <div className="d-flex justify-content-between mb-3">
+          <span className="text-muted">Advance Deducted</span>
+          <span className="fw-semibold text-primary">₹{advance}</span>
         </div>
         <div className="d-flex justify-content-between mb-3">
           <span className="text-muted">Already Paid</span>
