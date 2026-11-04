@@ -18,9 +18,16 @@ import User from "../auth/auth.model";
 import { IUserPayload } from "../auth/auth.interface";
 const NOTIFY_ITEMS = ["ढोकळा", "सुरळीवाडी", "मोदक", "मसाला पान"];
 
+const assertValidDateRange = (from: Date, to?: Date | null) => {
+  if (to && to < from) {
+    throw new appError("Function end date cannot be before function date", 400);
+  }
+};
+
 const checkHallConflict = async (
   hall: string,
   functionDate: Date,
+  functionEndDate: Date | null | undefined,
   startTime: number,
   endTime: number,
   excludeBookingId?: string,
@@ -28,13 +35,22 @@ const checkHallConflict = async (
   const hallData = await HallType.findById(hall);
   if (!hallData) throw new appError("Hall not found", 404);
 
-  const dayStart = new Date(functionDate);
-  dayStart.setHours(0, 0, 0, 0);
-  const dayEnd = new Date(dayStart);
-  dayEnd.setHours(23, 59, 59, 999);
+  // Dates are stored as UTC midnight (YYYY-MM-DD), so compare in UTC.
+  // A booking occupies every day from functionDate to functionEndDate
+  // (or just functionDate when there is no end date).
+  const rangeStart = new Date(functionDate);
+  rangeStart.setUTCHours(0, 0, 0, 0);
+  const rangeEnd = new Date(functionEndDate ?? functionDate);
+  rangeEnd.setUTCHours(23, 59, 59, 999);
 
   const baseQuery: any = {
-    functionDate: { $gte: dayStart, $lte: dayEnd },
+    // existing booking starts on/before our last day ...
+    functionDate: { $lte: rangeEnd },
+    // ... and ends on/after our first day
+    $or: [
+      { functionEndDate: { $gte: rangeStart } },
+      { functionEndDate: null, functionDate: { $gte: rangeStart } },
+    ],
     status: { $ne: "Cancelled" },
     ...(excludeBookingId && { _id: { $ne: excludeBookingId } }),
   };
@@ -47,7 +63,7 @@ const checkHallConflict = async (
     });
     if (anyBooking)
       throw new appError(
-        "Full Hall cannot be booked as another booking exists on this date",
+        "Full Hall cannot be booked as another booking exists on the selected date(s)",
         400,
       );
   }
@@ -62,7 +78,7 @@ const checkHallConflict = async (
     });
     if (fullHallBooked)
       throw new appError(
-        "No hall can be booked as Full Hall is already booked on this date",
+        "No hall can be booked as Full Hall is already booked on the selected date(s)",
         400,
       );
   }
@@ -75,7 +91,7 @@ const checkHallConflict = async (
   });
   if (sameHallBooked)
     throw new appError(
-      "This hall is already booked for selected date and time slot",
+      "This hall is already booked for the selected date(s) and time slot",
       400,
     );
 
@@ -129,7 +145,14 @@ export const createBooking = async (
         );
         return;
       }
-      await checkHallConflict(hall, rest.functionDate, startTime, endTime);
+      assertValidDateRange(rest.functionDate, rest.functionEndDate);
+      await checkHallConflict(
+        hall,
+        rest.functionDate,
+        rest.functionEndDate,
+        startTime,
+        endTime,
+      );
       bookingNo = await User.generateNumber(
         (req.user as IUserPayload).id,
         "bookingNoSettings",
@@ -291,16 +314,26 @@ export const updateBooking = async (
       const effectiveType =
         validateData.bookingType ?? existingBooking.bookingType ?? "Booking";
 
-      if (effectiveType === "Booking") {
+      const effectiveStatus = validateData.status ?? existingBooking.status;
+      const effectiveFunctionDate =
+        validateData.functionDate ?? existingBooking.functionDate;
+      const effectiveFunctionEndDate =
+        validateData.functionEndDate !== undefined
+          ? validateData.functionEndDate
+          : existingBooking.functionEndDate;
+      assertValidDateRange(effectiveFunctionDate, effectiveFunctionEndDate);
+
+      // a cancelled booking no longer holds the hall, so don't block cancelling
+      if (effectiveType === "Booking" && effectiveStatus !== "Cancelled") {
         const hall = validateData.hall ?? existingBooking.hall?.toString();
-        const functionDate =
-          validateData.functionDate ?? existingBooking.functionDate;
+        const functionDate = effectiveFunctionDate;
         const startTime = validateData.startTime ?? existingBooking.startTime;
         const endTime = validateData.endTime ?? existingBooking.endTime;
 
         await checkHallConflict(
           hall as string,
           functionDate as Date,
+          effectiveFunctionEndDate,
           startTime as number,
           endTime as number,
           bookingId,

@@ -79,6 +79,8 @@ const EditEnquiryDrawer = ({ item }: any) => {
     try {
       const payload = {
         ...formData,
+        // parcel enquiries have no function type; empty string would fail ObjectId casting
+        functionName: formData.isParcel === 'Yes' ? undefined : formData.functionName || undefined,
         guestCount: formData.guestCount ? Number(formData.guestCount) : undefined,
         date1: formData.date1 || undefined,
         date2: formData.date2 || undefined,
@@ -261,18 +263,20 @@ const EditEnquiryDrawer = ({ item }: any) => {
               </select>
             </div>
 
-            {/* function */}
-            <div className="col-md-4">
-              <label className="form-label">Function Type</label>
-              <select className="form-select" name="functionName" value={formData.functionName} onChange={handleChange}>
-                <option value="">Select Function Type</option>
-                {functionData?.map((item: any) => (
-                  <option key={item._id} value={item._id}>
-                    {item.functionName}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {/* function: only shown when NOT a parcel booking */}
+            {!isParcel && (
+              <div className="col-md-4">
+                <label className="form-label">Function Type</label>
+                <select className="form-select" name="functionName" value={formData.functionName} onChange={handleChange}>
+                  <option value="">Select Function Type</option>
+                  {functionData?.map((item: any) => (
+                    <option key={item._id} value={item._id}>
+                      {item.functionName}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             {/* notes */}
             <div className="col-md-12">

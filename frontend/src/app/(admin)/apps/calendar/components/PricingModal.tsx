@@ -45,9 +45,9 @@ const PricingModal = ({ show, onHide, booking, mode = 'edit', onBack, onSaved }:
   const { data: gstData } = useGetGstQuery()
   const lastLoadedBookingIdRef = useRef<string | null>(null)
   // Sub-steps used only in mode === 'newBooking': first capture the hall
-  // amount + tax type, then the payment method details — Save Booking only
+  // amount + tax type, then ask whether to add a receipt — Save Booking only
   // appears on the final sub-step.
-  const [paymentStep, setPaymentStep] = useState<'amount' | 'method'>('amount')
+  const [paymentStep, setPaymentStep] = useState<'amount' | 'receipt'>('amount')
 
   const isNB = booking.status === 'NB'
 
@@ -97,8 +97,8 @@ const PricingModal = ({ show, onHide, booking, mode = 'edit', onBack, onSaved }:
 
   const handleClose = () => {
     if (mode === 'newBooking') {
-      if (paymentStep === 'method') {
-        // Step back from Payment Method to the Hall Amount sub-step
+      if (paymentStep === 'receipt') {
+        // Step back from the Receipt question to the Hall Amount sub-step
         setPaymentStep('amount')
         return
       }
@@ -113,15 +113,15 @@ const PricingModal = ({ show, onHide, booking, mode = 'edit', onBack, onSaved }:
     onHide()
   }
 
-  const handleContinueToPaymentMethod = () => {
+  const handleContinueToReceipt = () => {
     if (!hallAmount || hallAmount <= 0) {
       Swal.fire('Missing Hall Amount', 'Please enter the hall amount before continuing.', 'warning')
       return
     }
-    setPaymentStep('method')
+    setPaymentStep('receipt')
   }
 
-  const handleSave = async () => {
+  const handleSave = async (addReceipt = false) => {
     if (!hallAmount || hallAmount <= 0) {
       Swal.fire('Missing Hall Amount', 'Please enter the hall amount before saving.', 'warning')
       return
@@ -133,13 +133,21 @@ const PricingModal = ({ show, onHide, booking, mode = 'edit', onBack, onSaved }:
         // Always persist the BASE (pre-GST) amount as hallAmount so downstream
         // code (bill page, hallFinalAmount calc, etc.) never has to guess
         // whether hallAmount means "base" or "total".
-        data: { hallAmount: actualAmount, cgst, sgst, hallAmountMethod, taxType, hallPaymentDetails },
+        // New booking: no payment is taken here (payments go through receipts),
+        // so the method is stored as '--' instead of the default 'Cash'.
+        data:
+          mode === 'newBooking'
+            ? { hallAmount: actualAmount, cgst, sgst, hallAmountMethod: '--', taxType }
+            : { hallAmount: actualAmount, cgst, sgst, hallAmountMethod, taxType, hallPaymentDetails },
       }).unwrap()
 
       onHide()
 
       if (mode === 'newBooking') {
         onSaved?.()
+        if (addReceipt) {
+          router.push(`/hallPayments/${booking._id}`)
+        }
         return
       }
 
@@ -154,9 +162,7 @@ const PricingModal = ({ show, onHide, booking, mode = 'edit', onBack, onSaved }:
       <ModalHeader closeButton>
         <ModalTitle>
           💰 Add Hall Pricing{' '}
-          {mode === 'newBooking' && (
-            <small className="text-muted fs-6">(Step 2 of 2 — {paymentStep === 'amount' ? 'Hall Amount' : 'Payment Method'})</small>
-          )}
+          {mode === 'newBooking' && <small className="text-muted fs-6">(Step 2 of 2 — {paymentStep === 'amount' ? 'Hall Amount' : 'Receipt'})</small>}
         </ModalTitle>
       </ModalHeader>
 
@@ -182,7 +188,7 @@ const PricingModal = ({ show, onHide, booking, mode = 'edit', onBack, onSaved }:
           </div>
         )}
 
-        {(mode !== 'newBooking' || paymentStep === 'method') && (
+        {mode !== 'newBooking' && (
           <div className="mb-3">
             <label className="form-label">💳 Payment Method</label>
             <select
@@ -210,7 +216,7 @@ const PricingModal = ({ show, onHide, booking, mode = 'edit', onBack, onSaved }:
         )}
 
         {/* 🏦 Bank / Cheque essential fields */}
-        {(mode !== 'newBooking' || paymentStep === 'method') && ['Cheque', 'Bank Transfer'].includes(hallAmountMethod) && (
+        {mode !== 'newBooking' && ['Cheque', 'Bank Transfer'].includes(hallAmountMethod) && (
           <Row className="g-3 mb-3">
             <Col md={6}>
               <label className="form-label">🏦 Bank Name</label>
@@ -252,11 +258,40 @@ const PricingModal = ({ show, onHide, booking, mode = 'edit', onBack, onSaved }:
                 onChange={(e) => setHallPaymentDetails((p) => ({ ...p, chequeBranch: e.target.value }))}
               />
             </Col>
+            {hallAmountMethod === 'Cheque' && (
+              <Col md={12}>
+                <label className="form-label">📸 Cheque Image</label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="form-control"
+                  disabled={uploadingScreenshot}
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0]
+                    if (!file) return
+                    try {
+                      const res = await uploadHallPaymentScreenshot({ id: booking._id, file }).unwrap()
+                      setHallPaymentDetails((p) => ({ ...p, screenshotUrl: res.hallPaymentDetails?.screenshotUrl || '' }))
+                    } catch (err) {
+                      Swal.fire('Error', 'Screenshot upload failed', 'error')
+                    }
+                  }}
+                />
+                {uploadingScreenshot && <small className="text-muted d-block mt-1">Uploading...</small>}
+                {hallPaymentDetails.screenshotUrl && (
+                  <img
+                    src={hallPaymentDetails.screenshotUrl}
+                    alt="Cheque image"
+                    style={{ maxWidth: 140, marginTop: 8, borderRadius: 8, border: '1px solid #dee2e6' }}
+                  />
+                )}
+              </Col>
+            )}
           </Row>
         )}
 
         {/* 📱 UPI essential fields */}
-        {(mode !== 'newBooking' || paymentStep === 'method') && ['UPI', 'PhonePe', 'Google Pay', 'Paytm'].includes(hallAmountMethod) && (
+        {mode !== 'newBooking' && ['UPI', 'PhonePe', 'Google Pay', 'Paytm'].includes(hallAmountMethod) && (
           <Row className="g-3 mb-3">
             <Col md={6}>
               <label className="form-label">🆔 UPI Transaction ID</label>
@@ -343,11 +378,17 @@ const PricingModal = ({ show, onHide, booking, mode = 'edit', onBack, onSaved }:
           </>
         )}
 
-        {mode === 'newBooking' && paymentStep === 'method' && (
-          <div className="d-flex justify-content-between mt-3 pt-3 border-top">
-            <span className="fw-bold">Final Payable</span>
-            <span className="fw-bold text-primary">₹{finalPayable}</span>
-          </div>
+        {mode === 'newBooking' && paymentStep === 'receipt' && (
+          <>
+            <div className="d-flex justify-content-between mb-3">
+              <span className="fw-bold">Final Payable</span>
+              <span className="fw-bold text-primary">₹{finalPayable}</span>
+            </div>
+            <div className="pt-3 border-top">
+              <h6 className="mb-1">🧾 Do you want to add a receipt?</h6>
+              <small className="text-muted">Choose Yes to open the Hall Payments page after saving, where you can add the receipt.</small>
+            </div>
+          </>
         )}
       </ModalBody>
 
@@ -357,19 +398,22 @@ const PricingModal = ({ show, onHide, booking, mode = 'edit', onBack, onSaved }:
             <Button variant="light" onClick={handleClose}>
               ⬅ Back
             </Button>
-            <Button variant="primary" onClick={handleContinueToPaymentMethod} disabled={!hallAmount || hallAmount <= 0}>
+            <Button variant="primary" onClick={handleContinueToReceipt} disabled={!hallAmount || hallAmount <= 0}>
               Next ➡
             </Button>
           </>
         )}
 
-        {mode === 'newBooking' && paymentStep === 'method' && (
+        {mode === 'newBooking' && paymentStep === 'receipt' && (
           <>
-            <Button variant="light" onClick={handleClose}>
+            <Button variant="light" onClick={handleClose} disabled={isLoading}>
               ⬅ Back
             </Button>
-            <Button variant="primary" onClick={handleSave} disabled={isLoading || !hallAmount || hallAmount <= 0}>
-              {isLoading ? 'Saving...' : '💾 Save Booking'}
+            <Button variant="outline-primary" onClick={() => handleSave(false)} disabled={isLoading || !hallAmount || hallAmount <= 0}>
+              {isLoading ? 'Saving...' : 'No, Save Booking'}
+            </Button>
+            <Button variant="primary" onClick={() => handleSave(true)} disabled={isLoading || !hallAmount || hallAmount <= 0}>
+              {isLoading ? 'Saving...' : 'Yes, Add Receipt'}
             </Button>
           </>
         )}
@@ -379,7 +423,7 @@ const PricingModal = ({ show, onHide, booking, mode = 'edit', onBack, onSaved }:
             <Button variant="light" onClick={handleClose}>
               Cancel
             </Button>
-            <Button variant="primary" onClick={handleSave} disabled={isLoading || !hallAmount || hallAmount <= 0}>
+            <Button variant="primary" onClick={() => handleSave()} disabled={isLoading || !hallAmount || hallAmount <= 0}>
               {isLoading ? 'Saving...' : 'Save Pricing'}
             </Button>
           </>

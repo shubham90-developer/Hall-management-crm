@@ -64,6 +64,8 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
 
   const [mainModalVisible, setMainModalVisible] = useState(true)
   const [showHallPricingModal, setShowHallPricingModal] = useState(false)
+  // true when a Pencil booking was just confirmed and hall pricing must be captured before closing
+  const [pricingAfterPencil, setPricingAfterPencil] = useState(false)
   const [createdBooking, setCreatedBooking] = useState<IBooking | null>(null)
   const totalSteps = 9
   const isSpecialMenuTab = selectedMenu === 'starters' || selectedMenu === 'chatmenu'
@@ -95,6 +97,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
     gstNo: '',
     hsnNo: '',
     functionDate: '',
+    functionEndDate: '',
     functionType: '',
     bookingType: 'Booking' as 'Booking' | 'Parcel',
     hall: '',
@@ -228,6 +231,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
         endTime: existingBooking.endTime ? minutesToTime(Number(existingBooking.endTime)) : '',
         advance: existingBooking.advance,
         functionDate: existingBooking.functionDate ? new Date(existingBooking.functionDate).toISOString().split('T')[0] : '',
+        functionEndDate: existingBooking.functionEndDate ? new Date(existingBooking.functionEndDate).toISOString().split('T')[0] : '',
         paymentMethod: existingBooking.paymentMethod,
         paymentDetails: {
           chequeBankName: existingBooking.paymentDetails?.chequeBankName || '',
@@ -339,6 +343,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
         gstNo: '',
         hsnNo: '',
         functionDate: '',
+        functionEndDate: '',
         functionType: '',
         bookingType: 'Booking',
         hall: '',
@@ -426,6 +431,10 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
         toast.error('Function Date is required')
         return
       }
+      if (basicForm.functionEndDate && basicForm.functionEndDate < basicForm.functionDate) {
+        toast.error('Function end date cannot be before function date')
+        return
+      }
       if (!basicForm.address) {
         toast.error('Address is required')
         return
@@ -466,6 +475,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
             hsnNo: basicForm.hsnNo,
             functionType: basicForm.functionType,
             functionDate: basicForm.functionDate,
+            functionEndDate: basicForm.functionEndDate || null,
             hall: basicForm.bookingType === 'Booking' ? basicForm.hall : undefined,
             hallType: basicForm.bookingType === 'Booking' ? (basicForm.hallType as 'Ac' | 'Non-Ac') : undefined,
             startTime: basicForm.bookingType === 'Booking' ? basicForm.startTime : undefined,
@@ -483,6 +493,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
           gstNo: basicForm.gstNo,
           hsnNo: basicForm.hsnNo,
           functionDate: basicForm.functionDate,
+          functionEndDate: basicForm.functionEndDate || undefined,
           functionType: basicForm.functionType,
           bookingType: basicForm.bookingType,
           hall: basicForm.bookingType === 'Booking' ? basicForm.hall : undefined,
@@ -518,6 +529,12 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
   const handleUpdateBooking = async () => {
     try {
       if (!bookingId) return
+      if (basicForm.functionEndDate && basicForm.functionEndDate < basicForm.functionDate) {
+        toast.error('Function end date cannot be before function date')
+        return
+      }
+      // Pencil -> Confirmed on a hall booking: hall pricing still has to be captured
+      const isPencilConfirming = existingBooking?.status === 'Pencil' && basicForm.status === 'Confirmed' && basicForm.bookingType === 'Booking'
       const result = await updateBasic({
         id: bookingId,
         data: {
@@ -526,6 +543,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
           hsnNo: basicForm.hsnNo,
           functionType: basicForm.functionType,
           functionDate: basicForm.functionDate,
+          functionEndDate: basicForm.functionEndDate || null,
           hall: basicForm.bookingType === 'Booking' ? basicForm.hall : undefined,
           hallType: basicForm.bookingType === 'Booking' ? (basicForm.hallType as 'Ac' | 'Non-Ac') : undefined,
           startTime: basicForm.bookingType === 'Booking' ? basicForm.startTime : undefined,
@@ -538,8 +556,14 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
       }).unwrap()
       setCreatedBooking(result)
       toast.success('Booking updated!')
+      if (isPencilConfirming) {
+        // Open hall pricing; the booking window closes once pricing is saved/closed
+        setPricingAfterPencil(true)
+        setMainModalVisible(false)
+        setShowHallPricingModal(true)
+        return
+      }
       toggle()
-      // ✅ removed the auto-opening of the Hall Pricing modal on update
     } catch (error: any) {
       toast.error(error?.data?.message || 'Something went wrong')
     }
@@ -883,18 +907,41 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                         </select>
                       </Col>
                       <Col md={3}>
-                        <label className="form-label">📅 Function Date</label>
+                        <label className="form-label">📅 Function Date From</label>
                         <CustomFlatpickr
                           className="d-none"
                           placeholder="Select Function Date"
                           value={basicForm.functionDate}
-                          onChange={(_, dateStr) => setBasicForm((p) => ({ ...p, functionDate: dateStr }))}
+                          onChange={(_, dateStr) =>
+                            setBasicForm((p) => ({
+                              ...p,
+                              functionDate: dateStr,
+                              // end date can't be before the new start date
+                              functionEndDate: p.functionEndDate && p.functionEndDate < dateStr ? '' : p.functionEndDate,
+                            }))
+                          }
                           options={{
                             dateFormat: 'Y-m-d',
                             altInput: true,
                             altInputClass: 'form-control',
                             altFormat: 'd-m-Y',
                             minDate: 'today',
+                          }}
+                        />
+                      </Col>
+                      <Col md={3}>
+                        <label className="form-label">📅 Function Date To (optional)</label>
+                        <CustomFlatpickr
+                          className="d-none"
+                          placeholder="Select End Date"
+                          value={basicForm.functionEndDate}
+                          onChange={(_, dateStr) => setBasicForm((p) => ({ ...p, functionEndDate: dateStr }))}
+                          options={{
+                            dateFormat: 'Y-m-d',
+                            altInput: true,
+                            altInputClass: 'form-control',
+                            altFormat: 'd-m-Y',
+                            minDate: basicForm.functionDate || 'today',
                           }}
                         />
                       </Col>
@@ -1346,6 +1393,43 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                                   }
                                 />
                               </Col>
+                              {basicForm.paymentMethod === 'Cheque' && (
+                                <Col md={12}>
+                                  <label className="form-label">📸 Cheque Image</label>
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    className="form-control"
+                                    disabled={!bookingId || uploadingScreenshot}
+                                    onChange={async (e) => {
+                                      const file = e.target.files?.[0]
+                                      if (!file) return
+                                      if (!bookingId) {
+                                        toast.error('Please save the booking first before uploading a screenshot')
+                                        return
+                                      }
+                                      try {
+                                        const res = await uploadScreenshot({ id: bookingId, file }).unwrap()
+                                        setBasicForm((p) => ({
+                                          ...p,
+                                          paymentDetails: { ...p.paymentDetails, screenshotUrl: res.paymentDetails?.screenshotUrl || '' },
+                                        }))
+                                        toast.success('Screenshot uploaded')
+                                      } catch (error: any) {
+                                        toast.error(error?.data?.message || 'Screenshot upload failed')
+                                      }
+                                    }}
+                                  />
+                                  {uploadingScreenshot && <small className="text-muted d-block mt-1">Uploading...</small>}
+                                  {basicForm.paymentDetails.screenshotUrl && (
+                                    <img
+                                      src={basicForm.paymentDetails.screenshotUrl}
+                                      alt="Cheque image"
+                                      style={{ maxWidth: 140, marginTop: 8, borderRadius: 8, border: '1px solid #dee2e6' }}
+                                    />
+                                  )}
+                                </Col>
+                              )}
                             </>
                           )}
 
@@ -1687,7 +1771,13 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
       {(createdBooking || existingBooking) && (
         <PricingModal
           show={showHallPricingModal}
-          onHide={() => setShowHallPricingModal(false)}
+          onHide={() => {
+            setShowHallPricingModal(false)
+            if (pricingAfterPencil) {
+              setPricingAfterPencil(false)
+              toggle()
+            }
+          }}
           booking={(createdBooking || existingBooking) as IBooking}
           mode={!isEditable ? 'newBooking' : 'edit'}
           onBack={

@@ -126,7 +126,7 @@ const MenuPrint = ({ bookingId }: Props) => {
   const b: any = booking
 
   const company = {
-    name: currentUser?.companyName || 'Shree Ganesh Caterers',
+    name: currentUser?.cateringCompanyName || currentUser?.companyName || 'Shree Ganesh Caterers',
     phone: currentUser?.companyPhone || '',
     email: currentUser?.companyEmail || '',
     address: currentUser?.companyAddress || '',
@@ -212,13 +212,7 @@ const MenuPrint = ({ bookingId }: Props) => {
           <Section icon={icon} title={title} count={items.length} accent={accent} />
           <div className="item-card-grid">
             {items.map((item, i) => (
-              <ItemCard
-                key={item._id || i}
-                index={i + 1}
-                name={item.itemName || '--'}
-                chip={item.price ? `₹${item.price}` : undefined}
-                accent={accent}
-              />
+              <ItemCard key={item._id || i} index={i + 1} name={item.itemName || '--'} accent={accent} />
             ))}
           </div>
         </div>
@@ -822,10 +816,7 @@ const MenuPrint = ({ bookingId }: Props) => {
                               <div className="item-card-name">{o.id?.itemName || '--'}</div>
                               {timeRange && <div className="item-card-sub">⏰ {timeRange}</div>}
                             </div>
-                            <div className="item-card-actions">
-                              {o.qty > 1 && <span className="item-card-chip">×{o.qty}</span>}
-                              {o.id?.price ? <span className="item-card-chip">₹{o.id.price}</span> : null}
-                            </div>
+                            <div className="item-card-actions">{o.qty > 1 && <span className="item-card-chip">×{o.qty}</span>}</div>
                           </div>
                         )
                       })}

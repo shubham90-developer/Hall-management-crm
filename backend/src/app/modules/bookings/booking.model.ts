@@ -40,6 +40,9 @@ const BookingSchema = new Schema<IBooking>(
       type: Date,
       required: true,
     },
+    functionEndDate: {
+      type: Date,
+    },
     functionType: {
       type: Schema.Types.ObjectId,
       ref: "FunctionType",

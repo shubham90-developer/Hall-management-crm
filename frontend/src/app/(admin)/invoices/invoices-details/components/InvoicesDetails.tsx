@@ -220,6 +220,26 @@ const InvoicesDetails = ({ bookingId }: Props) => {
   const totalCharges = invoice.items.reduce((sum, i) => sum + i.amount, 0)
   const totalDeductions = deductions.reduce((sum, d) => sum + d.amount, 0)
 
+  // ── Menu selection (buffet items grouped by category, then extras) ──
+  const buffetByCategory: Record<string, string[]> = {}
+  ;((booking?.menu as any[]) || []).forEach((m: any) => {
+    const name = m?.menuId?.itemName
+    if (!name) return
+    const cat = m?.menuId?.categoryName?.categoryName || 'Other'
+    if (!buffetByCategory[cat]) buffetByCategory[cat] = []
+    buffetByCategory[cat].push(name)
+  })
+
+  const namesOf = (arr?: any[]) => (arr || []).map((i: any) => i?.itemName).filter(Boolean) as string[]
+
+  const menuSections: { label: string; items: string[] }[] = [
+    ...Object.entries(buffetByCategory).map(([label, items]) => ({ label, items })),
+    { label: 'Sweets', items: namesOf(booking?.sweets as any[]) },
+    { label: 'Additional', items: namesOf(booking?.additional as any[]) },
+    { label: 'Starters', items: namesOf(booking?.starters as any[]) },
+    { label: 'Chat Menu', items: namesOf(booking?.chatMenu as any[]) },
+  ].filter((sec) => sec.items.length > 0)
+
   return (
     <>
       <style jsx global>{`
@@ -319,6 +339,30 @@ const InvoicesDetails = ({ bookingId }: Props) => {
 
         .ps-col + .ps-col {
           border-left: 1.5px solid #1a1a1a;
+        }
+
+        /* ── Menu selection ──────────────────────────────────────── */
+        .ps-menu {
+          border-top: 1.5px solid #1a1a1a;
+          padding: 8px 10px 6px;
+        }
+
+        .ps-menu table {
+          width: 100%;
+          border-collapse: collapse;
+        }
+
+        .ps-menu td {
+          padding: 3px 0;
+          font-size: 12px;
+          vertical-align: top;
+        }
+
+        .ps-menu .ps-menu-cat {
+          width: 18%;
+          font-weight: 700;
+          color: #b45309;
+          padding-right: 8px;
         }
 
         .ps-col-title {
@@ -442,7 +486,7 @@ const InvoicesDetails = ({ bookingId }: Props) => {
                 </div>
 
                 <div className="ps-header-center">
-                  <p className="ps-company-name">Quotation</p>
+                  <p className="ps-company-name">Catering Bill</p>
                   <p className="ps-company-line">{invoice.company.address}</p>
                   <p className="ps-company-line">
                     📞 {invoice.company.phone}
@@ -501,6 +545,23 @@ const InvoicesDetails = ({ bookingId }: Props) => {
                   </tr>
                 </tbody>
               </table>
+
+              {/* MENU SELECTION */}
+              {menuSections.length > 0 && (
+                <div className="ps-menu">
+                  <div className="ps-col-title">Menu Selection</div>
+                  <table>
+                    <tbody>
+                      {menuSections.map((sec) => (
+                        <tr key={sec.label}>
+                          <td className="ps-menu-cat">{sec.label}</td>
+                          <td>{sec.items.join(', ')}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
 
               {/* CHARGES / TAX & DISCOUNT COLUMNS */}
               <div className="ps-cols">

@@ -60,6 +60,7 @@ export interface IBooking {
   hsnNo?: string
   bookingDate?: string
   functionDate: string
+  functionEndDate?: string | null
   functionType: {
     _id: string
     functionName: string
@@ -148,6 +149,7 @@ interface ICreateBooking {
   hsnNo?: string
   bookingDate?: string
   functionDate: string
+  functionEndDate?: string | null
   functionType: string
   bookingType?: 'Booking' | 'Parcel'
   hall?: string

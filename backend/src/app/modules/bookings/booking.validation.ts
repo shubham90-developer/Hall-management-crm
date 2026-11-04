@@ -51,6 +51,7 @@ export const BasicBookingValidation = z.object({
     .transform((val) => new Date(val))
     .optional(),
   functionDate: z.coerce.date(),
+  functionEndDate: z.coerce.date().nullable().optional(),
   functionType: objectId("Function Type"),
   bookingType: z.enum(["Booking", "Parcel"]).default("Booking"),
   hall: objectId("Hall").optional(),

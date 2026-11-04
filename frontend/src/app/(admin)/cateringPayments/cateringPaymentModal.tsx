@@ -157,6 +157,35 @@ const CateringPaymentModal = ({ show, onHide, booking, onReceiptCreated }: Props
                 onChange={(e) => setPaymentDetails((p) => ({ ...p, chequeBranch: e.target.value }))}
               />
             </Col>
+            {paymentMethod === 'Cheque' && (
+              <Col md={12}>
+                <label className="form-label">📸 Cheque Image</label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="form-control"
+                  disabled={uploadingScreenshot}
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0]
+                    if (!file) return
+                    try {
+                      const res = await uploadCateringPaymentScreenshot({ id: booking._id, file }).unwrap()
+                      setPaymentDetails((p) => ({ ...p, screenshotUrl: res.cateringPaymentDetails?.screenshotUrl || '' }))
+                    } catch {
+                      Swal.fire('Error', 'Screenshot upload failed', 'error')
+                    }
+                  }}
+                />
+                {uploadingScreenshot && <small className="text-muted d-block mt-1">Uploading...</small>}
+                {paymentDetails.screenshotUrl && (
+                  <img
+                    src={paymentDetails.screenshotUrl}
+                    alt="Cheque image"
+                    style={{ maxWidth: 140, marginTop: 8, borderRadius: 8, border: '1px solid #dee2e6' }}
+                  />
+                )}
+              </Col>
+            )}
           </Row>
         )}
 

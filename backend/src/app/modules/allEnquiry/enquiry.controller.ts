@@ -27,7 +27,17 @@ export const createEnquiry = async (
       address,
       status,
       timeSlot,
+      isParcel,
     } = req.body;
+
+    const parcel = isParcel === true || isParcel === "true";
+
+    // parcel enquiry has no function type; normal enquiry requires one
+    const cleanFunctionName = parcel ? undefined : functionName || undefined;
+
+    if (!parcel && !cleanFunctionName) {
+      return next(new appError("Function Name is required", 400));
+    }
 
     // exixting
     const existingEnquiry = await Enquiry.findOne({
@@ -35,7 +45,7 @@ export const createEnquiry = async (
       mobileNo,
       alternateMobileNo,
       email,
-      functionName,
+      functionName: cleanFunctionName,
     });
 
     if (existingEnquiry) {
@@ -50,7 +60,7 @@ export const createEnquiry = async (
       mobileNo,
       alternateMobileNo,
       email,
-      functionName,
+      functionName: cleanFunctionName,
       date1,
       date2,
       date3,
@@ -59,14 +69,17 @@ export const createEnquiry = async (
       address,
       timeSlot,
       status,
+      isParcel: parcel,
     });
 
     // create
 
-    const fname = await FunctionType.findById(functionName);
+    if (!parcel) {
+      const fname = await FunctionType.findById(cleanFunctionName);
 
-    if (!fname) {
-      return next(new appError("Function Name not found", 404));
+      if (!fname) {
+        return next(new appError("Function Name not found", 404));
+      }
     }
 
     const createEnquiry = new Enquiry(validateDate);

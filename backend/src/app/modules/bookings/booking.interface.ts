@@ -41,6 +41,7 @@ export interface IBooking extends Document {
   hsnNo?: string;
   bookingDate: Date;
   functionDate: Date;
+  functionEndDate?: Date | null;
   functionType: Types.ObjectId;
   hall?: Types.ObjectId;
   hallType?: "Ac" | "Non-Ac";

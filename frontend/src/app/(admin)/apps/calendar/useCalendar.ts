@@ -29,49 +29,67 @@ const useCalendar = () => {
     const in3Days = new Date(today)
     in3Days.setDate(today.getDate() + 3)
 
-    return bookings.map((booking) => {
-      const functionDate = new Date(booking.functionDate)
-      functionDate.setHours(0, 0, 0, 0)
+    return bookings
+      .filter((booking) => booking.status !== 'Cancelled') // cancelled bookings are not shown on the calendar
+      .map((booking) => {
+        const functionDate = new Date(booking.functionDate)
+        functionDate.setHours(0, 0, 0, 0)
 
-      const isPast = functionDate < today
-      const isNext3Days = functionDate >= today && functionDate <= in3Days
-      const isUpcoming = functionDate > in3Days
-      const isParcel = booking.bookingType === 'Parcel'
+        // multi-day function: still "ongoing" (not past) until its last day
+        const lastDate = booking.functionEndDate ? new Date(booking.functionEndDate) : new Date(booking.functionDate)
+        lastDate.setHours(0, 0, 0, 0)
 
-      let className = ''
-      if (isParcel) {
-        className = 'bg-info text-white' // blue — parcel, overrides status/date coloring
-      } else if (booking.status === 'Cancelled') {
-        className = 'bg-danger text-white' // red — cancelled
-      } else if (isPast) {
-        className = 'bg-secondary text-white' // grey — past
-      } else if (isNext3Days) {
-        className = 'bg-warning text-dark' // yellow — next 3 days
-      } else if (isUpcoming) {
-        className = 'bg-success text-white' // green — upcoming
-      }
+        const isPast = lastDate < today
+        // includes a multi-day function that already started and is still running
+        const isNext3Days = lastDate >= today && functionDate <= in3Days
+        const isUpcoming = functionDate > in3Days
+        const isParcel = booking.bookingType === 'Parcel'
 
-      const title = isParcel
-        ? `📦 Parcel | ${booking.enquiry?.customerName ?? 'N/A'}`
-        : `${formatTime(booking.startTime ?? 0)} - ${formatTime(booking.endTime ?? 0)} | ${booking.hall?.hallName ?? ''}`
+        let className = ''
+        if (isParcel) {
+          className = 'bg-info text-white' // blue — parcel, overrides status/date coloring
+        } else if (booking.status === 'Pencil') {
+          className = 'bg-warning text-dark' // yellow — pencil, overrides date coloring
+        } else if (isPast) {
+          className = 'bg-secondary text-white' // grey — past
+        } else if (isNext3Days) {
+          className = 'bg-warning text-dark' // yellow — next 3 days
+        } else if (isUpcoming) {
+          className = 'bg-success text-white' // green — upcoming
+        }
 
-      return {
-        id: booking._id,
-        title,
-        date: booking.functionDate.split('T')[0],
-        allDay: true,
-        className,
-        extendedProps: {
-          status: booking.status,
-          bookingType: booking.bookingType,
-          hall: booking.hall?.hallName,
-          startTime: booking.startTime,
-          endTime: booking.endTime,
-          customerName: booking.enquiry?.customerName ?? 'N/A',
-          mobileNo: booking.enquiry?.mobileNo ?? '-',
-        },
-      }
-    })
+        const title = isParcel
+          ? `📦 Parcel | ${booking.enquiry?.customerName ?? 'N/A'}`
+          : `${formatTime(booking.startTime ?? 0)} - ${formatTime(booking.endTime ?? 0)} | ${booking.hall?.hallName ?? ''}`
+
+        const startStr = booking.functionDate.split('T')[0]
+
+        // FullCalendar's all-day end date is exclusive, so add 1 day to show the last day
+        let endStr: string | undefined
+        if (booking.functionEndDate) {
+          const endDay = new Date(booking.functionEndDate.split('T')[0] + 'T00:00:00Z')
+          endDay.setUTCDate(endDay.getUTCDate() + 1)
+          endStr = endDay.toISOString().split('T')[0]
+        }
+
+        return {
+          id: booking._id,
+          title,
+          start: startStr,
+          ...(endStr && endStr > startStr ? { end: endStr } : {}),
+          allDay: true,
+          className,
+          extendedProps: {
+            status: booking.status,
+            bookingType: booking.bookingType,
+            hall: booking.hall?.hallName,
+            startTime: booking.startTime,
+            endTime: booking.endTime,
+            customerName: booking.enquiry?.customerName ?? 'N/A',
+            mobileNo: booking.enquiry?.mobileNo ?? '-',
+          },
+        }
+      })
   }, [bookings])
 
   const onOpenModal = () => setShow(true)

@@ -61,6 +61,7 @@ const AddEnquiryDrawer = ({ onAdd }: any) => {
       toast.success('Enquiry added successfully')
       setOpen(false)
       setFormData(initialFormState)
+      setIsParcel(false)
     } catch (error) {
       toast.error('Something went wrong')
     }
@@ -235,7 +236,7 @@ const AddEnquiryDrawer = ({ onAdd }: any) => {
             </div> */}
 
             {/* function */}
-            {isParcel && (
+            {!isParcel && (
               <div className="col-md-4">
                 <label className="form-label">Function Type</label>
                 <select className="form-select" name="functionName" value={formData.functionName} onChange={handleChange}>
