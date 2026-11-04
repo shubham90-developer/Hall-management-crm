@@ -331,16 +331,35 @@ const SpecialMenu = ({
                           }`}
                           style={{ cursor: 'pointer', transition: 'all 0.2s ease' }}>
                           <div className="position-absolute top-0 end-0 m-2" style={{ zIndex: 2 }}>
-                            <input
-                              type="checkbox"
-                              className="form-check-input"
-                              checked={checked}
-                              onChange={(e) => {
-                                e.stopPropagation()
-                                handleItemToggle(activeCategory, item, e.target.checked)
-                              }}
-                              onClick={(e) => e.stopPropagation()}
-                            />
+                            {item._kind === 'menu' && !isCustomizeTab ? (
+                              // regular buffet: only one item per category -> radio
+                              <input
+                                type="radio"
+                                name={`buffet-category-${activeCategory}`}
+                                className="form-check-input"
+                                checked={checked}
+                                onChange={(e) => {
+                                  e.stopPropagation()
+                                  handleItemToggle(activeCategory, item, true)
+                                }}
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  // clicking the already selected radio clears the category choice
+                                  if (checked) handleItemToggle(activeCategory, item, false)
+                                }}
+                              />
+                            ) : (
+                              <input
+                                type="checkbox"
+                                className="form-check-input"
+                                checked={checked}
+                                onChange={(e) => {
+                                  e.stopPropagation()
+                                  handleItemToggle(activeCategory, item, e.target.checked)
+                                }}
+                                onClick={(e) => e.stopPropagation()}
+                              />
+                            )}
                           </div>
                           {item.jain && (
                             <span className="position-absolute top-0 start-0 m-2 badge bg-black" style={{ zIndex: 2 }}>

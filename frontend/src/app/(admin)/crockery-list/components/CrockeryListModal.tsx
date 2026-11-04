@@ -5,6 +5,7 @@ import { Modal, Button, Table } from 'react-bootstrap'
 import Swal from 'sweetalert2'
 import { useRouter } from 'next/navigation'
 import { useUpdateCrockeryBookingMutation, ICrockeryItem } from '@/store/bookingApi'
+import { useGetAllCrockeryListQuery } from '@/store/crockeryApi'
 
 interface Props {
   booking: any
@@ -25,6 +26,10 @@ const parseUnit = (val: string) => {
 const CrockeryListModal = ({ booking, onCancel }: Props) => {
   const [items, setItems] = useState<ICrockeryItem[]>([])
   const [updateCrockeryBooking, { isLoading }] = useUpdateCrockeryBookingMutation()
+  const { data: crockeryMaster } = useGetAllCrockeryListQuery()
+
+  // Active crockery names from the master — extra items are picked from here instead of typed
+  const masterNames = (crockeryMaster || []).filter((c) => !c.isDeleted && c.status !== 'Inactive').map((c) => c.crocekryName)
   const router = useRouter()
 
   useEffect(() => {
@@ -117,12 +122,18 @@ const CrockeryListModal = ({ booking, onCancel }: Props) => {
                   {item.currentQty > 0 ? (
                     item.name
                   ) : (
-                    <input
-                      className="form-control form-control-sm"
-                      value={item.name}
-                      placeholder="New item name"
-                      onChange={(e) => handleNameChange(idx, e.target.value)}
-                    />
+                    <select className="form-select form-select-sm" value={item.name} onChange={(e) => handleNameChange(idx, e.target.value)}>
+                      {/* keep an older manually typed name visible even if it is not in the master */}
+                      {item.name && !masterNames.includes(item.name) && <option value={item.name}>{item.name}</option>}
+                      {!item.name && <option value="">Select crockery item</option>}
+                      {masterNames
+                        .filter((n) => n === item.name || !items.some((i, i2) => i2 !== idx && i.name === n))
+                        .map((n) => (
+                          <option key={n} value={n}>
+                            {n}
+                          </option>
+                        ))}
+                    </select>
                   )}
                 </td>
                 <td>{item.currentQty}</td>
@@ -142,12 +153,16 @@ const CrockeryListModal = ({ booking, onCancel }: Props) => {
             <tr>
               <td>{items.length + 1}</td>
               <td>
-                <input
-                  className="form-control form-control-sm"
-                  placeholder="New item name"
-                  value=""
-                  onChange={(e) => handleNewRowNameChange(e.target.value)}
-                />
+                <select className="form-select form-select-sm" value="" onChange={(e) => e.target.value && handleNewRowNameChange(e.target.value)}>
+                  <option value="">Select crockery item</option>
+                  {masterNames
+                    .filter((n) => !items.some((i) => i.name === n))
+                    .map((n) => (
+                      <option key={n} value={n}>
+                        {n}
+                      </option>
+                    ))}
+                </select>
               </td>
               <td>0</td>
               <td>—</td>

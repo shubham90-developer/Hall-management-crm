@@ -190,6 +190,7 @@ const Bill = ({ bookingId }: Props) => {
       name: booking?.enquiry?.customerName || '--',
       mobile: booking?.enquiry?.mobileNo || '--',
       email: booking?.enquiry?.email || '--',
+      address: booking?.address || '--',
     },
     company: {
       name: currentUser?.companyName || '--',
@@ -578,6 +579,9 @@ const Bill = ({ bookingId }: Props) => {
                       </p>
                       <p className="info-line">
                         <b>✉️ Email:</b> {bill.customer.email}
+                      </p>
+                      <p className="info-line">
+                        <b>🏠 Address:</b> {bill.customer.address}
                       </p>
                       <p className="info-line">
                         <b>🧾 GST No:</b> {bill.gstNo}
