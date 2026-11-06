@@ -207,6 +207,9 @@ const Bill = ({ bookingId }: Props) => {
   const cgst = booking?.cgst || 0
   const sgst = booking?.sgst || 0
   const finalPayable = booking?.hallFinalAmount || hallAmount + cgst + sgst
+  // Composition: no separate tax lines, so the hall amount shown already includes the GST
+  const shownHallAmount = isHallComposition ? finalPayable : hallAmount
+  const hallHalfRate = (gstSettings?.hallGst ?? 18) / 2
   const hallAmountMethod = booking?.hallAmountMethod || '--'
 
   const statusStyle = STATUS_STYLES[bill.status] || { bg: '#F1F5F9', fg: '#475569', label: bill.status }
@@ -549,11 +552,13 @@ const Bill = ({ bookingId }: Props) => {
                         <br />
                         🧾 GSTIN: {bill.company.gst}
                       </p>
-                      {isHallComposition && <p className="composition-note">Composition Taxable Person — Not eligible to collect tax on supplies</p>}
+                      {isHallComposition && (
+                        <p className="composition-note">Bill of Supply — Composition taxable person not eligible to collect tax on supplies</p>
+                      )}
                     </div>
                   </div>
                   <div>
-                    <div className="bill-title">Tax Invoice</div>
+                    <div className="bill-title"> Tax Invoice</div>
                     <div className="text-end mb-2">
                       <span className="status-chip" style={{ background: statusStyle.bg, color: statusStyle.fg }}>
                         {statusStyle.label}
@@ -622,8 +627,8 @@ const Bill = ({ bookingId }: Props) => {
                           <td className="fw-semibold">{item.item}</td>
                           <td className="text-center">{item.qty}</td>
                           <td className="text-center">{item.qty}</td>
-                          <td className="text-end">₹{item.price.toLocaleString()}</td>
-                          <td className="text-end fw-bold">₹{(item.qty * item.price).toLocaleString()}</td>
+                          <td className="text-end">₹{(isHallComposition ? finalPayable : item.price).toLocaleString()}</td>
+                          <td className="text-end fw-bold">₹{(isHallComposition ? finalPayable : item.qty * item.price).toLocaleString()}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -636,17 +641,17 @@ const Bill = ({ bookingId }: Props) => {
                         <tbody>
                           <tr>
                             <td>Hall Amount</td>
-                            <td className="val">₹{hallAmount.toLocaleString()}</td>
+                            <td className="val">₹{shownHallAmount.toLocaleString()}</td>
                           </tr>
 
                           {!isHallComposition && (
                             <>
                               <tr>
-                                <td>CGST (9%)</td>
+                                <td>CGST ({hallHalfRate}%)</td>
                                 <td className="val">₹{cgst.toLocaleString()}</td>
                               </tr>
                               <tr>
-                                <td>SGST (9%)</td>
+                                <td>SGST ({hallHalfRate}%)</td>
                                 <td className="val">₹{sgst.toLocaleString()}</td>
                               </tr>
                             </>
@@ -658,6 +663,9 @@ const Bill = ({ bookingId }: Props) => {
                         <span className="amount">₹{finalPayable.toLocaleString()}</span>
                       </div>
                       <div className="amount-words">Amount in Words: {amountInWords(finalPayable)}</div>
+                      {isHallComposition && (
+                        <div className="amount-words">Note: Composition taxable person not eligible to collect a tax on supplies.</div>
+                      )}
                     </div>
                   </div>
 

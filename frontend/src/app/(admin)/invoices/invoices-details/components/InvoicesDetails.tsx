@@ -12,6 +12,7 @@ import jsPDF from 'jspdf'
 import logoDark from '@/assets/images/logo.png'
 import { useGetTermsQuery } from '@/store/termsApi'
 import { useGetMeQuery } from '@/store/authApi'
+import { useGetGstQuery } from '@/store/gstApi'
 
 interface Props {
   bookingId?: string
@@ -96,6 +97,10 @@ const InvoicesDetails = ({ bookingId }: Props) => {
   const { data: booking, isLoading } = useGetBookingByIdQuery(bookingId!, { skip: !bookingId })
   const { data: termsData } = useGetTermsQuery()
   const { data: currentUser } = useGetMeQuery() // NEW
+  const { data: gstSettings } = useGetGstQuery()
+
+  // Catering uses the Catering GST scheme. Defaults to Regular so nothing changes if unset.
+  const isCateringComposition = gstSettings?.gstType === 'Composition'
 
   if (isLoading) {
     return (
@@ -212,12 +217,28 @@ const InvoicesDetails = ({ bookingId }: Props) => {
   const discount = booking?.discount || 0
   const grandTotal = booking?.grandTotal || 0
 
+  // Regular  -> show CGST and SGST separately (half of the GST each)
+  // Composition -> no tax lines; the GST amount is folded into the charges (and so into the total)
+  const gstRate = gstSettings?.gst ?? 0
+  const halfGst = Math.round((gst / 2) * 100) / 100
+  const halfRate = gstRate / 2
+
   const deductions = [
-    { label: 'GST', amount: gst },
+    ...(isCateringComposition
+      ? []
+      : [
+          { label: `CGST (${halfRate}%)`, amount: halfGst },
+          { label: `SGST (${halfRate}%)`, amount: Math.round((gst - halfGst) * 100) / 100 },
+        ]),
     { label: 'Discount', amount: discount },
   ]
 
-  const totalCharges = invoice.items.reduce((sum, i) => sum + i.amount, 0)
+  const chargeItems =
+    isCateringComposition && gst > 0 && invoice.items.length > 0
+      ? invoice.items.map((it, i) => (i === 0 ? { ...it, amount: it.amount + gst } : it))
+      : invoice.items
+
+  const totalCharges = chargeItems.reduce((sum, i) => sum + i.amount, 0)
   const totalDeductions = deductions.reduce((sum, d) => sum + d.amount, 0)
 
   // ── Menu selection (buffet items grouped by category, then extras) ──
@@ -488,6 +509,11 @@ const InvoicesDetails = ({ bookingId }: Props) => {
                 <div className="ps-header-center">
                   <p className="ps-company-name">Catering Bill</p>
                   <p className="ps-company-line">{invoice.company.address}</p>
+                  {isCateringComposition && (
+                    <p className="ps-company-line" style={{ fontWeight: 700, color: '#b91c1c' }}>
+                      Bill of Supply — Composition taxable person not eligible to collect tax on supplies
+                    </p>
+                  )}
                   <p className="ps-company-line">
                     📞 {invoice.company.phone}
                     {invoice.company.email ? `  |  ✉️ ${invoice.company.email}` : ''}
@@ -573,7 +599,7 @@ const InvoicesDetails = ({ bookingId }: Props) => {
                         <td>Particulars</td>
                         <td className="amt">Amount</td>
                       </tr>
-                      {invoice.items.map((item) => (
+                      {chargeItems.map((item) => (
                         <tr key={item.id}>
                           <td>{item.item}</td>
                           <td className="amt">{item.amount.toLocaleString()}</td>

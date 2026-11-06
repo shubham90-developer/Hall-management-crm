@@ -24,6 +24,7 @@ import { invoiceRouter } from "../modules/invoice/invoice.routes";
 import { chatCategoryRouter } from "../modules/chatCategory/chat.routes";
 import { dairyListRouter } from "../modules/dairy/dairy.routes";
 import { roleRouter } from "../modules/role/role.routes"; // ← added
+import { cateringCompanyRouter } from "../modules/cateringNames/cateringRoutes";
 const router = Router();
 const moduleRoutes = [
   {
@@ -122,6 +123,10 @@ const moduleRoutes = [
   {
     path: "/dairy-list",
     route: dairyListRouter,
+  },
+  {
+    path: "/catering-company",
+    route: cateringCompanyRouter,
   },
 ];
 

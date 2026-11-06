@@ -1604,37 +1604,124 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
           )}
 
           {activeTab === 'pricing' && (
-            <div className="card border-0 shadow-sm">
-              <div className="card-header bg-warning-subtle">
-                <h5 className="mb-0">💰 Pricing Details</h5>
+            <>
+              {/* Hall payment section — only once the booking exists, not for parcels */}
+              {isEditable && existingBooking && existingBooking.bookingType !== 'Parcel' && (
+                <div className="card border-0 shadow-sm mb-3">
+                  <div className="card-header bg-warning-subtle">
+                    <h5 className="mb-0">🏛️ Hall Payment</h5>
+                  </div>
+                  <div className="card-body">
+                    <Row className="g-3">
+                      <Col md={3}>
+                        <div className="text-muted small">Hall Amount</div>
+                        <div className="fw-semibold">₹{existingBooking.hallAmount || 0}</div>
+                      </Col>
+                      <Col md={3}>
+                        <div className="text-muted small">CGST + SGST</div>
+                        <div className="fw-semibold">₹{(existingBooking.cgst || 0) + (existingBooking.sgst || 0)}</div>
+                      </Col>
+                      <Col md={3}>
+                        <div className="text-muted small">Final Payable</div>
+                        <div className="fw-semibold">₹{existingBooking.hallFinalAmount || 0}</div>
+                      </Col>
+                      <Col md={3}>
+                        <div className="text-muted small">Paid</div>
+                        <div className="fw-semibold text-success">₹{existingBooking.hallAmountPaid || 0}</div>
+                      </Col>
+                      <Col md={3}>
+                        <div className="text-muted small">Pending</div>
+                        <div className="fw-semibold text-danger">₹{hallPending}</div>
+                      </Col>
+                      <Col md={3}>
+                        <div className="text-muted small">Tax Type</div>
+                        <div className="fw-semibold">{existingBooking.taxType || 'Exclusive'}</div>
+                      </Col>
+                    </Row>
+
+                    {/* hall payment receipts */}
+                    <div className="table-responsive mt-3">
+                      <table className="table table-sm align-middle mb-0">
+                        <thead>
+                          <tr>
+                            <th>Receipt No</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Method</th>
+                            <th></th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {(existingBooking.hallPayments || []).length === 0 ? (
+                            <tr>
+                              <td colSpan={5} className="text-center text-muted">
+                                No hall payments yet
+                              </td>
+                            </tr>
+                          ) : (
+                            (existingBooking.hallPayments || []).map((p) => (
+                              <tr key={p.receiptNo}>
+                                <td>{p.receiptNo}</td>
+                                <td>{new Date(p.paidOn).toLocaleDateString()}</td>
+                                <td>₹{p.amount}</td>
+                                <td>{p.paymentMethod}</td>
+                                <td className="text-end">
+                                  <button
+                                    type="button"
+                                    className="btn btn-sm btn-outline-secondary"
+                                    onClick={() => router.push(`/hallPayments/${existingBooking._id}/receipt/${p.receiptNo}`)}>
+                                    👁️ View
+                                  </button>
+                                </td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div className="card-footer d-flex justify-content-end gap-2">
+                    <button type="button" className="btn btn-outline-primary" onClick={() => router.push(`/hallPayments/${existingBooking._id}`)}>
+                      📄 View All Payments
+                    </button>
+                    <button type="button" className="btn btn-warning" onClick={() => setShowHallPricingModal(true)}>
+                      ✏️ Update Hall Pricing
+                    </button>
+                  </div>
+                </div>
+              )}
+              <div className="card border-0 shadow-sm">
+                <div className="card-header bg-warning-subtle">
+                  <h5 className="mb-0">💰 Catering Payment Info</h5>
+                </div>
+                <div className="card-body">
+                  <AmountDetails
+                    pricingForm={pricingForm}
+                    onPricingChange={(key, val) => setPricingForm((p) => ({ ...p, [key]: val }))}
+                    advance={basicForm.advance}
+                    onAdvanceChange={(val) => setBasicForm((p) => ({ ...p, advance: val }))}
+                    guests={menuForm.guests}
+                    sweetMenuList={sweetMenuList}
+                    selectedSweets={menuForm.sweets}
+                    otherMenuList={otherMenuList}
+                    selectedAdditional={menuForm.additional}
+                    otherList={otherList}
+                    selectedOther={menuForm.other}
+                    startersMenuList={startersMenuList}
+                    selectedStarters={selectedStarters}
+                    chatMenuList={chatMenuList}
+                    seatingArrangement={menuForm.seatingArrangement}
+                    selectedChatMenu={selectedChatMenu}
+                    onCalculatedChange={(values) => setPricingForm((p) => ({ ...p, ...values }))}
+                  />
+                </div>
+                <div className="card-footer d-flex justify-content-end">
+                  <button type="button" className="btn btn-warning" onClick={handleSavePricing} disabled={savingPrice}>
+                    {savingPrice ? 'Saving...' : '💰 Save Pricing'}
+                  </button>
+                </div>
               </div>
-              <div className="card-body">
-                <AmountDetails
-                  pricingForm={pricingForm}
-                  onPricingChange={(key, val) => setPricingForm((p) => ({ ...p, [key]: val }))}
-                  advance={basicForm.advance}
-                  onAdvanceChange={(val) => setBasicForm((p) => ({ ...p, advance: val }))}
-                  guests={menuForm.guests}
-                  sweetMenuList={sweetMenuList}
-                  selectedSweets={menuForm.sweets}
-                  otherMenuList={otherMenuList}
-                  selectedAdditional={menuForm.additional}
-                  otherList={otherList}
-                  selectedOther={menuForm.other}
-                  startersMenuList={startersMenuList}
-                  selectedStarters={selectedStarters}
-                  chatMenuList={chatMenuList}
-                  seatingArrangement={menuForm.seatingArrangement}
-                  selectedChatMenu={selectedChatMenu}
-                  onCalculatedChange={(values) => setPricingForm((p) => ({ ...p, ...values }))}
-                />
-              </div>
-              <div className="card-footer d-flex justify-content-end">
-                <button type="button" className="btn btn-warning" onClick={handleSavePricing} disabled={savingPrice}>
-                  {savingPrice ? 'Saving...' : '💰 Save Pricing'}
-                </button>
-              </div>
-            </div>
+            </>
           )}
 
           {activeTab === 'hallBill' && existingBooking && (

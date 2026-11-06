@@ -14,6 +14,8 @@ import {
   useUpdateCompanyDetailsMutation,
   INumberSettings,
 } from '@/store/authApi'
+import { useGetAllCateringCompaniesQuery } from '@/store/cateringApi'
+import { useGetGstQuery, useUpdateGstMutation } from '@/store/gstApi'
 import { useNotificationContext } from '@/context/useNotificationContext'
 import Cookies from 'js-cookie'
 import { useRouter } from 'next/navigation'
@@ -28,6 +30,17 @@ const changePasswordSchema = yup.object({
 })
 
 type ChangePasswordFields = yup.InferType<typeof changePasswordSchema>
+
+const gstSchema = yup.object({
+  gst: yup.number().typeError('GST must be a number').min(0, 'GST cannot be negative').required('GST is required'),
+  gstType: yup.string().oneOf(['Regular', 'Composition']).required('GST type is required'),
+  hallGst: yup.number().typeError('Hall GST must be a number').min(0, 'Hall GST cannot be negative').required('Hall GST is required'),
+  hallGstType: yup.string().oneOf(['Regular', 'Composition']).required('Hall GST type is required'),
+})
+
+type GstFields = yup.InferType<typeof gstSchema>
+
+const GST_SCHEMES = ['Regular', 'Composition'] as const
 
 const DEFAULT_BOOKING_SETTINGS: INumberSettings = {
   prefix: 'B',
@@ -94,6 +107,9 @@ const Settings = () => {
   const [updateNumberSettings, { isLoading: isSavingNumberSettings }] = useUpdateNumberSettingsMutation()
   const [updateCompanyDetails, { isLoading: isSavingCompanyDetails }] = useUpdateCompanyDetailsMutation() // NEW
   const { data: currentUser, refetch: refetchMe } = useGetMeQuery()
+  const { data: cateringCompanies = [] } = useGetAllCateringCompaniesQuery()
+  const { data: gstData, isLoading: fetchingGst } = useGetGstQuery()
+  const [updateGst, { isLoading: savingGst }] = useUpdateGstMutation()
   const { showNotification } = useNotificationContext()
   const router = useRouter()
   const {
@@ -103,6 +119,21 @@ const Settings = () => {
     formState: { errors },
   } = useForm<ChangePasswordFields>({
     resolver: yupResolver(changePasswordSchema),
+  })
+
+  // GST form (hall + catering), validated with the same rules as the old GstSettings component
+  const {
+    register: registerGst,
+    reset: resetGst,
+    trigger: triggerGst,
+    getValues: getGstValues,
+    formState: { errors: gstErrors },
+  } = useForm<GstFields>({
+    resolver: yupResolver(gstSchema),
+    defaultValues: {
+      gstType: 'Regular',
+      hallGstType: 'Regular',
+    },
   })
 
   const [logoFile, setLogoFile] = useState<File | null>(null)
@@ -142,6 +173,18 @@ const Settings = () => {
       cateringAddress: currentUser?.cateringAddress || '',
     })
   }, [currentUser])
+
+  // Sync GST form once saved GST settings arrive
+  useEffect(() => {
+    if (gstData) {
+      resetGst({
+        gst: gstData.gst,
+        gstType: gstData.gstType || 'Regular',
+        hallGst: gstData.hallGst,
+        hallGstType: gstData.hallGstType || 'Regular',
+      })
+    }
+  }, [gstData, resetGst])
 
   const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -212,10 +255,29 @@ const Settings = () => {
     }
   }
 
-  // NEW: Save handler for company details
+  // Builds the GST payload from the GST form (numbers cast explicitly)
+  const buildGstPayload = () => {
+    const v = getGstValues()
+    return {
+      gst: Number(v.gst),
+      gstType: v.gstType,
+      hallGst: Number(v.hallGst),
+      hallGstType: v.hallGstType,
+    }
+  }
+
+  // Used by both the Hall and Catering "Save" buttons. Company details and GST
+  // are saved together; GST is validated as a whole before anything is sent.
   const handleSaveCompanyDetails = async () => {
+    const gstValid = await triggerGst()
+    if (!gstValid) {
+      showNotification({ message: 'Please fix the GST fields before saving', variant: 'danger' })
+      return
+    }
+
     try {
       await updateCompanyDetails(companyDetails).unwrap()
+      await updateGst(buildGstPayload()).unwrap()
       showNotification({ message: 'Company details updated successfully', variant: 'success' })
       refetchMe()
     } catch (error: any) {
@@ -237,6 +299,50 @@ const Settings = () => {
       showNotification({ message: error?.data?.message || 'Failed to change password', variant: 'danger' })
     }
   })
+
+  // Renders one GST block (percentage + Regular/Composition scheme).
+  // Reused for hall GST and catering GST so both look identical.
+  const renderGstInputs = (label: string, percentName: 'gst' | 'hallGst', typeName: 'gstType' | 'hallGstType', placeholder: string) => {
+    const busy = fetchingGst || savingGst
+    return (
+      <>
+        <label className="form-label">{label}</label>
+        <div className="input-group">
+          <input
+            {...registerGst(percentName)}
+            type="number"
+            step="0.01"
+            min="0"
+            max="100"
+            className={`form-control ${gstErrors[percentName] ? 'is-invalid' : ''}`}
+            placeholder={placeholder}
+            disabled={busy}
+          />
+          <span className="input-group-text">%</span>
+        </div>
+        {gstErrors[percentName] && <div className="text-danger small mt-1">{gstErrors[percentName]?.message}</div>}
+
+        <div className="d-flex gap-3 mt-2">
+          {GST_SCHEMES.map((scheme) => (
+            <div className="form-check" key={scheme}>
+              <input
+                {...registerGst(typeName)}
+                className="form-check-input"
+                type="radio"
+                value={scheme}
+                id={`${typeName}${scheme}`}
+                disabled={busy}
+              />
+              <label className="form-check-label" htmlFor={`${typeName}${scheme}`}>
+                {scheme}
+              </label>
+            </div>
+          ))}
+        </div>
+        {gstErrors[typeName] && <div className="text-danger small mt-1">{gstErrors[typeName]?.message}</div>}
+      </>
+    )
+  }
 
   // Show newly picked file preview if present, otherwise fall back to saved logo
   const displayImage = logoPreview || currentUser?.logo
@@ -341,6 +447,8 @@ const Settings = () => {
                 onChange={(e) => setCompanyDetails({ ...companyDetails, companyHsn: e.target.value })}
               />
             </div>
+            {/* NEW: Hall GST */}
+            <div className="col-md-6 mb-3">{renderGstInputs('Hall GST (%)', 'hallGst', 'hallGstType', 'Enter hall GST')}</div>
             <div className="col-md-12 mb-3">
               <label className="form-label">Address</label>
               <textarea
@@ -352,8 +460,12 @@ const Settings = () => {
               />
             </div>
           </div>
-          <button type="button" className="btn btn-primary w-100 mt-1" disabled={isSavingCompanyDetails} onClick={handleSaveCompanyDetails}>
-            {isSavingCompanyDetails ? 'Saving...' : 'Save Company Details'}
+          <button
+            type="button"
+            className="btn btn-primary w-100 mt-1"
+            disabled={isSavingCompanyDetails || savingGst || fetchingGst}
+            onClick={handleSaveCompanyDetails}>
+            {isSavingCompanyDetails || savingGst ? 'Saving...' : 'Save Company Details'}
           </button>
         </CardBody>
       </Card>
@@ -367,13 +479,24 @@ const Settings = () => {
           <div className="row">
             <div className="col-md-6 mb-3">
               <label className="form-label">Company Name</label>
-              <input
-                type="text"
-                className="form-control"
-                placeholder="e.g. Shreeganesh Catering Services"
+              <select
+                className="form-select"
                 value={companyDetails.cateringCompanyName}
-                onChange={(e) => setCompanyDetails({ ...companyDetails, cateringCompanyName: e.target.value })}
-              />
+                onChange={(e) => setCompanyDetails({ ...companyDetails, cateringCompanyName: e.target.value })}>
+                <option value="">Select Catering Company</option>
+                {/* keep an already saved name visible even if it is not in the master list */}
+                {companyDetails.cateringCompanyName &&
+                  !cateringCompanies.some((c) => c.cateringCompanyName === companyDetails.cateringCompanyName) && (
+                    <option value={companyDetails.cateringCompanyName}>{companyDetails.cateringCompanyName}</option>
+                  )}
+                {cateringCompanies
+                  .filter((c) => !c.isDeleted && c.status !== 'Inactive')
+                  .map((c) => (
+                    <option key={c._id} value={c.cateringCompanyName}>
+                      {c.cateringCompanyName}
+                    </option>
+                  ))}
+              </select>
             </div>
             <div className="col-md-6 mb-3">
               <label className="form-label">Phone</label>
@@ -415,6 +538,8 @@ const Settings = () => {
                 onChange={(e) => setCompanyDetails({ ...companyDetails, cateringHsn: e.target.value })}
               />
             </div>
+            {/* NEW: Catering GST */}
+            <div className="col-md-6 mb-3">{renderGstInputs('Catering GST (%)', 'gst', 'gstType', 'Enter catering GST')}</div>
             <div className="col-md-12 mb-3">
               <label className="form-label">Address</label>
               <textarea
@@ -426,8 +551,12 @@ const Settings = () => {
               />
             </div>
           </div>
-          <button type="button" className="btn btn-primary w-100 mt-1" disabled={isSavingCompanyDetails} onClick={handleSaveCompanyDetails}>
-            {isSavingCompanyDetails ? 'Saving...' : 'Save Catering Details'}
+          <button
+            type="button"
+            className="btn btn-primary w-100 mt-1"
+            disabled={isSavingCompanyDetails || savingGst || fetchingGst}
+            onClick={handleSaveCompanyDetails}>
+            {isSavingCompanyDetails || savingGst ? 'Saving...' : 'Save Catering Details'}
           </button>
         </CardBody>
       </Card>

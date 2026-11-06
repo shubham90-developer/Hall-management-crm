@@ -183,11 +183,17 @@ export const MENU_ITEMS: MenuItemType[] = [
   //   url: '/external-list',
   // },
   {
-    key: 'GST',
-    label: 'GST',
-    icon: 'solar:calculator-bold-duotone',
-    url: '/gst',
+    key: 'catering-company',
+    label: 'Catering Company',
+    icon: 'solar:chef-hat-bold-duotone',
+    url: '/catering-names',
   },
+  // {
+  //   key: 'GST',
+  //   label: 'GST',
+  //   icon: 'solar:calculator-bold-duotone',
+  //   url: '/gst',
+  // },
   {
     key: 'Invoices',
     label: 'Invoice',
