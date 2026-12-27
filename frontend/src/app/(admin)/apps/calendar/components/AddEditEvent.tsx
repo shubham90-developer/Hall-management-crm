@@ -5,6 +5,7 @@ import { Modal, ModalBody, ModalHeader, ModalTitle, Button, Row, Col } from 'rea
 import { toast } from 'react-toastify'
 import { useLazySearchEnquiryQuery, IEnquiry } from '@/store/enquiryApi'
 import { useGetAllFunctionsQuery } from '@/store/functionType'
+import { useGetAllCateringCompaniesQuery } from '@/store/cateringApi'
 import { useGetAllHallTypeQuery } from '@/store/hallTypeApi'
 import { useGetAllMenuListQuery } from '@/store/menuListApi'
 import { useGetAllsweetMenuListQuery } from '@/store/sweetMenuApi'
@@ -99,6 +100,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
     functionDate: '',
     functionEndDate: '',
     functionType: '',
+    cateringCompany: '',
     bookingType: 'Booking' as 'Booking' | 'Parcel',
     hall: '',
     hallType: '',
@@ -148,6 +150,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
   // ── APIs ─────────────────────────────────────────────────────────
   const [searchEnquiry, { data: enquiryResult }] = useLazySearchEnquiryQuery()
   const { data: functionTypes = [] } = useGetAllFunctionsQuery()
+  const { data: cateringCompanies = [] } = useGetAllCateringCompaniesQuery()
   const { data: hallTypes = [] } = useGetAllHallTypeQuery()
   const { data: menuList = [] } = useGetAllMenuListQuery()
   const { data: externalItemsList = [] } = useGetAllExternalItemsQuery()
@@ -224,6 +227,8 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
         gstNo: existingBooking.gstNo || '',
         hsnNo: existingBooking.hsnNo || '',
         functionType: existingBooking.functionType._id,
+        cateringCompany:
+          typeof existingBooking.cateringCompany === 'object' ? existingBooking.cateringCompany?._id || '' : existingBooking.cateringCompany || '',
         bookingType: (existingBooking.bookingType || 'Booking') as 'Booking' | 'Parcel',
         hall: existingBooking.hall?._id || '',
         hallType: existingBooking.hallType || '',
@@ -345,6 +350,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
         functionDate: '',
         functionEndDate: '',
         functionType: '',
+        cateringCompany: '',
         bookingType: 'Booking',
         hall: '',
         hallType: '',
@@ -474,6 +480,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
             gstNo: basicForm.gstNo,
             hsnNo: basicForm.hsnNo,
             functionType: basicForm.functionType,
+            cateringCompany: basicForm.cateringCompany || undefined,
             functionDate: basicForm.functionDate,
             functionEndDate: basicForm.functionEndDate || null,
             hall: basicForm.bookingType === 'Booking' ? basicForm.hall : undefined,
@@ -495,6 +502,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
           functionDate: basicForm.functionDate,
           functionEndDate: basicForm.functionEndDate || undefined,
           functionType: basicForm.functionType,
+          cateringCompany: basicForm.cateringCompany || undefined,
           bookingType: basicForm.bookingType,
           hall: basicForm.bookingType === 'Booking' ? basicForm.hall : undefined,
           hallType: basicForm.bookingType === 'Booking' ? (basicForm.hallType as 'Ac' | 'Non-Ac') : undefined,
@@ -542,6 +550,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
           gstNo: basicForm.gstNo,
           hsnNo: basicForm.hsnNo,
           functionType: basicForm.functionType,
+          cateringCompany: basicForm.cateringCompany || undefined,
           functionDate: basicForm.functionDate,
           functionEndDate: basicForm.functionEndDate || null,
           hall: basicForm.bookingType === 'Booking' ? basicForm.hall : undefined,
@@ -904,6 +913,22 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                               {f.functionName}
                             </option>
                           ))}
+                        </select>
+                      </Col>
+                      <Col md={3}>
+                        <label className="form-label">🍽️ Catering Company</label>
+                        <select
+                          className="form-select"
+                          value={basicForm.cateringCompany}
+                          onChange={(e) => setBasicForm((p) => ({ ...p, cateringCompany: e.target.value }))}>
+                          <option value="">Select Catering Company</option>
+                          {cateringCompanies
+                            .filter((c) => !c.isDeleted && (c.status !== 'Inactive' || c._id === basicForm.cateringCompany))
+                            .map((c) => (
+                              <option key={c._id} value={c._id}>
+                                {c.cateringCompanyName}
+                              </option>
+                            ))}
                         </select>
                       </Col>
                       <Col md={3}>

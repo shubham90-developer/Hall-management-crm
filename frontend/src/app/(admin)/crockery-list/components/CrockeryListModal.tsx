@@ -52,8 +52,8 @@ const CrockeryListModal = ({ booking, onCancel }: Props) => {
         const crocName = entry.item?.crocekryName || '--'
         const entryQty = parseQtyNumber(entry.qty)
         const unit = parseUnit(entry.qty)
-        const rate = baseQty > 0 ? entryQty / baseQty : 0
-        const required = Number((rate * guests).toFixed(2))
+        const buffets = Number(booking.noOfBuffets) || 0
+        const required = Number((entryQty * buffets).toFixed(2))
 
         if (crockeryMap[crocName]) {
           crockeryMap[crocName].currentQty += required

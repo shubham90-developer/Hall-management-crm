@@ -18,6 +18,10 @@ const InvoiceSchema = new Schema<IInvoice>(
       ref: "Booking",
       required: true,
     },
+    cateringCompany: {
+      type: Schema.Types.ObjectId,
+      ref: "CateringCompany",
+    },
     guests: { type: Number, default: 0 },
     baseGuests: { type: Number, default: 0 },
     totalAmount: { type: Number, default: 0 },

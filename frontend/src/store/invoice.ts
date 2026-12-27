@@ -6,6 +6,7 @@ export interface IInvoice {
   _id: string
   invoiceNo: string
   booking: IBooking
+  cateringCompany?: string
   guests: number
   totalAmount: number
   additionalAmount: number

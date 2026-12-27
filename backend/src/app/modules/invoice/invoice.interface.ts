@@ -3,6 +3,7 @@ import { Document, Types } from "mongoose";
 export interface IInvoice extends Document {
   invoiceNo: string;
   booking: Types.ObjectId;
+  cateringCompany?: Types.ObjectId;
   guests: Number;
   baseGuests: Number;
   totalAmount: Number;

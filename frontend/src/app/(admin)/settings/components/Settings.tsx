@@ -300,9 +300,50 @@ const Settings = () => {
     }
   })
 
+  // ---- Catering company is now managed in the Catering Company section. ----
+  // Picking one here copies its details into the form (read-only). A company
+  // that has no details yet (not migrated) leaves the fields editable as before.
+  const selectedCatering = cateringCompanies.find((c) => !c.isDeleted && c.cateringCompanyName === companyDetails.cateringCompanyName)
+  const cateringLocked =
+    !!selectedCatering &&
+    !!(
+      selectedCatering.phone ||
+      selectedCatering.email ||
+      selectedCatering.gstNo ||
+      selectedCatering.hsnNo ||
+      selectedCatering.address ||
+      selectedCatering.gstPercent != null
+    )
+
+  const handleSelectCatering = (name: string) => {
+    const c = cateringCompanies.find((x) => !x.isDeleted && x.cateringCompanyName === name)
+    if (!c) {
+      setCompanyDetails({ ...companyDetails, cateringCompanyName: name })
+      return
+    }
+    setCompanyDetails({
+      ...companyDetails,
+      cateringCompanyName: c.cateringCompanyName,
+      cateringPhone: c.phone || '',
+      cateringEmail: c.email || '',
+      cateringGst: c.gstNo || '',
+      cateringHsn: c.hsnNo || '',
+      cateringAddress: c.address || '',
+    })
+    if (c.gstPercent !== undefined && c.gstPercent !== null) {
+      resetGst({ ...getGstValues(), gst: c.gstPercent, gstType: c.gstType || 'Regular' })
+    }
+  }
+
   // Renders one GST block (percentage + Regular/Composition scheme).
   // Reused for hall GST and catering GST so both look identical.
-  const renderGstInputs = (label: string, percentName: 'gst' | 'hallGst', typeName: 'gstType' | 'hallGstType', placeholder: string) => {
+  const renderGstInputs = (
+    label: string,
+    percentName: 'gst' | 'hallGst',
+    typeName: 'gstType' | 'hallGstType',
+    placeholder: string,
+    readOnly = false,
+  ) => {
     const busy = fetchingGst || savingGst
     return (
       <>
@@ -317,6 +358,7 @@ const Settings = () => {
             className={`form-control ${gstErrors[percentName] ? 'is-invalid' : ''}`}
             placeholder={placeholder}
             disabled={busy}
+            readOnly={readOnly}
           />
           <span className="input-group-text">%</span>
         </div>
@@ -332,6 +374,8 @@ const Settings = () => {
                 value={scheme}
                 id={`${typeName}${scheme}`}
                 disabled={busy}
+                style={readOnly ? { pointerEvents: 'none' } : undefined}
+                tabIndex={readOnly ? -1 : undefined}
               />
               <label className="form-check-label" htmlFor={`${typeName}${scheme}`}>
                 {scheme}
@@ -476,13 +520,11 @@ const Settings = () => {
           <CardTitle as={'h4'}>Catering Company Details</CardTitle>
         </CardHeader>
         <CardBody>
+          <p className="text-muted small">Pick a catering company to use its details here. Add or edit companies in the Catering Company section.</p>
           <div className="row">
             <div className="col-md-6 mb-3">
               <label className="form-label">Company Name</label>
-              <select
-                className="form-select"
-                value={companyDetails.cateringCompanyName}
-                onChange={(e) => setCompanyDetails({ ...companyDetails, cateringCompanyName: e.target.value })}>
+              <select className="form-select" value={companyDetails.cateringCompanyName} onChange={(e) => handleSelectCatering(e.target.value)}>
                 <option value="">Select Catering Company</option>
                 {/* keep an already saved name visible even if it is not in the master list */}
                 {companyDetails.cateringCompanyName &&
@@ -506,6 +548,7 @@ const Settings = () => {
                 placeholder="e.g. 9876543210"
                 value={companyDetails.cateringPhone}
                 onChange={(e) => setCompanyDetails({ ...companyDetails, cateringPhone: e.target.value })}
+                readOnly={cateringLocked}
               />
             </div>
             <div className="col-md-6 mb-3">
@@ -516,6 +559,7 @@ const Settings = () => {
                 placeholder="e.g. catering@shreeganesh.com"
                 value={companyDetails.cateringEmail}
                 onChange={(e) => setCompanyDetails({ ...companyDetails, cateringEmail: e.target.value })}
+                readOnly={cateringLocked}
               />
             </div>
             <div className="col-md-6 mb-3">
@@ -526,6 +570,7 @@ const Settings = () => {
                 placeholder="e.g. GSTIN6756888"
                 value={companyDetails.cateringGst}
                 onChange={(e) => setCompanyDetails({ ...companyDetails, cateringGst: e.target.value })}
+                readOnly={cateringLocked}
               />
             </div>
             <div className="col-md-6 mb-3">
@@ -536,10 +581,13 @@ const Settings = () => {
                 placeholder="e.g. 996333"
                 value={companyDetails.cateringHsn}
                 onChange={(e) => setCompanyDetails({ ...companyDetails, cateringHsn: e.target.value })}
+                readOnly={cateringLocked}
               />
             </div>
             {/* NEW: Catering GST */}
-            <div className="col-md-6 mb-3">{renderGstInputs('Catering GST (%)', 'gst', 'gstType', 'Enter catering GST')}</div>
+            <div className="col-md-6 mb-3">
+              {renderGstInputs('Catering GST (%)', 'gst', 'gstType', 'Enter catering GST', cateringLocked && selectedCatering?.gstPercent != null)}
+            </div>
             <div className="col-md-12 mb-3">
               <label className="form-label">Address</label>
               <textarea
@@ -548,6 +596,7 @@ const Settings = () => {
                 placeholder="e.g. MG Road, Pune"
                 value={companyDetails.cateringAddress}
                 onChange={(e) => setCompanyDetails({ ...companyDetails, cateringAddress: e.target.value })}
+                readOnly={cateringLocked}
               />
             </div>
           </div>

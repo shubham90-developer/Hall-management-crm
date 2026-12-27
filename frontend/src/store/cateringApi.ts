@@ -1,9 +1,26 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 import { RootState as IRootState } from '@/store'
 import Cookies from 'js-cookie'
+export interface ICateringInvoiceNoSettings {
+  prefix: string
+  separator: string
+  includeMonth: boolean
+  suffix: string
+  lastSeq: number
+}
+
 export interface ICateringCompany {
   _id: string
   cateringCompanyName: string
+  // new optional details
+  phone?: string
+  email?: string
+  gstNo?: string
+  hsnNo?: string
+  address?: string
+  gstPercent?: number
+  gstType?: 'Regular' | 'Composition'
+  invoiceNoSettings?: ICateringInvoiceNoSettings
   status: string
   isDeleted: boolean
 }

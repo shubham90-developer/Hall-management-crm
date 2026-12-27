@@ -65,6 +65,7 @@ export interface IBooking {
     _id: string
     functionName: string
   }
+  cateringCompany?: string | { _id: string; cateringCompanyName: string }
   hall?: {
     _id: string
     hallName: string
@@ -151,6 +152,7 @@ interface ICreateBooking {
   functionDate: string
   functionEndDate?: string | null
   functionType: string
+  cateringCompany?: string
   bookingType?: 'Booking' | 'Parcel'
   hall?: string
   hallType?: 'Ac' | 'Non-Ac'

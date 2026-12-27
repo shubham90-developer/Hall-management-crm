@@ -4,14 +4,14 @@ import React, { useEffect, useState } from 'react'
 import IconifyIcon from '@/components/wrappers/IconifyIcon'
 import { useGetCateringCompanyByIdQuery, useUpdateCateringCompanyMutation } from '@/store/cateringApi'
 import { toast } from 'react-toastify'
+import CateringFields, { buildCateringPayload, emptyCateringForm, formFromCompany, CateringFormState } from './cateringFields'
 
 const EditCateringCompanyDrawer = ({ item }: any) => {
   const [open, setOpen] = useState(false)
 
-  const [formData, setFormData] = useState({
-    cateringCompanyName: '',
-    status: 'Active',
-  })
+  const [formData, setFormData] = useState<CateringFormState>(emptyCateringForm)
+  // counter value as loaded; it is only sent back if the user edits it
+  const [originalLastSeq, setOriginalLastSeq] = useState<string>('0')
 
   // api
   const { data: cateringData } = useGetCateringCompanyByIdQuery(item._id)
@@ -20,30 +20,18 @@ const EditCateringCompanyDrawer = ({ item }: any) => {
   // set data
   useEffect(() => {
     if (cateringData) {
-      setFormData({
-        cateringCompanyName: cateringData.cateringCompanyName || '',
-        status: cateringData.status || 'Active',
-      })
+      const f = formFromCompany(cateringData)
+      setFormData(f)
+      setOriginalLastSeq(f.invoiceLastSeq)
     }
   }, [cateringData])
-
-  //  handle change
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement> | React.ChangeEvent<HTMLSelectElement>) => {
-    const { name, value } = e.target
-    setFormData((prev) => {
-      return {
-        ...prev,
-        [name]: value,
-      }
-    })
-  }
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     try {
       await updateCatering({
         id: item._id,
-        data: formData as any,
+        data: buildCateringPayload(formData, originalLastSeq) as any,
       }).unwrap()
       toast.success('Catering company updated successfully')
       setOpen(false)
@@ -75,7 +63,7 @@ const EditCateringCompanyDrawer = ({ item }: any) => {
       <div
         className="position-fixed top-0 end-0 bg-white h-100 shadow-lg"
         style={{
-          width: '420px',
+          width: '520px',
           maxWidth: '100%',
           zIndex: 1050,
           transform: open ? 'translateX(0)' : 'translateX(100%)',
@@ -95,20 +83,8 @@ const EditCateringCompanyDrawer = ({ item }: any) => {
 
         <form onSubmit={handleSubmit}>
           {/* BODY */}
-          <div className="p-3">
-            {/* Category Name */}
-            <div className="mb-3">
-              <label className="form-label">Catering Company Name</label>
-
-              <input
-                type="text"
-                className="form-control"
-                placeholder=""
-                name="cateringCompanyName"
-                value={formData.cateringCompanyName}
-                onChange={handleChange}
-              />
-            </div>
+          <div className="p-3" style={{ overflowY: 'auto', maxHeight: 'calc(100vh - 140px)' }}>
+            <CateringFields formData={formData} setFormData={setFormData} lockOwnInvoiceNo={!!cateringData?.invoiceNoSettings} />
           </div>
 
           {/* FOOTER */}

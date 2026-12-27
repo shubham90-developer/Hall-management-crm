@@ -53,6 +53,11 @@ export const BasicBookingValidation = z.object({
   functionDate: z.coerce.date(),
   functionEndDate: z.coerce.date().nullable().optional(),
   functionType: objectId("Function Type"),
+  // optional; "" / null from an unselected dropdown means "none"
+  cateringCompany: z.preprocess(
+    (v) => (v === "" || v === null ? undefined : v),
+    objectId("Catering Company").optional(),
+  ),
   bookingType: z.enum(["Booking", "Parcel"]).default("Booking"),
   hall: objectId("Hall").optional(),
   hallType: z.enum(["Ac", "Non-Ac"]).optional(),

@@ -4,40 +4,22 @@ import React, { useState } from 'react'
 import IconifyIcon from '@/components/wrappers/IconifyIcon'
 import { toast } from 'react-toastify'
 import { useCreateCateringCompanyMutation } from '@/store/cateringApi'
+import CateringFields, { buildCateringPayload, emptyCateringForm, CateringFormState } from './cateringFields'
 
 const AddCateringCompanyDrawer = ({ onAdd }: any) => {
   const [open, setOpen] = useState(false)
-  const [formData, setFormData] = useState({
-    cateringCompanyName: '',
-    status: 'Active',
-  })
-
-  // api
+  const [formData, setFormData] = useState<CateringFormState>(emptyCateringForm)
 
   const [createCatering, { isLoading }] = useCreateCateringCompanyMutation()
-
-  //  handle change
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement> | React.ChangeEvent<HTMLSelectElement>) => {
-    const { name, value } = e.target
-    setFormData((prev) => {
-      return {
-        ...prev,
-        [name]: value,
-      }
-    })
-  }
 
   // onsubmit
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     try {
-      await createCatering(formData as any).unwrap()
+      await createCatering(buildCateringPayload(formData) as any).unwrap()
       toast.success('Catering company added successfully')
       setOpen(false)
-      setFormData({
-        cateringCompanyName: '',
-        status: 'Active',
-      })
+      setFormData(emptyCateringForm)
     } catch (error: any) {
       toast.error(error?.data?.message || 'Something went wrong')
     }
@@ -67,7 +49,7 @@ const AddCateringCompanyDrawer = ({ onAdd }: any) => {
       <div
         className="position-fixed top-0 end-0 bg-white h-100 shadow-lg"
         style={{
-          width: '420px',
+          width: '520px',
           maxWidth: '100%',
           zIndex: 1050,
           transform: open ? 'translateX(0)' : 'translateX(100%)',
@@ -87,19 +69,8 @@ const AddCateringCompanyDrawer = ({ onAdd }: any) => {
 
         <form onSubmit={handleSubmit}>
           {/* BODY */}
-          <div className="p-3">
-            {/* Category Name */}
-            <div className="mb-3">
-              <label className="form-label">Catering Company Name</label>
-              <input
-                type="text"
-                className="form-control"
-                placeholder=""
-                name="cateringCompanyName"
-                value={formData.cateringCompanyName}
-                onChange={handleChange}
-              />
-            </div>
+          <div className="p-3" style={{ overflowY: 'auto', maxHeight: 'calc(100vh - 140px)' }}>
+            <CateringFields formData={formData} setFormData={setFormData} />
           </div>
 
           {/* FOOTER */}

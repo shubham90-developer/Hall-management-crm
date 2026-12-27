@@ -43,6 +43,7 @@ export interface IBooking extends Document {
   functionDate: Date;
   functionEndDate?: Date | null;
   functionType: Types.ObjectId;
+  cateringCompany?: Types.ObjectId; // optional: which catering company this booking belongs to
   hall?: Types.ObjectId;
   hallType?: "Ac" | "Non-Ac";
   startTime?: number;

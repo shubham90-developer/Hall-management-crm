@@ -8,6 +8,7 @@ import {
 } from "./invoice.validation";
 import User from "../auth/auth.model";
 import { IUserPayload } from "../auth/auth.interface";
+import { CateringCompany } from "../cateringNames/cateringModel";
 
 export const calculatePricing = (
   totalAmount: number,
@@ -79,13 +80,36 @@ export const createInvoice = async (
       return;
     }
 
-    const invoiceNo = await User.generateNumber(
-      adminUser._id.toString(),
-      "invoiceNoSettings",
-    );
+    // Per-catering numbering: if the booking belongs to a catering company that
+    // has its own invoice format, use that company's counter. Otherwise (old
+    // bookings, no company, company without its own format) fall back to the
+    // existing global counter, exactly as before.
+    const companyId = bookingExists.cateringCompany?.toString();
+    let invoiceNo: string | null = null;
+    // retry a few times in case a generated number already exists (e.g. an
+    // old invoice with the same prefix); each retry moves the counter forward
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const candidate =
+        (companyId
+          ? await CateringCompany.generateInvoiceNo(companyId)
+          : null) ??
+        (await User.generateNumber(
+          adminUser._id.toString(),
+          "invoiceNoSettings",
+        ));
+      if (!(await Invoice.exists({ invoiceNo: candidate }))) {
+        invoiceNo = candidate;
+        break;
+      }
+    }
+    if (!invoiceNo) {
+      next(new appError("Could not generate a unique invoice number", 500));
+      return;
+    }
 
     const newInvoice = new Invoice({
       invoiceNo,
+      cateringCompany: companyId,
       booking,
       guests,
       baseGuests: baseGuests ?? guests,

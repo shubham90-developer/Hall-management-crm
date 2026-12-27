@@ -48,6 +48,10 @@ const BookingSchema = new Schema<IBooking>(
       ref: "FunctionType",
       required: true,
     },
+    cateringCompany: {
+      type: Schema.Types.ObjectId,
+      ref: "CateringCompany",
+    },
     hall: {
       type: Schema.Types.ObjectId,
       ref: "HallType",
