@@ -392,12 +392,20 @@ const Bill = ({ bookingId }: Props) => {
 
         /* ── Table ────────────────────────────────────── */
         .table-modern {
-          margin-bottom: 22px;
+          margin-bottom: 8px;
+        }
+        .hsn-line {
+          font-size: 12px;
+          color: var(--slate);
+          margin-bottom: 18px;
+        }
+        .hsn-line b {
+          color: var(--ink);
+          font-weight: 600;
         }
         .table-modern thead th {
           background: var(--navy) !important;
           color: #fff !important;
-          border: none !important;
           padding: 10px 12px !important;
           font-size: 11px;
           font-weight: 600;
@@ -407,9 +415,12 @@ const Bill = ({ bookingId }: Props) => {
         .table-modern tbody tr:nth-child(even) {
           background: var(--panel);
         }
+        .table-modern th,
+        .table-modern td {
+          border: 1px solid #94a3b8 !important;
+        }
         .table-modern td {
           padding: 11px 12px !important;
-          border-color: var(--line) !important;
           vertical-align: middle;
           font-size: 13px;
         }
@@ -425,9 +436,11 @@ const Bill = ({ bookingId }: Props) => {
         }
         .totals-box table {
           width: 100%;
+          border-collapse: collapse;
         }
         .totals-box td {
-          padding: 6px 0;
+          padding: 7px 12px;
+          border: 1px solid #94a3b8;
           font-size: 12.5px;
           color: var(--slate);
         }
@@ -602,14 +615,11 @@ const Bill = ({ bookingId }: Props) => {
                       <p className="info-line">
                         <b>⏰ Time:</b> {bill.functionStartTime} – {bill.functionEndTime}
                       </p>
-                      <p className="info-line">
-                        <b>🏷️ HSN No:</b> {bill.hsnNo}
-                      </p>
                     </div>
                   </div>
 
                   {/* TABLE */}
-                  <Table className="table-modern">
+                  <Table bordered className="table-modern">
                     <thead>
                       <tr>
                         <th>#</th>
@@ -625,7 +635,7 @@ const Bill = ({ bookingId }: Props) => {
                         <tr key={item.id}>
                           <td>{item.id}</td>
                           <td className="fw-semibold">{item.item}</td>
-                          <td className="text-center">{item.qty}</td>
+                          <td>{bill.hsnNo}</td>
                           <td className="text-center">{item.qty}</td>
                           <td className="text-end">₹{(isHallComposition ? finalPayable : item.price).toLocaleString()}</td>
                           <td className="text-end fw-bold">₹{(isHallComposition ? finalPayable : item.qty * item.price).toLocaleString()}</td>
@@ -633,6 +643,10 @@ const Bill = ({ bookingId }: Props) => {
                       ))}
                     </tbody>
                   </Table>
+
+                  <div className="hsn-line">
+                    <b>HSN/SAC No:</b> {bill.hsnNo}
+                  </div>
 
                   {/* TOTALS */}
                   <div className="totals-wrap">

@@ -26,9 +26,10 @@ export const MENU_ITEMS: MenuItemType[] = [
   {
     key: 'enquiry',
     label: 'All Enquiry',
-    icon: 'solar:checklist-minimalistic-bold-duotone',
+    icon: 'solar:clipboard-list-bold-duotone',
     url: '/enquiry',
   },
+
   // {
   //   key: 'bookings',
   //   label: 'All Bookings',
@@ -50,7 +51,7 @@ export const MENU_ITEMS: MenuItemType[] = [
   {
     key: 'mynote',
     label: 'Terms & Conditions',
-    icon: 'solar:checklist-minimalistic-bold-duotone',
+    icon: 'solar:document-text-bold-duotone',
     url: '/mynote',
   },
 
@@ -62,7 +63,7 @@ export const MENU_ITEMS: MenuItemType[] = [
   {
     key: 'function-name',
     label: 'Function Type',
-    icon: 'solar:star-bold-duotone',
+    icon: 'solar:confetti-bold-duotone',
     url: '/function-name',
   },
   {
@@ -74,37 +75,37 @@ export const MENU_ITEMS: MenuItemType[] = [
   {
     key: 'buffet-name',
     label: 'Buffet Name',
-    icon: 'solar:hamburger-menu-bold-duotone',
+    icon: 'solar:chef-hat-heart-bold-duotone',
     url: '/buffet-name',
   },
   {
     key: 'vegetables-requirements',
     label: 'Vegetables Reqs',
-    icon: 'solar:cart-large-bold-duotone',
+    icon: 'mdi:carrot',
     url: '/vegitables',
   },
   {
     key: 'grocery-requirements',
     label: 'Grocery Requirements',
-    icon: 'solar:cart-large-bold-duotone',
+    icon: 'solar:cart-check-bold-duotone',
     url: '/grocery',
   },
   {
     key: 'dairy-requirements',
     label: 'Dairy Reqs',
-    icon: 'solar:bottle-bold-duotone',
+    icon: 'mdi:cow',
     url: '/dairy-requirements',
   },
   {
     key: 'menu-category',
     label: 'Menu Category',
-    icon: 'solar:checklist-minimalistic-bold-duotone',
+    icon: 'solar:widget-4-bold-duotone',
     url: '/menu-category',
   },
   {
     key: 'menu-list',
     label: ' Menu list',
-    icon: 'solar:bill-list-bold-duotone',
+    icon: 'solar:notebook-bold-duotone',
     url: '/menu-list',
   },
   // {
@@ -123,13 +124,13 @@ export const MENU_ITEMS: MenuItemType[] = [
   {
     key: 'sweet-menu',
     label: 'Sweet Menu',
-    icon: 'solar:chef-hat-bold-duotone',
+    icon: 'mdi:cupcake',
     url: '/sweet-menu',
   },
   {
     key: 'other-menu',
     label: 'Other Menu',
-    icon: 'solar:hamburger-menu-bold-duotone',
+    icon: 'solar:menu-dots-circle-bold-duotone',
     url: '/other-menu',
   },
   {
@@ -155,7 +156,7 @@ export const MENU_ITEMS: MenuItemType[] = [
   {
     key: 'grocery-list',
     label: 'Grocery  List',
-    icon: 'solar:cart-large-bold-duotone',
+    icon: 'solar:bag-4-bold-duotone',
     url: '/grocery-list',
   },
   {
@@ -173,7 +174,7 @@ export const MENU_ITEMS: MenuItemType[] = [
   {
     key: 'other-list',
     label: 'Other List',
-    icon: 'solar:checklist-minimalistic-bold-duotone',
+    icon: 'solar:list-bold-duotone',
     url: '/other-list',
   },
   // {
@@ -185,7 +186,7 @@ export const MENU_ITEMS: MenuItemType[] = [
   {
     key: 'catering-company',
     label: 'Catering Company',
-    icon: 'solar:chef-hat-bold-duotone',
+    icon: 'solar:shop-bold-duotone',
     url: '/catering-names',
   },
   // {
@@ -202,6 +203,18 @@ export const MENU_ITEMS: MenuItemType[] = [
   },
 
   {
+    key: 'Reports',
+    label: 'Reports',
+    isTitle: true,
+  },
+  {
+    key: 'report',
+    label: 'All Reports',
+    icon: 'solar:chart-square-bold-duotone',
+    url: '/reports',
+  },
+
+  {
     key: 'permission',
     label: 'Permission',
     isTitle: true,
@@ -209,7 +222,7 @@ export const MENU_ITEMS: MenuItemType[] = [
   {
     key: 'role',
     label: 'Roles',
-    icon: 'solar:user-speak-rounded-bold-duotone',
+    icon: 'solar:shield-user-bold-duotone',
     url: '/role',
   },
 
@@ -221,7 +234,7 @@ export const MENU_ITEMS: MenuItemType[] = [
   {
     key: 'general-settings',
     label: 'General Settings',
-    icon: 'mdi:settings',
+    icon: 'solar:settings-bold-duotone',
     url: '/settings',
   },
 ]

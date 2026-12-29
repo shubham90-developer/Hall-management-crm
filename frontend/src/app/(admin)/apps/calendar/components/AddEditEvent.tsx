@@ -6,6 +6,7 @@ import { toast } from 'react-toastify'
 import { useLazySearchEnquiryQuery, IEnquiry } from '@/store/enquiryApi'
 import { useGetAllFunctionsQuery } from '@/store/functionType'
 import { useGetAllCateringCompaniesQuery } from '@/store/cateringApi'
+import { useUpdateCompanyDetailsMutation } from '@/store/authApi'
 import { useGetAllHallTypeQuery } from '@/store/hallTypeApi'
 import { useGetAllMenuListQuery } from '@/store/menuListApi'
 import { useGetAllsweetMenuListQuery } from '@/store/sweetMenuApi'
@@ -33,6 +34,7 @@ import { useRouter } from 'next/navigation'
 import { useCreateInvoiceMutation } from '@/store/invoiceApi'
 import InvoiceAmountDetails from '@/app/(admin)/invoice/amountDetails'
 import { useGetMeQuery } from '@/store/authApi'
+import BookingModalStyles from './BookingModalStyles'
 type TabType = 'booking' | 'menu' | 'view' | 'pricing' | 'invoice' | 'hallBill' | 'cateringBill'
 
 interface Props {
@@ -44,7 +46,7 @@ interface Props {
 }
 
 const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', selectedBookingId = null }: Props) => {
-  const { data: currentUser } = useGetMeQuery()
+  const { data: currentUser, refetch: refetchMe } = useGetMeQuery()
   const isManager = currentUser?.role === 'manager'
 
   const [activeTab, setActiveTab] = useState<TabType | null>(isEditable ? null : 'booking')
@@ -151,6 +153,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
   const [searchEnquiry, { data: enquiryResult }] = useLazySearchEnquiryQuery()
   const { data: functionTypes = [] } = useGetAllFunctionsQuery()
   const { data: cateringCompanies = [] } = useGetAllCateringCompaniesQuery()
+  const [updateCompanyDetails] = useUpdateCompanyDetailsMutation()
   const { data: hallTypes = [] } = useGetAllHallTypeQuery()
   const { data: menuList = [] } = useGetAllMenuListQuery()
   const { data: externalItemsList = [] } = useGetAllExternalItemsQuery()
@@ -578,6 +581,27 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
     }
   }
 
+  // Mirror the selected catering company into General Settings. A failure here
+  // must not fail the menu save, which has already succeeded.
+  const syncCateringSettings = async () => {
+    const company = cateringCompanies.find((c) => c._id === basicForm.cateringCompany)
+    // Staff accounts have no company settings of their own, so skip them
+    if (!company || isManager) return
+    try {
+      await updateCompanyDetails({
+        cateringCompanyName: company.cateringCompanyName,
+        cateringPhone: company.phone || '',
+        cateringEmail: company.email || '',
+        cateringGst: company.gstNo || '',
+        cateringHsn: company.hsnNo || '',
+        cateringAddress: company.address || '',
+      }).unwrap()
+      refetchMe()
+    } catch {
+      toast.error('Catering company was not updated in General Settings')
+    }
+  }
+
   const handleSaveMenu = async () => {
     if (!menuForm.guests || menuForm.guests < 1) {
       toast.error('Please enter number of guests')
@@ -627,11 +651,13 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
       await updateBasic({
         id: bookingId,
         data: {
+          cateringCompany: basicForm.cateringCompany || undefined,
           advance: basicForm.advance,
           paymentMethod: basicForm.paymentMethod,
           paymentDetails: basicForm.paymentDetails,
         },
       }).unwrap()
+      await syncCateringSettings()
       toast.success('Menu saved!')
       // setMenuStep(menuStep + 1)
     } catch (error: any) {
@@ -720,7 +746,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
 
   return (
     <>
-      <Modal show={open && mainModalVisible} onHide={toggle} size="xl" centered>
+      <Modal show={open && mainModalVisible} onHide={toggle} size="xl" centered className="hm-modal">
         <ModalHeader closeButton>
           <div className="d-flex align-items-center justify-content-between w-100 me-2">
             <ModalTitle>
@@ -913,22 +939,6 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                               {f.functionName}
                             </option>
                           ))}
-                        </select>
-                      </Col>
-                      <Col md={3}>
-                        <label className="form-label">🍽️ Catering Company</label>
-                        <select
-                          className="form-select"
-                          value={basicForm.cateringCompany}
-                          onChange={(e) => setBasicForm((p) => ({ ...p, cateringCompany: e.target.value }))}>
-                          <option value="">Select Catering Company</option>
-                          {cateringCompanies
-                            .filter((c) => !c.isDeleted && (c.status !== 'Inactive' || c._id === basicForm.cateringCompany))
-                            .map((c) => (
-                              <option key={c._id} value={c._id}>
-                                {c.cateringCompanyName}
-                              </option>
-                            ))}
                         </select>
                       </Col>
                       <Col md={3}>
@@ -1131,7 +1141,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                   {menuStep === 1 && (
                     <form>
                       <Row className="g-3">
-                        <Col md={4}>
+                        <Col md={3}>
                           <label className="form-label">📆 Muhurat</label>
                           <CustomFlatpickr
                             className="form-control"
@@ -1141,7 +1151,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                             options={{ enableTime: true, noCalendar: true, dateFormat: 'h:i K', time_24hr: false, minTime: '09:00' }}
                           />
                         </Col>
-                        <Col md={4}>
+                        <Col md={3}>
                           <label className="form-label">👪 Meal: Guests</label>
                           <input
                             type="number"
@@ -1150,7 +1160,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                             onChange={(e) => setMenuForm((p) => ({ ...p, guests: Number(e.target.value) }))}
                           />
                         </Col>
-                        {/* <Col md={4}>
+                        {/* <Col md={3}>
                           <label className="form-label">🍽️ Seating Arrangement for Meal</label>
                           <select
                             className="form-select"
@@ -1161,7 +1171,7 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                             <option value="Pangat">🍛 Pangat</option>
                           </select>
                         </Col> */}
-                        <Col md={4}>
+                        <Col md={3}>
                           <label className="form-label">🕐 Meal Time</label>
                           <CustomFlatpickr
                             className="form-control"
@@ -1170,6 +1180,22 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
                             onChange={(_, dateStr) => setMenuForm((p) => ({ ...p, mealTime: dateStr }))}
                             options={{ enableTime: true, noCalendar: true, dateFormat: 'h:i K', time_24hr: false, minTime: '09:00' }}
                           />
+                        </Col>
+                        <Col md={3}>
+                          <label className="form-label">🍽️ Catering Company</label>
+                          <select
+                            className="form-select"
+                            value={basicForm.cateringCompany}
+                            onChange={(e) => setBasicForm((p) => ({ ...p, cateringCompany: e.target.value }))}>
+                            <option value="">Select Catering Company</option>
+                            {cateringCompanies
+                              .filter((c) => !c.isDeleted && (c.status !== 'Inactive' || c._id === basicForm.cateringCompany))
+                              .map((c) => (
+                                <option key={c._id} value={c._id}>
+                                  {c.cateringCompanyName}
+                                </option>
+                              ))}
+                          </select>
                         </Col>
                       </Row>
                     </form>
@@ -1939,6 +1965,8 @@ const AddEditEvent = ({ open, toggle, isEditable = false, selectedDate = '', sel
         .step-line { position: absolute; top: 28px; left: 60%; width: 80%; height: 3px; background: #dee2e6; z-index: -1; }
         .step-line.active { background: #0d6efd; }
       `}</style>
+
+      <BookingModalStyles />
     </>
   )
 }

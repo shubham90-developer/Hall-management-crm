@@ -384,7 +384,8 @@ export const updateBooking = async (
       const sgst = isNB
         ? 0
         : Number(parsedPricing.sgst ?? existingBooking.sgst ?? 0);
-      const hallFinalAmount = hallAmount + cgst + sgst;
+      const hallFinalAmount =
+        Math.round((hallAmount + cgst + sgst) * 100) / 100;
 
       validateData = {
         ...parsedPricing,
