@@ -19,6 +19,7 @@ app.use(
       "https://hall-management-crm.vercel.app",
       "https://shree-ganesh-notification-crm-final-five.vercel.app",
       "https://hall-management-crm.vercel.app",
+      "https://hall-new-2027.vercel.app",
     ],
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"],
     allowedHeaders: [
